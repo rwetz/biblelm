@@ -16,6 +16,14 @@ illustrated study Bibles.
 > canvas-drawn and, in dark mode, lights the paper dots instead of the ink).
 > Plates are 1000 px single-channel JPEG (hatching defeats AVIF and WebP), 40 MB
 > for all 241. Provenance: [art-credits.md](art-credits.md).
+>
+> **As built (sharper plates):** 44 of the Commons files in Wikipedia's list
+> were small copies (330 to 750 px), so their plates looked soft. 42 now come
+> from larger public-domain scans (`BETTER` in `scripts/art/dore.mjs`): the OT
+> ones from the "Doré's English Bible" series, the NT ones cropped from Polona's
+> page scans of Warsaw editions printed from Doré's blocks (1874, 1892, 1930).
+> *The Dumb Man Possessed* and *Death of Ananias* have no larger scan on
+> Commons and stay small.
 
 ## Rules
 

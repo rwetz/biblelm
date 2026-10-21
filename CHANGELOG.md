@@ -4,6 +4,14 @@ All notable changes to BibleLM. Format based on
 [Keep a Changelog](https://keepachangelog.com/); this project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- **Sharper plates.** 42 Doré plates that came from small copies (as narrow as
+  330 px) are rebuilt from larger public-domain scans, cropped from page scans
+  where needed; the source of each is in docs/art-credits.md.
+
 ## [2.0.0] (unreleased)
 
 BibleLM becomes an illustrated Bible study tool with the ML lab inside it.
