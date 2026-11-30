@@ -13,12 +13,12 @@
 // line breaks ("\n"); prose is joined into paragraphs.
 
 import { pathToFileURL } from "node:url";
-import { cached, htmlParas, kb, wikisource, writeJson } from "./lib.mjs";
+import { gutenbergText, htmlParas, kb, wikisource, writeJson } from "./lib.mjs";
 import { between } from "./pseudepigrapha.mjs";
 
 /** A Gutenberg book's lines, between its START and END lines. */
 export async function gutenberg(id) {
-  const text = (await cached(`https://gutenberg.pglaf.org/cache/epub/${id}/pg${id}.txt`, `gutenberg/${id}.txt`)).toString("utf8").replace(/\r\n?/g, "\n");
+  const text = (await gutenbergText(id)).toString("utf8").replace(/\r\n?/g, "\n");
   const a = text.indexOf("\n", text.indexOf("*** START OF"));
   const z = text.indexOf("*** END OF");
   if (a < 0 || z < 0) throw new Error(`Gutenberg #${id}: no START or END line`);

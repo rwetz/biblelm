@@ -41,6 +41,20 @@ export async function cached(url, name) {
   return buf;
 }
 
+/** Read a Gutenberg plain-text edition from a mirror, with the project server as fallback. */
+export async function gutenbergText(id, name = "gutenberg/" + id + ".txt") {
+  const book = String(id);
+  const path = [...book.slice(0, -1), book, book + "-0.txt"].join("/");
+  const mirror = "https://mirror.csclub.uwaterloo.ca/gutenberg/" + path;
+  const fallback = "https://gutenberg.pglaf.org/cache/epub/" + book + "/pg" + book + ".txt";
+  try {
+    return await cached(mirror, name);
+  } catch (error) {
+    console.warn("  Gutenberg mirror failed for " + book + ": " + error.message);
+    return cached(fallback, name);
+  }
+}
+
 /**
  * A Wikisource page as rendered (its proofread pages put together), from the
  * parse API, cached in data-src/wikisource/<name>.html. HTML, read as text.

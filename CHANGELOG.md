@@ -6,6 +6,15 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+## [2.3.1] — 2026-11-30
+
+The first installer release with the 2.3 changes.
+
+### Fixed
+
+- Release builds fetch the library and Moby-Dick from a second Gutenberg
+  mirror when preparing offline study data.
+
 ## [2.3.0] — 2026-11-30
 
 ### Added

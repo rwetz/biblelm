@@ -14,7 +14,7 @@
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { OUT, cached, ensureDir, kb, writeJson } from "./lib.mjs";
+import { OUT, cached, ensureDir, gutenbergText, kb, writeJson } from "./lib.mjs";
 
 const DOL = "https://raw.githubusercontent.com/reubenlillie/daily-office/master/json/readings";
 
@@ -49,7 +49,7 @@ async function lectionary() {
 }
 
 async function moby() {
-  const raw = (await cached("https://gutenberg.pglaf.org/cache/epub/2701/pg2701.txt", "gutenberg/moby-dick.txt")).toString("utf8");
+  const raw = (await gutenbergText(2701, "gutenberg/moby-dick.txt")).toString("utf8");
   // The novel only: between Gutenberg's start and end markers, from Chapter 1 on.
   const start = raw.indexOf("*** START OF");
   const end = raw.indexOf("*** END OF");
