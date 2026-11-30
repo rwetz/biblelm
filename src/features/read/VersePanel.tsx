@@ -116,6 +116,7 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
               ))}
             </div>
           </section>
+          <StudySheetAction translation={main.meta.id} refSel={{ book, chapter, verse: verses[0] }} verses={verses} />
           <Notes spans={spans} verses={osisList} source={main.sourceOf(book)} />
           <p className="text-caption leading-relaxed text-muted-foreground">
             Ctrl-click a verse to add or drop it, shift-click to take every verse from the last one clicked. Click one verse alone for its cross references and words.
@@ -123,6 +124,15 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
         </div>
       </ScrollArea>
     </aside>
+  );
+}
+
+function StudySheetAction({ translation, refSel, verses }: { translation: string; refSel: Ref; verses?: number[] }) {
+  const openStudySheet = useStudy((s) => s.openStudySheet);
+  return (
+    <Button variant="outline" size="sm" onClick={() => openStudySheet({ translation, ref: refSel, verses })}>
+      <Icon name="document" /> Create study sheet
+    </Button>
   );
 }
 
@@ -186,6 +196,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
             {main.sourceOf(refSel.book) === main.meta && <CompareAll key={osis} refSel={refSel} base={main} />}
           </section>
 
+          {v && <StudySheetAction translation={main.meta.id} refSel={refSel} />}
           <SeenInArt refSel={refSel} />
           <PlacesAndPeople osis={osis} />
           <BeyondCanon refSel={refSel} main={main} onNavigate={onNavigate} />

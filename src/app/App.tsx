@@ -453,6 +453,15 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       ...(subRosa ? [] : SCHEMES).map((sc) => ({ id: `scheme-${sc.id}`, label: `Scheme: ${sc.label}`, group: "Appearance", icon: "contrast" as const, keywords: ["theme", sc.id === "vellum" ? "light mode" : "dark mode", sc.blurb], run: () => setScheme(sc.id) })),
     ];
     const nbs: PaletteCommand[] = [
+      { id: "new-study-sheet", label: "Create study sheet", group: "Notebooks", icon: "document", keywords: ["print", "pdf", "worksheet"], run: () => study.openStudySheet() },
+      ...(study.page === "read" && study.selected ? [{
+        id: "passage-study-sheet", label: "Create study sheet from this passage", group: "Read", icon: "document" as const,
+        run: () => study.openStudySheet({ translation: study.translation, ref: study.selected!, verses: study.selection }),
+      }] : []),
+      ...(study.page === "notebooks" && study.studySheet ? [{
+        id: "print-study-sheet", label: "Print or save study sheet as PDF", group: "Notebooks", icon: "document" as const,
+        run: () => { window.dispatchEvent(new Event("biblelm:print-study-sheet")); },
+      }] : []),
       { id: "nb-new", label: "New notebook", group: "Notebooks", icon: "add", run: () => { study.go("notebooks"); window.dispatchEvent(new CustomEvent("biblelm:new-notebook")); } },
       ...notebooks.map((b) => ({ id: `nb-${b.id}`, label: `Open notebook: ${b.title}`, group: "Notebooks", icon: "note" as const, run: () => { setActive(b.id); study.go("notebooks"); } })),
     ];

@@ -1,0 +1,245 @@
+/*
+ * ╔══════════════════════════════════════╗
+ * ║  Ryan Wetzstein                      ║
+ * ║  Biblelm                             ║
+ * ║  2026                                ║
+ * ╚══════════════════════════════════════╝
+ */
+
+.study-sheets {
+  container-type: inline-size;
+}
+
+.study-sheets-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+}
+
+.study-sheet-settings {
+  overflow-y: auto;
+  border-inline-end-width: 1px;
+}
+
+.study-sheet-preview {
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--muted) 65%, transparent);
+}
+
+.study-sheet-viewport {
+  flex: 1;
+  overflow: auto;
+  padding: 18px;
+}
+
+.study-sheet-preview-pages {
+  display: grid;
+  justify-content: center;
+  gap: 20px;
+}
+
+.study-sheet-preview-pages > .study-paper {
+  box-shadow: 0 0 0 1px var(--border), 0 6px 28px color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+@container (width < 52rem) {
+  .study-sheets-layout {
+    display: block;
+    overflow: auto;
+  }
+
+  .study-sheet-settings {
+    border-inline-end-width: 0;
+    border-bottom-width: 1px;
+  }
+}
+
+.study-sheet-measure {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: -10000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.study-paper {
+  --sheet-width: 8.5in;
+  /* Leave a fraction of a millimeter for print engines' rounding at the page boundary. */
+  --sheet-height: calc(11in - 0.3mm);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: var(--sheet-width);
+  height: var(--sheet-height);
+  padding: 14mm 16mm 12mm;
+  color-scheme: light;
+  background: Canvas;
+  color: CanvasText;
+  font-family: var(--font-garamond, "EB Garamond Variable", Georgia, serif);
+  font-size: 17px;
+  /* Keep copied text intact in PDFs from macOS WebKit. */
+  font-variant-ligatures: none;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.study-paper-a4 {
+  --sheet-width: 210mm;
+  --sheet-height: 296.7mm;
+}
+
+.study-paper-heading {
+  position: relative;
+  flex: none;
+  min-height: 64px;
+  padding: 0 64px 16px 0;
+}
+
+.study-paper-heading h2 {
+  margin: 4px 0 2px;
+  font-size: 32px;
+  line-height: 1.06;
+  font-weight: 600;
+}
+
+.study-paper-heading p,
+.study-paper-continuation {
+  font-size: 15px;
+}
+
+.study-paper-ornament,
+.study-paper-symbol {
+  display: flex;
+  align-items: center;
+}
+
+.study-paper-ornament {
+  height: 18px;
+}
+
+.study-paper-symbol {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 44px;
+  height: 53px;
+  justify-content: center;
+}
+
+.study-paper-ornament img,
+.study-paper-symbol img {
+  image-rendering: pixelated;
+}
+
+.study-paper-continuation {
+  flex: none;
+  padding-bottom: 12px;
+}
+
+.study-paper-plate .study-paper-heading {
+  padding-inline: 64px;
+  text-align: center;
+}
+
+.study-paper-plate .study-paper-heading h2 {
+  font-size: 38px;
+}
+
+.study-paper-plate .study-paper-ornament {
+  justify-content: center;
+}
+
+.study-paper-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.study-paper-margin .study-paper-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.study-paper-margin .study-paper-body::after {
+  content: "";
+  border-inline-start: 1px solid color-mix(in srgb, CanvasText 26%, Canvas);
+}
+
+.study-paper-flow {
+  min-width: 0;
+  min-height: 0;
+}
+
+.study-paper-flow > * {
+  margin: 0;
+  padding-bottom: 5px;
+  break-inside: avoid;
+}
+
+.study-paper-flow h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 3px;
+}
+
+.study-sheet-verse p {
+  position: relative;
+  margin: 0;
+  padding-inline-start: 27px;
+}
+
+.study-sheet-verse sup {
+  position: absolute;
+  inset: 2px auto auto 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-sheet-verse [data-sheet-label] {
+  padding-top: 7px;
+}
+
+.study-sheet-note {
+  padding-top: 9px;
+  white-space: pre-wrap;
+}
+
+.study-sheet-omission {
+  padding-inline-start: 27px;
+}
+
+.study-paper-flow > .study-sheet-writing {
+  padding-top: 9px;
+  padding-bottom: 7px;
+}
+
+.study-sheet-writing > div {
+  height: 22px;
+  border-bottom: 1px solid color-mix(in srgb, CanvasText 32%, Canvas);
+}
+
+.study-paper footer {
+  flex: none;
+  padding-top: 10px;
+  font-size: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-sheet-print {
+  display: none;
+}
+
+@media print {
+  .study-sheet-print {
+    display: block;
+    print-color-adjust: exact;
+  }
+
+  .study-sheet-print > .study-paper:not(:last-child) {
+    break-after: page;
+  }
+}

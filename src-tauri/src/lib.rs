@@ -1,5 +1,7 @@
 mod study;
 mod traffic_lights;
+#[cfg(target_os = "macos")]
+mod print_sheet;
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -1173,6 +1175,8 @@ pub fn run() {
             inference_generate,
             export_onnx,
             lab_inspect,
+            #[cfg(target_os = "macos")]
+            print_sheet::print_study_sheet,
             study::notes_load,
             study::notes_save,
             study::notes_export_markdown,

@@ -6,6 +6,12 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Added
+
+- Create printable study sheets from Notebooks or a selection in the reader.
+  Six templates support writing space, optional notes and related passages, a
+  paginated preview, and Letter or A4 printing and PDF saving.
+
 ## [2.3.1] — 2026-11-30
 
 The first installer release with the 2.3 changes.

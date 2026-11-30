@@ -59,10 +59,12 @@ export function Choice({
   placeholder,
   className,
   size = "md",
+  id,
 }: {
   value: string;
   onChange: (v: string) => void;
-  options: ChoiceOption[];
+  options: readonly ChoiceOption[];
+  id?: string;
   /** Accessible name. */
   label: string;
   placeholder?: string;
@@ -74,6 +76,7 @@ export function Choice({
   return (
     <Select value={value || EMPTY} onValueChange={(v) => onChange(v === EMPTY ? "" : v)}>
       <SelectTrigger
+        id={id}
         aria-label={label}
         className={cn(
           "rounded-xl border-none bg-muted/55 shadow-none transition-colors hover:bg-muted/70 focus-visible:ring-0 data-[state=open]:bg-muted/80",

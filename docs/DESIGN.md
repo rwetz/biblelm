@@ -125,6 +125,17 @@ Reading view details:
   gutter.
 - Hanging punctuation, `text-wrap: pretty`, 62 to 72 characters per line.
 
+## Study sheets on paper
+
+**As built.** Letter and A4 use fixed physical dimensions, readable EB
+Garamond, and margins around the content and bottom page number. A dithered
+vine or fleuron and a cross or crucifix use black ink in every colour scheme
+and have dedicated space in the first-page heading. Continuation pages retain
+the passage and edition in a compact header. Preview and print render the same
+measured pages. The macOS print dialog starts at the paper size selected in
+the editor. A verse or note that exceeds a page can continue on the next page
+at the same type size.
+
 ## The BibleLM language (draft)
 
 Nexis gives the components; this is what makes them BibleLM. One idea runs

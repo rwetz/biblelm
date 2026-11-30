@@ -105,8 +105,10 @@ name = "biblelm"
 version = "2.3.1"
 dependencies = [
  "keyring",
+ "objc2",
  "objc2-app-kit",
  "objc2-foundation",
+ "objc2-web-kit",
  "serde",
  "serde_json",
  "tauri",

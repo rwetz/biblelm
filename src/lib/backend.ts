@@ -8,6 +8,7 @@
 
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { listen as tauriListen, type EventCallback, type UnlistenFn } from "@tauri-apps/api/event";
+import { platform } from "@tauri-apps/plugin-os";
 import { IN_TAURI } from "@nexis/design";
 
 export const LAB_NEEDS_DESKTOP = "The Lab trains and runs the model on this computer, through Python or Axon, so it needs the desktop app.";
@@ -91,6 +92,10 @@ async function onBattery(): Promise<boolean | null> {
 
 export const backend = {
   onBattery,
+  printStudySheet: async (paper: "letter" | "a4") => {
+    if (IN_TAURI && platform() === "macos") await tauriInvoke("print_study_sheet", { paper });
+    else await window.print();
+  },
   notesLoad,
   notesSave,
   exportMarkdown,

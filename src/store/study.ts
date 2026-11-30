@@ -3,6 +3,7 @@
 // (your own words) live in store/notebooks.ts and are saved through Rust.
 
 import { create } from "zustand";
+import type { StudySheetSeed } from "@/features/notebooks/studySheet";
 import { SHELVES, type Ref, type Shelf } from "@/lib/canon";
 import type { SaverMode } from "@/lib/power";
 import { answer, type Question, type QuizCards } from "@/lib/quiz";
@@ -87,6 +88,8 @@ interface StudyState {
   selected: Ref | null;
   /** Verse numbers picked in the selected verse's chapter (ctrl and shift click); one when a single verse is open. */
   selection: number[];
+  studySheet: StudySheetSeed | null;
+  openStudySheet: (seed?: StudySheetSeed) => void;
   history: Ref[];
   /** Reading with the Hebrew and Greek under each verse. */
   interlinear: boolean;
@@ -210,13 +213,15 @@ export const useStudy = create<StudyState>((set, get) => ({
   ...load(),
   selected: null,
   selection: [],
+  studySheet: null,
+  openStudySheet: (seed) => set({ page: "notebooks", studySheet: seed ?? { translation: get().translation, ref: get().location } }),
   look: null,
   atlas: null,
   topic: null,
   walk: null,
   studies: null,
   query: "",
-  go: (page) => set({ page }),
+  go: (page) => set({ page, ...(page === "notebooks" && { studySheet: null }) }),
   openTopic: (topic) => set({ page: "topics", topic, walk: null, studies: null }),
   openWalk: (walk) => set({ page: "topics", walk, topic: null, studies: null }),
   openStudies: (id) => set({ page: "topics", studies: id ?? "", walk: null, topic: null }),
