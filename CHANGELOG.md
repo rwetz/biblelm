@@ -6,6 +6,10 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+## [2.3.0] — 2026-11-30
+
+### Added
+
 - Added Crimson Pro and Source Serif 4 to Reading face. The verse panel
   follows the chapter's selected font and size.
 - Resized the corner artwork and added Gallery filters for book, artist and
@@ -46,7 +50,7 @@ All notable changes to BibleLM. Format based on
 
 - Upgraded to **@nexis/design 0.5.0**. Appearance has a continuous Interface
   size slider with Auto and Fixed modes, plus optional window glass and tint.
-  The Settings tree and the Home search bar use shared Nexis components.
+  The Settings tree uses a shared Nexis component.
 
 - Studies for young men: eighteen studies in four groups, up from eight.
   New: money and betting, bitterness and forgiving, guilt and shame,

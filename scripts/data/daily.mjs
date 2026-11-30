@@ -49,7 +49,7 @@ async function lectionary() {
 }
 
 async function moby() {
-  const raw = (await cached("https://www.gutenberg.org/cache/epub/2701/pg2701.txt", "gutenberg/moby-dick.txt")).toString("utf8");
+  const raw = (await cached("https://gutenberg.pglaf.org/cache/epub/2701/pg2701.txt", "gutenberg/moby-dick.txt")).toString("utf8");
   // The novel only: between Gutenberg's start and end markers, from Chapter 1 on.
   const start = raw.indexOf("*** START OF");
   const end = raw.indexOf("*** END OF");
