@@ -168,13 +168,15 @@ tag(note, name)
 Choose **Create study sheet** from Notebooks, from the reader's passage panel,
 or from the command palette. The reader carries over the displayed edition and
 all selected verse runs. In the sheet editor, choose a title, template, passage,
-paper size, and ornaments. Separate runs remain visibly separated on paper. A
+paper size, and ornament placement. Separate runs remain visibly separated on paper. A
 companion book is credited to its actual source.
 
 The six templates cover passage study, wide-margin annotation, journaling,
 cross references, group discussion, and Scripture plates. Journal and group
 sheets can include explicitly selected notebook notes. Cross-reference sheets
-include only the related passages checked in the editor. The sheet draft is
+include only the related passages checked in the editor. Group guides have a
+separate field for each question, with room to add more. Each template can end
+with a custom closing reflection and writing space. The sheet draft is
 temporary. Printing does not write to a notebook.
 
 **As built.** The preview and **Print or save as PDF** use the same page

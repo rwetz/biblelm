@@ -18,13 +18,14 @@ export const SHEET_TEMPLATES = [
   { value: "plate", label: "Scripture plate" },
 ] as const;
 export type SheetTemplate = (typeof SHEET_TEMPLATES)[number]["value"];
+export type OrnamentPlacement = "top" | "bottom";
 export type SheetPaper = "letter" | "a4";
 export type StudySheetSeed = { translation: string; ref: Ref; verses?: number[] };
 
 export type SheetBlock =
   | { kind: "verse" | "note"; text: string; label?: string; number?: number }
-  | { kind: "writing"; label: string; lines: number }
-  | { kind: "omission" };
+  | { kind: "writing"; label: string; lines: number; heading?: string }
+  | { kind: "omission"; label?: string };
 
 export function sheetVerseInput(book: string, chapter: number, verses: number[]) {
   return spansOf(book, chapter, verses).map((span) => {
@@ -77,10 +78,15 @@ export function sheetReferences(graph: Graph, translation: Translation, selected
   return [...choices.values()].sort((a, b) => b.votes - a.votes).slice(0, 16);
 }
 
-export function sheetBlocks(template: SheetTemplate, selected: readonly Verse[], notes: readonly { label: string; text: string }[], references: readonly ReturnType<typeof sheetReferences>[number][], questions: string[]) {
+export function sheetBlocks(template: SheetTemplate, selected: readonly Verse[], notes: readonly { label: string; text: string }[], references: readonly ReturnType<typeof sheetReferences>[number][], questions: readonly string[], closing = "") {
   const blocks: SheetBlock[] = [];
   selected.forEach((v, i) => {
-    if (i && v.verse !== selected[i - 1].verse + 1) blocks.push({ kind: "omission" });
+    if (i && v.verse !== selected[i - 1].verse + 1) {
+      const first = selected[i - 1].verse + 1;
+      const last = v.verse - 1;
+      const label = first === last ? `Verse ${first} omitted` : `Verses ${first}–${last} omitted`;
+      blocks.push({ kind: "omission", ...(template === "plate" && { label }) });
+    }
     blocks.push({ kind: "verse", number: v.verse, text: v.text });
   });
   if (template === "journal" || template === "group") {
@@ -92,7 +98,7 @@ export function sheetBlocks(template: SheetTemplate, selected: readonly Verse[],
     }
   }
 
-  const prompts: Record<SheetTemplate, string[]> = {
+  const prompts: Record<SheetTemplate, readonly string[]> = {
     passage: ["Observation · What do you notice?", "Interpretation · What does the passage mean in context?", "Application · How might you respond?"],
     margin: ["Additional notes", "Questions to revisit"],
     journal: ["Reflection", "Prayer", "Further reflection"],
@@ -100,7 +106,11 @@ export function sheetBlocks(template: SheetTemplate, selected: readonly Verse[],
     group: questions,
     plate: [],
   };
-  for (const label of prompts[template]) blocks.push({ kind: "writing", label, lines: 4 });
+  for (const prompt of prompts[template]) {
+    const label = prompt.trim();
+    if (label) blocks.push({ kind: "writing", label, lines: 4 });
+  }
+  if (closing.trim()) blocks.push({ kind: "writing", heading: "Closing reflections", label: closing.trim(), lines: 4 });
   return blocks;
 }
 

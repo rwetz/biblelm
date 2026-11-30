@@ -22,8 +22,9 @@ Provide a live, paginated preview alongside controls for:
 - Translation, book, and chapter.
 - Individual verses and ranges, including gaps, for example `9-13, 16-21`. Indicate omitted verses in the sheet so separate passages are not mistaken for continuous text.
 - US Letter or A4 paper.
-- BibleLM's dithered vine or fleuron and a cross or crucifix in the upper-right corner.
-- Template-specific content, including optional notebook notes, selected cross references, and editable group questions where applicable.
+- BibleLM's dithered vine or fleuron at the top left or bottom center, and a cross or crucifix in the upper-right corner.
+- Template-specific content, including optional notebook notes, selected cross references, and individually editable group questions.
+- An optional closing reflection or open-ended question with writing space on every template.
 
 Show the title, selected reference, and translation at the top of the sheet. Use EB Garamond for the title, Scripture, prompts, and page numbers. Keep type at a comfortable print size rather than shrinking it to fit. The footer contains a page count at the bottom margin, without a repeated passage reference or separator under the ornament. Leave enough room for the symbol and writing areas; artwork must not cover text.
 

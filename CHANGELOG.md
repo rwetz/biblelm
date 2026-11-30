@@ -11,6 +11,8 @@ All notable changes to BibleLM. Format based on
 - Create printable study sheets from Notebooks or a selection in the reader.
   Six templates support writing space, optional notes and related passages, a
   paginated preview, and Letter or A4 printing and PDF saving.
+- Study sheets include individual group questions, optional closing reflections,
+  two ornament placements, and a framed Scripture plate.
 
 ## [2.3.1] — 2026-11-30
 

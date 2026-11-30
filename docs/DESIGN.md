@@ -130,9 +130,12 @@ Reading view details:
 **As built.** Letter and A4 use fixed physical dimensions, readable EB
 Garamond, and margins around the content and bottom page number. A dithered
 vine or fleuron and a cross or crucifix use black ink in every colour scheme
-and have dedicated space in the first-page heading. Continuation pages retain
-the passage and edition in a compact header. Preview and print render the same
-measured pages. The macOS print dialog starts at the paper size selected in
+and have dedicated space away from the text. The vine or fleuron can sit at
+the top left or below the content at the center. Scripture plates default to
+the lower placement and use a double frame, centered heading, inline verse
+numbers, named verse gaps, and a right-aligned page count. Continuation pages
+retain the passage and edition in a compact header. Preview and print render
+the same measured pages. The macOS print dialog starts at the paper size selected in
 the editor. A verse or note that exceeds a page can continue on the next page
 at the same type size.
 

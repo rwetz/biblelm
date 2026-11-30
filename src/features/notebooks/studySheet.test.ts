@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { Translation, type TranslationMeta } from "@/lib/bible";
 import { parseOsis } from "@/lib/canon";
 import type { Graph } from "@/lib/xrefs";
-import { paginateSheet, sheetBlocks, sheetPassage, sheetReferences, sheetVerseInput, type SheetBlock, type SheetPart } from "./studySheet";
+import { SHEET_TEMPLATES, paginateSheet, sheetBlocks, sheetPassage, sheetReferences, sheetVerseInput, type SheetBlock, type SheetPart } from "./studySheet";
 
 const metadata = (name: string, companion = false): TranslationMeta => ({
   id: name, abbr: name, name, year: "", language: "English", books: [], note: "", source: "",
@@ -64,6 +64,22 @@ describe("study sheet passages", () => {
     expect(group.some((block) => block.kind === "note")).toBe(false);
     expect(sheetBlocks("passage", selected, notes, [], []).some((block) => block.kind === "note")).toBe(false);
     expect(sheetBlocks("journal", selected, notes, [], [])).toContainEqual({ kind: "note", ...notes[0] });
+  });
+
+  it("keeps separate prompts in order and appends closing reflections on every template", () => {
+    const selected = sheetPassage(makeEdition(), "John", 3, "1, 4").selected!;
+    for (const { value } of SHEET_TEMPLATES) {
+      const blocks = sheetBlocks(value, selected, [], [], [" First question? ", "", "Second question?"], "What will you carry forward?");
+      expect(blocks.at(-1)).toEqual({ kind: "writing", heading: "Closing reflections", label: "What will you carry forward?", lines: 4 });
+      if (value === "group") {
+        expect(blocks.slice(3, -1)).toEqual([
+          { kind: "writing", label: "First question?", lines: 4 },
+          { kind: "writing", label: "Second question?", lines: 4 },
+        ]);
+      }
+      if (value === "plate") expect(blocks[1]).toEqual({ kind: "omission", label: "Verses 2–3 omitted" });
+    }
+    expect(sheetBlocks("plate", selected, [], [], [], "   ").at(-1)?.kind).toBe("verse");
   });
 
   it("keeps distinct cross-reference ranges and excludes passages not in the edition", () => {

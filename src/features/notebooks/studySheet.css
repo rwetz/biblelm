@@ -130,6 +130,9 @@
 .study-paper-ornament img,
 .study-paper-symbol img {
   image-rendering: pixelated;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .study-paper-continuation {
@@ -137,22 +140,75 @@
   padding-bottom: 12px;
 }
 
+.study-paper-plate {
+  --plate-rule: color-mix(in srgb, CanvasText 31%, Canvas);
+  position: relative;
+  padding: 13mm 20mm 19mm;
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.study-paper-plate::before {
+  content: "";
+  position: absolute;
+  inset: 7mm;
+  border: 1px solid var(--plate-rule);
+  outline: 3px double var(--plate-rule);
+  outline-offset: 7px;
+  pointer-events: none;
+}
+
+.study-paper-plate .study-paper-heading,
+.study-paper-plate .study-paper-continuation {
+  border-bottom: 1px solid var(--plate-rule);
+  margin-bottom: 16px;
+}
+
 .study-paper-plate .study-paper-heading {
-  padding-inline: 64px;
+  padding: 0 0 38px;
   text-align: center;
 }
 
 .study-paper-plate .study-paper-heading h2 {
-  font-size: 38px;
+  margin: 0 58px 14px;
+  padding-top: 36px;
+  font-size: 44px;
 }
 
-.study-paper-plate .study-paper-ornament {
+.study-paper-plate .study-paper-symbol {
+  inset-inline-end: -4mm;
+  width: 56px;
+  height: 66px;
+}
+
+.study-paper-plate .study-paper-heading p,
+.study-paper-plate .study-paper-continuation {
+  color: color-mix(in srgb, CanvasText 77%, Canvas);
+}
+
+.study-paper[data-ornament-placement="bottom"] > .study-paper-ornament {
+  flex: none;
   justify-content: center;
+  height: 48px;
+  margin: 20px 0 10px;
+}
+
+.study-paper[data-ornament-placement="bottom"] > footer {
+  margin-top: auto;
 }
 
 .study-paper-body {
   flex: 1;
   min-height: 0;
+}
+
+.study-paper[data-ornament-placement="bottom"] > .study-paper-body {
+  flex: none;
+}
+
+/* Empty measurement pages use all available space minus the heading, ornament and footer. */
+.study-sheet-measure .study-paper[data-ornament-placement="bottom"] > .study-paper-body {
+  flex: 1;
 }
 
 .study-paper-margin .study-paper-body {
@@ -198,6 +254,28 @@
   font-variant-numeric: tabular-nums;
 }
 
+.study-paper-plate .study-sheet-verse {
+  padding-bottom: 9px;
+}
+
+.study-paper-plate .study-sheet-verse p {
+  padding-inline-start: 0;
+}
+
+.study-paper-plate .study-sheet-verse sup {
+  position: static;
+  font-size: 14px;
+  inset: auto;
+  margin-inline-end: 0.35em;
+  color: color-mix(in srgb, CanvasText 75%, Canvas);
+}
+
+.study-paper-plate .study-sheet-omission {
+  padding: 1px 0 10px;
+  font-size: 17px;
+  font-style: italic;
+}
+
 .study-sheet-verse [data-sheet-label] {
   padding-top: 7px;
 }
@@ -227,6 +305,10 @@
   font-size: 14px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+.study-paper-plate footer {
+  text-align: end;
 }
 
 .study-sheet-print {

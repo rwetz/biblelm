@@ -11,7 +11,7 @@ import { Button, Icon, toast } from "@nexis/design";
 import { dither, loadImage, paint, toneGrid } from "@/art/dither";
 import { backend } from "@/lib/backend";
 import { ORNAMENTS, ornamentSrc, type OrnamentName } from "@/art/ornaments";
-import { paginateSheet, type SheetBlock, type SheetPaper, type SheetPart, type SheetTemplate } from "./studySheet";
+import { paginateSheet, type OrnamentPlacement, type SheetBlock, type SheetPaper, type SheetPart, type SheetTemplate } from "./studySheet";
 import "./studySheet.css";
 
 type Sheet = {
@@ -22,6 +22,7 @@ type Sheet = {
   paper: SheetPaper;
   template: SheetTemplate;
   ornament: "vine" | "fleuron";
+  placement: OrnamentPlacement;
   symbol: "cross" | "crucifix";
 };
 type Artwork = { ornament: string; symbol: string };
@@ -43,10 +44,11 @@ async function createInk(name: OrnamentName, width: number, height: number) {
 }
 
 function Block({ block }: { block: SheetBlock }) {
-  if (block.kind === "omission") return <p className="study-sheet-omission" aria-label="Verses omitted">…</p>;
+  if (block.kind === "omission") return <p className="study-sheet-omission" aria-label={block.label ?? "Verses omitted"}>{block.label ?? "…"}</p>;
   if (block.kind === "writing") return (
     <section className="study-sheet-writing">
-      <h3>{block.label}</h3>
+      <h3>{block.heading ?? block.label}</h3>
+      {block.heading && <p>{block.label}</p>}
       {Array.from({ length: block.lines }, (_, line) => <div key={line} aria-hidden="true" />)}
     </section>
   );
@@ -62,11 +64,12 @@ function Block({ block }: { block: SheetBlock }) {
 }
 
 function Paper({ sheet, art, index, total, children }: { sheet: Sheet; art?: Artwork; index: number; total: number; children?: ReactNode }) {
+  const ornament = <div className="study-paper-ornament">{art && <img src={art.ornament} alt="" />}</div>;
   return (
-    <article className={`study-paper study-paper-${sheet.paper} study-paper-${sheet.template}`}>
+    <article data-ornament-placement={sheet.placement} className={`study-paper study-paper-${sheet.paper} study-paper-${sheet.template}`}>
       {index === 0 ? (
         <header className="study-paper-heading">
-          <div className="study-paper-ornament">{art && <img src={art.ornament} alt="" />}</div>
+          {sheet.placement === "top" && ornament}
           <div className="study-paper-symbol">{art && <img src={art.symbol} alt="" />}</div>
           <h2>{sheet.title}</h2>
           <p>{[sheet.reference, sheet.source].filter(Boolean).join(" · ")}</p>
@@ -77,7 +80,10 @@ function Paper({ sheet, art, index, total, children }: { sheet: Sheet; art?: Art
       <div className="study-paper-body">
         <div className="study-paper-flow">{children}</div>
       </div>
-      <footer>Page {index + 1} of {total}</footer>
+      {sheet.placement === "bottom" && ornament}
+      <footer aria-label={`Page ${index + 1} of ${total}`}>
+        {sheet.template === "plate" ? `${index + 1} / ${total}` : `Page ${index + 1} of ${total}`}
+      </footer>
     </article>
   );
 }
@@ -110,10 +116,10 @@ function Pages({ sheet, art, pages }: { sheet: Sheet; art: Artwork; pages: Sheet
   ));
 }
 
-export function StudySheetPreview({ blocks, title, reference, source, paper, template, ornament, symbol }: Sheet) {
-  const sheet = useMemo(() => ({ blocks, title, reference, source, paper, template, ornament, symbol }), [blocks, title, reference, source, paper, template, ornament, symbol]);
+export function StudySheetPreview({ blocks, title, reference, source, paper, template, ornament, placement, symbol }: Sheet) {
+  const sheet = useMemo(() => ({ blocks, title, reference, source, paper, template, ornament, placement, symbol }), [blocks, title, reference, source, paper, template, ornament, placement, symbol]);
   const [result, setResult] = useState<{ sheet: Sheet; pages: SheetPart[][] } | null>(null);
-  const [art, setArt] = useState<{ ornament: Sheet["ornament"]; symbol: Sheet["symbol"]; image: Artwork } | null>(null);
+  const [art, setArt] = useState<{ ornament: Sheet["ornament"]; placement: OrnamentPlacement; symbol: Sheet["symbol"]; image: Artwork } | null>(null);
   const [layoutError, setLayoutError] = useState("");
   const [artError, setArtError] = useState("");
   const [printing, setPrinting] = useState(false);
@@ -123,19 +129,21 @@ export function StudySheetPreview({ blocks, title, reference, source, paper, tem
   const viewport = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const printPages = result?.sheet === sheet ? result.pages : null;
-  const artwork = art?.ornament === ornament && art.symbol === symbol ? art.image : null;
+  const artwork = art?.ornament === ornament && art.placement === placement && art.symbol === symbol ? art.image : null;
 
   useEffect(() => {
     let cancelled = false;
     setArtError("");
+    const below = placement === "bottom";
+    const ornamentWidth = ornament === "vine" ? (below ? 376 : 144) : (below ? 72 : 38);
     Promise.all([
-      createInk(ornament, ornament === "vine" ? 144 : 38, 18),
-      createInk(symbol, 44, 53),
+      createInk(ornament, ornamentWidth, below ? 48 : 18),
+      createInk(symbol, 56, 66),
     ]).then(([ornamentImage, symbolImage]) => {
-      if (!cancelled) setArt({ ornament, symbol, image: { ornament: ornamentImage, symbol: symbolImage } });
+      if (!cancelled) setArt({ ornament, placement, symbol, image: { ornament: ornamentImage, symbol: symbolImage } });
     }).catch(() => { if (!cancelled) setArtError("The sheet artwork could not be loaded. Try another ornament or symbol."); });
     return () => { cancelled = true; };
-  }, [ornament, symbol]);
+  }, [ornament, placement, symbol]);
 
   useLayoutEffect(() => {
     let cancelled = false;
