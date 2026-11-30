@@ -10,6 +10,7 @@ import { topicsForVerse, type Topic } from "@/lib/topics";
 import { noteCovers, noteSpans, spanFields, spansLabel, spansOf, useNotebooks, type Span } from "@/store/notebooks";
 import { useStudy } from "@/store/study";
 import { VerseText } from "./ReadView";
+import { PassageQuestions } from "./PassageQuestions";
 import { wordDiff } from "./diff";
 import { StrongsEntry, VerseWords } from "./WordStudy";
 import { VerseReading } from "@/features/search/JevReading";
@@ -45,7 +46,7 @@ type PanelProps = {
 /** The verse panel: one verse in full, or the passage of several picked verses with their notes. */
 export function VersePanel({ verses, ...props }: PanelProps & { verses: number[] }) {
   const { book, chapter } = props.refSel;
-  if (verses.length > 1) return <PassagePanel book={book} chapter={chapter} verses={verses} translations={props.translations} onClose={props.onClose} />;
+  if (verses.length > 1) return <PassagePanel book={book} chapter={chapter} verses={verses} translations={props.translations} shelves={props.shelves} onNavigate={props.onNavigate} onClose={props.onClose} />;
   return <OneVerse {...props} refSel={{ book, chapter, verse: verses[0] ?? props.refSel.verse }} />;
 }
 
@@ -53,7 +54,7 @@ export function VersePanel({ verses, ...props }: PanelProps & { verses: number[]
  * Several verses picked with ctrl and shift click (Romans 8:2-5, 9-11): the
  * passage as one reading, and notes that cover all of it.
  */
-function PassagePanel({ book, chapter, verses, translations, onClose }: { book: string; chapter: number; verses: number[]; translations: Translation[]; onClose: () => void }) {
+function PassagePanel({ book, chapter, verses, translations, shelves, onClose, onNavigate }: Pick<PanelProps, "translations" | "shelves" | "onClose" | "onNavigate"> & { book: string; chapter: number; verses: number[] }) {
   const main = translations[0];
   const spans = useMemo(() => spansOf(book, chapter, verses), [book, chapter, verses]);
   const osisList = useMemo(() => verses.map((v) => `${book}.${chapter}.${v}`), [book, chapter, verses]);
@@ -116,6 +117,7 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
               ))}
             </div>
           </section>
+          <PassageQuestions key={[main.meta.id, ...osisList].join("/")} translation={main} reference={{ book, chapter, verse: verses[0] }} selection={verses} shelves={shelves} onOpen={onNavigate} />
           <Notes spans={spans} verses={osisList} source={main.sourceOf(book)} />
           <p className="text-caption leading-relaxed text-muted-foreground">
             Ctrl-click a verse to add or drop it, shift-click to take every verse from the last one clicked. Click one verse alone for its cross references and words.
@@ -185,6 +187,8 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
             {v && <VerseReading reference={formatRef(refSel)} text={v.text} translation={main.meta.id} />}
             {main.sourceOf(refSel.book) === main.meta && <CompareAll key={osis} refSel={refSel} base={main} />}
           </section>
+
+          <PassageQuestions key={main.meta.id + osis} translation={main} reference={refSel} selection={[refSel.verse]} shelves={shelves} onOpen={onNavigate} />
 
           <SeenInArt refSel={refSel} />
           <PlacesAndPeople osis={osis} />

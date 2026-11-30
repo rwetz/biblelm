@@ -6,6 +6,11 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Added
+
+- Ask about a verse or passage from the verse panel. Open cited context,
+  speaker evidence, or related passages found by on-device search.
+
 ## [2.3.1] — 2026-11-30
 
 The first installer release with the 2.3 changes.

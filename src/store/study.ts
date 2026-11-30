@@ -87,6 +87,7 @@ interface StudyState {
   selected: Ref | null;
   /** Verse numbers picked in the selected verse's chapter (ctrl and shift click); one when a single verse is open. */
   selection: number[];
+  passageQuestionRequested: boolean;
   history: Ref[];
   /** Reading with the Hebrew and Greek under each verse. */
   interlinear: boolean;
@@ -210,6 +211,7 @@ export const useStudy = create<StudyState>((set, get) => ({
   ...load(),
   selected: null,
   selection: [],
+  passageQuestionRequested: false,
   look: null,
   atlas: null,
   topic: null,
