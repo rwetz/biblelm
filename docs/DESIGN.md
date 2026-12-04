@@ -76,16 +76,21 @@ Optional: a faint paper texture (noise at 3% opacity) on Vellum only.
 > itself is `src/features/settings/sections.ts`, which also makes the
 > palette's "Settings:" commands.
 
-> **As built (Nexis 0.5):** Appearance groups Interface size and Glass under
+> **As built (Nexis 0.7):** Appearance groups Interface size and Glass under
 > Layout. Auto scales to both window dimensions and keeps the reader's
-> adjustment across screens. Fixed keeps the selected scale. Window glass
-> is optional and starts off. Glass can cover selected components or extend
-> to the window chrome. Presets set their own opacity. Tinted and Custom
-> use a theme-palette colour, and Custom adds an opacity control. The
-> finish uses static highlights and translucent fills. Save battery, high
-> contrast and reduced transparency make these surfaces solid. Settings rows
-> stack their labels and controls as the pane narrows, and the corner plate
-> gives back room to the controls.
+> adjustment across screens. Fixed keeps the selected scale. Glass is the
+> package's window glass (`GlassTintControl`, Nexis RULES R6.10, R6.17), off
+> by default: on, the title bar, sidebar and status bar are glass over
+> `<GlassBackdrop />`, and the package's buttons, switches, sliders, menus,
+> popovers, tooltips, dialogs and sheets turn to liquid glass on their own.
+> The page (`<main>`) stays on `bg-background` so text reads, and the reader's
+> text, the verse panel's body, notebooks, the Lab's rooms and the library
+> reader sit in `<GlassScope glass={false}>`. BibleLM's own glass (coverage,
+> style, colour, opacity) migrated once in `src/store/study.ts`. Save battery
+> drops the blur and the bend (`[data-liquid]`); high contrast and reduced
+> transparency make glass solid. Settings rows stack their labels and
+> controls as the pane narrows, and the corner plate gives back room to the
+> controls.
 
 > **As built (narrow windows):** the reader column is a container: below 36rem
 > its toolbar folds Interlinear, Two columns and the chapter arrows into a

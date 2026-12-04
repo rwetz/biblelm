@@ -6,7 +6,7 @@
 // the Pseudepigrapha shelf, which open in the reader. See docs/SUBROSA.md.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, cn, Icon, Spinner } from "@nexis/design";
+import { Button, cn, GlassScope, Icon, Spinner } from "@nexis/design";
 import { CornerPlate, DitherHero, Fleuron, Ornament, useHeroes, usePagePlate } from "@/art/Art";
 import { PageMark } from "@/art/SidebarArt";
 import { Sections } from "@/app/Sections";
@@ -182,6 +182,8 @@ function Cabinet({
 function CurioView({ c, library, onClose, onRead }: { c: Curio; library: LibraryEntry[]; onClose: () => void; onRead: (text: string, section: number) => void }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* Long text stays still under glass (Nexis R6.17). */}
+      <GlassScope glass={false}>
       <article className="mx-auto max-w-[44rem] px-(--gutter) pb-24 pt-(--page-top)">
         <Button variant="ghost" size="sm" onClick={onClose} className="mb-4">
           <Icon name="chevron-left" /> Dossiers
@@ -209,6 +211,7 @@ function CurioView({ c, library, onClose, onRead }: { c: Curio; library: Library
         )}
         <Fleuron />
       </article>
+      </GlassScope>
     </div>
   );
 }
@@ -254,6 +257,8 @@ function LibraryReader({ entry, section, onPlace, onClose }: { entry: LibraryEnt
         <ol className="mt-3 space-y-0.5">{contents}</ol>
       </nav>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+        {/* Long text stays still under glass (Nexis R6.17). */}
+        <GlassScope glass={false}>
         <article className="mx-auto max-w-[42rem] px-(--gutter) pb-24 pt-(--page-top)" style={{ ["--scripture-size" as string]: `${textSize / 16}rem` }}>
           <Button variant="ghost" size="sm" onClick={onClose} className="mb-4 lg:hidden">
             <Icon name="chevron-left" /> The cabinet
@@ -297,6 +302,7 @@ function LibraryReader({ entry, section, onPlace, onClose }: { entry: LibraryEnt
             </p>
           </footer>
         </article>
+        </GlassScope>
       </div>
     </div>
   );

@@ -74,7 +74,7 @@ export function HomeView() {
               if (q.trim()) searchFor(q.trim());
             }}
           >
-            <div data-glass-surface className="rounded-2xl border border-border bg-card p-2 shadow-sm">
+            <div className="rounded-2xl border border-border bg-card p-2 shadow-sm">
               <SearchField size="lg" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the Scriptures, or type a reference" className="bg-transparent hover:bg-transparent focus-within:bg-transparent" />
               <QueryReading query={q} className="px-2" />
               <div className="flex items-center gap-2 px-2 pb-1 pt-1 text-xs text-muted-foreground">

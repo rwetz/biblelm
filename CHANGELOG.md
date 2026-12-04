@@ -6,6 +6,17 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Changed
+
+- Glass is Nexis design's window glass (0.7). Settings, Glass chooses Off,
+  Clear, Regular, Frosted or Tinted and how see-through glass is. With it on,
+  the title bar, sidebar and status bar are glass over a soft backdrop, and
+  buttons, switches, sliders, menus and dialogs turn to liquid glass. The
+  page stays on solid ground, and Scripture, the verse panel, notebooks, the
+  Lab and the library keep their own controls plain. A saved glass setting
+  carries over: any coverage becomes window glass in the same style, Custom
+  becomes Tinted. The old colour and opacity choices are gone.
+
 ## [2.3.1] — 2026-11-30
 
 The first installer release with the 2.3 changes.

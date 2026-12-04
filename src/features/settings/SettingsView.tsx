@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Badge,
   Button,
+  GlassTintControl,
   Icon,
   IN_TAURI,
   Input,
@@ -30,7 +31,7 @@ import { SHELVES } from "@/lib/canon";
 import { useCatalog } from "@/lib/hooks";
 import { copyText } from "@/lib/clipboard";
 import { jevAvailable, recheckJev, setJevBypass } from "@/lib/jev";
-import { GLASS_COLORS, GLASS_SCOPES, GLASS_STYLES, READING_FACES, useStudy } from "@/store/study";
+import { READING_FACES, useStudy } from "@/store/study";
 import { Choice, SearchField } from "@/app/controls";
 import { DeveloperSettings } from "./DeveloperPanel";
 import { useScheme } from "@/app/scheme";
@@ -363,33 +364,9 @@ function Appearance() {
         <Row id="Interface size" align="stretch" description="Scale menus, panels and pages. Auto fits the window's width and height.">
           <InterfaceSizeControl />
         </Row>
-        <Row id="Glass" align="stretch" description="Apply glass to controls and panels, or to the whole window.">
-          <div className="space-y-3">
-            <Segmented label="Glass coverage" size="sm" value={study.glassScope} segments={GLASS_SCOPES.map((scope) => ({ ...scope }))} onChange={(glassScope) => study.set({ glassScope })} />
-            {study.glassScope !== "off" && (
-              <Choice label="Glass style" className="w-full" size="sm" value={study.glassStyle} options={GLASS_STYLES.map((id) => ({ value: id, label: id[0].toUpperCase() + id.slice(1) }))} onChange={(id) => {
-                const glassStyle = GLASS_STYLES.find((style) => style === id);
-                if (glassStyle) study.set({ glassStyle });
-              }} />
-            )}
-          </div>
+        <Row id="Glass" align="stretch" description="Window glass over the backdrop, and how see-through every glass surface is. Off makes everything solid.">
+          <GlassTintControl />
         </Row>
-        {study.glassScope !== "off" && (study.glassStyle === "tinted" || study.glassStyle === "custom") && (
-          <Row id="Glass colour" align="stretch">
-            <Choice label="Glass colour" size="sm" value={study.glassColor} options={GLASS_COLORS.map(({ id, label }) => ({ value: id, label }))} onChange={(id) => {
-              const color = GLASS_COLORS.find((color) => color.id === id);
-              if (color) study.set({ glassColor: color.id });
-            }} />
-          </Row>
-        )}
-        {study.glassScope !== "off" && study.glassStyle === "custom" && (
-          <Row id="Glass opacity" align="stretch" description="Higher values make glass more opaque.">
-            <div className="flex items-center gap-3">
-              <Slider className="flex-1" thumbLabel="Glass opacity" valueText={(value) => `${value}%`} min={78} max={100} step={1} value={[study.glassOpacity]} onValueChange={([glassOpacity]) => study.set({ glassOpacity })} />
-              <span className="w-11 text-right text-ui tabular-nums">{study.glassOpacity}%</span>
-            </div>
-          </Row>
-        )}
         <Row id="Compact spacing" description="Tighter margins and lines, for a small screen.">
           <Switch aria-label="Compact spacing" checked={study.compact} onCheckedChange={(compact) => study.set({ compact })} />
         </Row>
