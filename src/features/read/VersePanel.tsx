@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Badge, Button, Icon, ScrollArea, SectionLabel, Spinner, Textarea, Tooltip, TooltipContent, TooltipTrigger, cn } from "@nexis/design";
+import { Badge, Button, GlassScope, Icon, ScrollArea, SectionLabel, Spinner, Textarea, Tooltip, TooltipContent, TooltipTrigger, cn } from "@nexis/design";
 import { listTranslations, loadTranslation, type Translation, type TranslationMeta, type VerseIndex } from "@/lib/bible";
 import { book as bookOf, formatRef, osisOf, parseOsis, type Ref, type Shelf } from "@/lib/canon";
 import { useCatalog, useGraph, useIndex } from "@/lib/hooks";
@@ -68,7 +68,7 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
   };
 
   return (
-    <aside className={PANEL} data-glass-surface>
+    <aside className={PANEL}>
       <header className="flex min-h-11 shrink-0 items-center gap-1 border-b border-border/60 px-4 py-1.5">
         <h2 className="min-w-0 flex-1 text-balance font-garamond text-lg leading-tight">{title}</h2>
         <Tooltip>
@@ -99,6 +99,8 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
           <Icon name="close" />
         </Button>
       </header>
+      {/* What the panel says and what you write in it stays still (Nexis R6.17). */}
+      <GlassScope glass={false}>
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-6 p-4">
           <section>
@@ -122,6 +124,7 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
           </p>
         </div>
       </ScrollArea>
+      </GlassScope>
     </aside>
   );
 }
@@ -145,7 +148,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
   }
 
   return (
-    <aside className={PANEL} data-glass-surface>
+    <aside className={PANEL}>
       <header className="flex min-h-11 shrink-0 items-center gap-1 border-b border-border/60 px-4 py-1.5">
         <h2 className="min-w-0 flex-1 text-balance font-garamond text-lg leading-tight">{formatRef(refSel)}</h2>
         <HighlightButton osis={osis} />
@@ -170,6 +173,8 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
           <Icon name="close" />
         </Button>
       </header>
+      {/* What the panel says and what you write in it stays still (Nexis R6.17). */}
+      <GlassScope glass={false}>
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-6 p-4">
           <section className="space-y-3">
@@ -218,6 +223,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
           )}
         </div>
       </ScrollArea>
+      </GlassScope>
     </aside>
   );
 }

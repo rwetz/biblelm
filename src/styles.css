@@ -46,71 +46,13 @@ body {
     backdrop-filter: none !important;
   }
 }
-:root[data-saver] [class*="backdrop-blur"] {
+:root[data-saver] [class*="backdrop-blur"],
+:root[data-saver] [data-liquid] {
   backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 :root[data-saver] :is(.nexis-shell-header, .nexis-shell-body, .nexis-shell-status, .nexis-view-enter, .nexis-content-enter) {
   animation: none;
-}
-
-/* Static glass colours and highlights keep scrolling content out of the filter pipeline. */
-html[data-biblelm-glass] {
-  --glass-opacity: 94%;
-  --glass-sheen: 5%;
-  --glass-hue: var(--background);
-}
-html[data-glass-style="clear"] {
-  --glass-opacity: 84%;
-  --glass-sheen: 3%;
-}
-html[data-glass-style="frosted"] {
-  --glass-opacity: 97%;
-  --glass-sheen: 10%;
-}
-html[data-glass-style="tinted"] { --glass-opacity: 96%; }
-html[data-glass-style="custom"] { --glass-opacity: var(--glass-custom-opacity, 94%); }
-html:is([data-glass-style="tinted"], [data-glass-style="custom"])[data-glass-color="ruby"] { --glass-hue: var(--terminal-ansi-red); }
-html:is([data-glass-style="tinted"], [data-glass-style="custom"])[data-glass-color="gold"] { --glass-hue: var(--terminal-ansi-yellow); }
-html:is([data-glass-style="tinted"], [data-glass-style="custom"])[data-glass-color="forest"] { --glass-hue: var(--terminal-ansi-green); }
-html:is([data-glass-style="tinted"], [data-glass-style="custom"])[data-glass-color="slate"] { --glass-hue: var(--terminal-ansi-blue); }
-
-html:is([data-biblelm-glass="components"], [data-biblelm-glass="window"]) {
-  --glass-ink: var(--popover);
-  --glass-light: color-mix(in oklab, var(--foreground) var(--glass-sheen), transparent);
-}
-html:is([data-glass-style="tinted"], [data-glass-style="custom"]) {
-  --glass-ink: color-mix(in oklab, var(--popover) 88%, var(--glass-hue));
-}
-html[data-biblelm-glass="window"] [data-app-shell] {
-  background-image: radial-gradient(ellipse at top right in oklch, color-mix(in oklab, var(--glass-hue) 14%, var(--muted)), transparent 65%);
-}
-html:is([data-biblelm-glass="components"], [data-biblelm-glass="window"]) :is(
-  [data-glass-surface], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"],
-  [data-slot="context-menu-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]
-),
-html[data-biblelm-glass="window"] [data-app-shell] :is([data-slot="title-bar"], [data-slot="sidebar-nav"], [data-slot="status-bar"]) {
-  background-color: color-mix(in oklab, var(--glass-ink) var(--glass-opacity), transparent);
-  background-image: linear-gradient(150deg in oklch, var(--glass-light), transparent 70%);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-html:is([data-saver], [data-contrast="high"]) {
-  --glass-opacity: 100% !important;
-  --glass-ink: var(--popover) !important;
-  --glass-light: transparent !important;
-}
-html:is([data-saver], [data-contrast="high"]) [data-app-shell] {
-  background-image: none;
-}
-@media (prefers-reduced-transparency: reduce) {
-  html[data-biblelm-glass] {
-    --glass-opacity: 100% !important;
-    --glass-ink: var(--popover) !important;
-    --glass-light: transparent !important;
-  }
-  html[data-biblelm-glass="window"] [data-app-shell] {
-    background-image: none;
-  }
 }
 
 [data-reading-face="crimson"] { --scripture-face: var(--font-crimson); }

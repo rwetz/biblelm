@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, AlertDescription, AlertTitle, cn, Icon, IN_TAURI } from "@nexis/design";
+import { Alert, AlertDescription, AlertTitle, cn, GlassScope, Icon, IN_TAURI } from "@nexis/design";
 import { Dither, DitherHero, useRotatingHero } from "@/art/Art";
 import { RoseMark } from "@/art/RoseMark";
 import { heroArtist, heroUrl, type Hero } from "@/lib/art";
@@ -105,6 +105,8 @@ export function LabView() {
           <Sections label="Lab" sections={ROOMS} value={tab} onChange={setTab} />
         </div>
       </div>
+      {/* Logs, charts and outputs stay still; the tabs above are glass (Nexis R6.17). */}
+      <GlassScope glass={false}>
       <div className="flex flex-1 flex-col">
         {!IN_TAURI && tab !== "lessons" && (
           <div className={cn(LAB_COLUMN, "pt-6")}>
@@ -122,6 +124,7 @@ export function LabView() {
         {tab === "inside" && <InsideView />}
         {tab === "lessons" && <LessonsView />}
       </div>
+      </GlassScope>
     </div>
   );
 }

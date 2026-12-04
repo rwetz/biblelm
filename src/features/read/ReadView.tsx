@@ -9,6 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  GlassScope,
   Icon,
   Spinner,
   Toolbar,
@@ -122,6 +123,8 @@ export function ReadView() {
     <div className="@container/reader relative flex min-h-0 flex-1" data-reading-face={face} style={{ ["--scripture-size" as string]: `${textSize / 16}rem` }}>
       <div className="@container flex min-w-0 flex-1 flex-col">
         <ReaderToolbar t={main} bookId={bookId} />
+        {/* The text and what sits in it stay still; the toolbar above is glass (Nexis R6.17). */}
+        <GlassScope glass={false}>
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
           {chapterPaintings.length > 0 && <Frontispiece key={`${bookId}.${location.chapter}`} paintings={chapterPaintings} />}
           <article
@@ -169,6 +172,7 @@ export function ReadView() {
             </nav>
           </article>
         </div>
+        </GlassScope>
       </div>
       {selected && selection.length > 0 && <VersePanel refSel={selected} verses={selection} translations={ts!} onClose={() => select(null)} shelves={shelves} onNavigate={(r) => read(r, { select: true })} onSetParallel={(p) => set({ parallel: p })} />}
     </div>

@@ -26,6 +26,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   cn,
+  GlassScope,
 } from "@nexis/design";
 import { ArtSpot, Dither, Engraving, Ornament, Painting, paintingShadow, usePagePlate, usePaintings, usePlates } from "@/art/Art";
 import { PAGE_PLATES, pagePainting, paintingCredit, paintingUrl, plateUrl, type Plate } from "@/lib/art";
@@ -74,9 +75,12 @@ export function NotebooksView() {
           {error && <p className="px-2 py-2 text-xs text-destructive">Could not read your notes: {error}. Nothing was overwritten.</p>}
         </div>
       </aside>
+      {/* Your notes stay still under glass (Nexis R6.17). */}
+      <GlassScope glass={false}>
       <div className="relative min-w-0 flex-1 overflow-y-auto">
         {nb ? <NotebookDetail nb={nb} /> : <EmptyNotebooks plate={plate} onCreate={() => setCreating(true)} />}
       </div>
+      </GlassScope>
       <NotebookDialog open={creating} onOpenChange={setCreating} />
     </div>
   );

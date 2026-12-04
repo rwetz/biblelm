@@ -21,22 +21,6 @@ export const READING_FACES = [
 ] as const;
 export type ReadingFace = (typeof READING_FACES)[number]["id"];
 
-export const GLASS_SCOPES = [
-  { id: "off", label: "Off" },
-  { id: "components", label: "Components" },
-  { id: "window", label: "Whole window" },
-] as const;
-export const GLASS_STYLES = ["clear", "regular", "frosted", "tinted", "custom"] as const;
-export const GLASS_COLORS = [
-  { id: "theme", label: "Theme" },
-  { id: "ruby", label: "Ruby" },
-  { id: "gold", label: "Gold" },
-  { id: "forest", label: "Forest" },
-  { id: "slate", label: "Slate blue" },
-] as const;
-type GlassScope = (typeof GLASS_SCOPES)[number]["id"];
-type GlassStyle = (typeof GLASS_STYLES)[number];
-type GlassColor = (typeof GLASS_COLORS)[number]["id"];
 
 interface StudyState {
   page: Page;
@@ -46,10 +30,6 @@ interface StudyState {
   shelves: Shelf[];
   illustrations: Illustrations;
   face: ReadingFace;
-  glassScope: GlassScope;
-  glassStyle: GlassStyle;
-  glassColor: GlassColor;
-  glassOpacity: number;
   textSize: number;
   columns: boolean;
   /** Words of Christ in red, where the translation marks them. */
@@ -119,7 +99,7 @@ interface StudyState {
   answerQuiz: (q: Question, right: boolean) => void;
   /** Go under the rose (every shelf comes on, silently) or come back out (the shelves you had). */
   setSubRosa: (on: boolean, theme?: { themeId: string; mode: string }) => BeforeSubRosa | null;
-  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "glassScope" | "glassStyle" | "glassColor" | "glassOpacity" | "textSize" | "columns" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate">>) => void;
+  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate">>) => void;
 }
 
 export type CabinetShelf = "library" | "dossiers" | "symbols" | "lodge" | "bestiary" | "numbers" | "quiz" | "beside";
@@ -154,10 +134,6 @@ const DEFAULTS = {
   shelves: ["protestant"] as Shelf[],
   illustrations: "full" as Illustrations,
   face: "garamond" as ReadingFace,
-  glassScope: "off" as GlassScope,
-  glassStyle: "regular" as GlassStyle,
-  glassColor: "theme" as GlassColor,
-  glassOpacity: 94,
   textSize: 18,
   columns: false,
   redLetter: true,
@@ -180,16 +156,32 @@ const DEFAULTS = {
   devPlate: null as number | null,
 };
 
+/**
+ * Glass is the package's window glass now (Nexis design 0.7, RULES R6.17), kept
+ * by its ThemeProvider under `biblelm:glass-chrome`. BibleLM's own glass
+ * (coverage, style, colour, opacity) carries over once: on with any coverage
+ * becomes window glass in the same style, custom becomes tinted. Runs before
+ * the ThemeProvider reads the key, since this module loads first.
+ */
+function migrateGlass(saved: { glassScope?: string; glassStyle?: string }) {
+  const style = saved.glassStyle === "custom" ? "tinted" : saved.glassStyle;
+  const chrome = saved.glassScope === "off" ? "off" : ["clear", "regular", "frosted", "tinted"].includes(style ?? "") ? style! : "regular";
+  localStorage.setItem("biblelm:glass-chrome", chrome);
+}
+
 function load(): typeof DEFAULTS {
   try {
     const raw = localStorage.getItem(KEY);
     const saved = raw ? JSON.parse(raw) : {};
-    const legacy = localStorage.getItem("biblelm:glass-chrome");
-    const preset = GLASS_STYLES.find((id) => id === legacy);
+    const { glassScope: _scope, glassStyle: _style, glassColor: _color, glassOpacity: _opacity, ...rest } = saved;
+    if (_scope !== undefined) {
+      migrateGlass(saved);
+      // Once: drop the old fields so a later launch doesn't migrate again.
+      localStorage.setItem(KEY, JSON.stringify(rest));
+    }
     return {
       ...DEFAULTS,
-      ...(preset && { glassScope: "window", glassStyle: preset }),
-      ...saved,
+      ...rest,
       page: "home",
     };
   } catch {
@@ -199,8 +191,8 @@ function load(): typeof DEFAULTS {
 
 function save(s: StudyState) {
   try {
-    const { translation, parallel, shelves, illustrations, face, glassScope, glassStyle, glassColor, glassOpacity, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate } = s;
-    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, glassScope, glassStyle, glassColor, glassOpacity, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate }));
+    const { translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate } = s;
+    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate }));
   } catch {
     // Storage blocked: preferences just won't persist.
   }

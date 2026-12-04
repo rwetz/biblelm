@@ -82,7 +82,7 @@ function GalleryCollection({ items, label }: { items: (Painting | Plate)[]; labe
 
   return (
     <div ref={top} className="mx-auto w-full max-w-6xl px-(--gutter) pb-12">
-      <div data-glass-surface className="sticky top-0 z-10 space-y-2 border-b border-border bg-background py-3">
+      <div className="sticky top-0 z-10 space-y-2 border-b border-border bg-background py-3">
         <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <SearchField size="sm" aria-label="Find artwork" placeholder="Find artwork" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
           <Choice size="sm" className="w-full" label="Filter by book" value={book} options={[{ value: "", label: "All books" }, ...collection.books]} onChange={(value) => { setBook(value); setPage(1); }} />

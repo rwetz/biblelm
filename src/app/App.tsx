@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   fmtShortcut,
+  GLASS_CHROMES,
+  GlassBackdrop,
   Icon,
   MOD_KEY,
   MOD_PROP,
@@ -53,7 +55,7 @@ import { loadPaintings, loadRosePaintings, paintingForDay, type Painting } from 
 import { nextScheme, useScheme } from "@/app/scheme";
 import { useSubRosa, useSubRosaSync } from "@/app/subrosa";
 import { SCHEMES } from "@/app/theme";
-import { GLASS_COLORS, GLASS_SCOPES, GLASS_STYLES, READING_FACES, useStudy, type Page } from "@/store/study";
+import { READING_FACES, useStudy, type Page } from "@/store/study";
 
 
 const NAV: SidebarNavSection<Page>[] = [
@@ -182,31 +184,6 @@ function useSwipeHistory(history: { back: () => void; forward: () => void }) {
 }
 
 export default function App() {
-  const glassScope = useStudy((s) => s.glassScope);
-  const glassStyle = useStudy((s) => s.glassStyle);
-  const glassColor = useStudy((s) => s.glassColor);
-  const glassOpacity = useStudy((s) => s.glassOpacity);
-  const { glassChrome, setGlassChrome } = useTheme();
-  useEffect(() => {
-    if (glassChrome === "off") return;
-    // The saved scope already includes the legacy window preset at startup.
-    useStudy.getState().set({ glassScope });
-    setGlassChrome("off");
-  }, [glassChrome, glassScope, setGlassChrome]);
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.biblelmGlass = glassScope;
-    root.dataset.glassStyle = glassStyle;
-    root.dataset.glassColor = glassColor;
-    if (glassStyle === "custom") root.style.setProperty("--glass-custom-opacity", `${glassOpacity}%`);
-    else root.style.removeProperty("--glass-custom-opacity");
-    return () => {
-      delete root.dataset.biblelmGlass;
-      delete root.dataset.glassStyle;
-      delete root.dataset.glassColor;
-      root.style.removeProperty("--glass-custom-opacity");
-    };
-  }, [glassScope, glassStyle, glassColor, glassOpacity]);
   const page = useStudy((s) => s.page);
   const showLab = useStudy((s) => s.showLab);
   const compact = useStudy((s) => s.compact);
@@ -280,6 +257,7 @@ export default function App() {
 
   return (
     <div data-app-shell className={`isolate flex h-full flex-col bg-background text-foreground ${redLetter ? "red-letter" : ""}`}>
+      <GlassBackdrop />
       <WindowResizeEdges />
       <TitleBar
         className={trafficLights ? "pl-[88px]" : "pl-gutter"}
@@ -304,7 +282,9 @@ export default function App() {
           {!(narrow || folded) && <SidebarOrnament />}
           {!(narrow || folded) && <SidebarArt />}
         </div>
-        <main className="@container/study-pane relative flex min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Under window glass the chrome (title bar, sidebar, status bar) is glass over
+            the backdrop; the page stays on solid ground so its text reads (Nexis R6.10, R6.11). */}
+        <main className="@container/study-pane relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
           <ViewEnter replayKey={page} className="flex min-h-0 flex-1 flex-col">
             <ViewBoundary resetKey={page}>{VIEWS[page]()}</ViewBoundary>
           </ViewEnter>
@@ -361,6 +341,7 @@ function Status() {
 
 function useCommands(openPalette: () => void, history: { back: () => void; forward: () => void }): PaletteCommand[] {
   const study = useStudy();
+  const { setGlassChrome } = useTheme();
   const [, setScheme] = useScheme();
   const [subRosa, setSubRosa] = useSubRosa();
   const [catalog] = useCatalog();
@@ -433,21 +414,10 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     }));
     const appearance: PaletteCommand[] = [
       ...art,
-      ...GLASS_SCOPES.map(({ id, label }): PaletteCommand => ({
-        id: `glass-${id}`, label: `Glass: ${label}`, group: "Appearance",
-        icon: "layers", run: () => study.set({ glassScope: id }),
-      })),
-      ...GLASS_STYLES.map((id): PaletteCommand => ({
-        id: `glass-style-${id}`, label: `Glass style: ${id[0].toUpperCase()}${id.slice(1)}`, group: "Appearance",
-        icon: "layers", run: () => study.set({ glassStyle: id, glassScope: study.glassScope === "off" ? "components" : study.glassScope }),
-      })),
-      ...GLASS_COLORS.map(({ id, label }): PaletteCommand => ({
-        id: `glass-color-${id}`, label: `Glass colour: ${label}`, group: "Appearance",
-        icon: "layers", run: () => study.set({
-          glassColor: id,
-          glassStyle: study.glassStyle === "custom" ? "custom" : "tinted",
-          glassScope: study.glassScope === "off" ? "components" : study.glassScope,
-        }),
+      // Glass is the package's window glass (Nexis design R6.10, R6.17).
+      ...GLASS_CHROMES.map((id): PaletteCommand => ({
+        id: `glass-${id}`, label: `Glass: ${id[0].toUpperCase()}${id.slice(1)}`, group: "Appearance",
+        icon: "layers", run: () => setGlassChrome(id),
       })),
       { id: "dev", label: study.devMode ? "Turn developer mode off" : "Turn developer mode on", group: "Appearance", icon: "code", keywords: ["debug", "art", "hero", "plates"], run: () => { study.set({ devMode: !study.devMode }); if (!study.devMode) study.go("settings"); } },
       ...(subRosa ? [] : SCHEMES).map((sc) => ({ id: `scheme-${sc.id}`, label: `Scheme: ${sc.label}`, group: "Appearance", icon: "contrast" as const, keywords: ["theme", sc.id === "vellum" ? "light mode" : "dark mode", sc.blurb], run: () => setScheme(sc.id) })),

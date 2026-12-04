@@ -101,7 +101,6 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
           onMouseDown={(e) => e.target === e.currentTarget && onOpenChange(false)}
         >
           <m.div
-            data-glass-surface
             role="dialog"
             aria-modal
             aria-label="Commands"
