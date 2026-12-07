@@ -225,10 +225,21 @@ Ship a local ranker only if the held-out results justify its complexity and
 it respects the offline, shelf and citation rules. Otherwise retain the
 baseline and document what was learned.
 
-## Deferred choices
+## Future work
 
-Subword tokenizers, motif trails, search by example and notebook rediscovery
-are promising follow-ups. Choose them after the integration and evaluation
-milestones reveal the bottleneck. Notebook-based retrieval requires explicit
-opt-in, local processing and the existing notes migration and backup rules.
-None of these proposals changes the restriction on hosted large models.
+The release priority is a verified Axon distribution that BibleLM can pin and
+install. The evaluation priority is a larger independently labelled question
+set, including paraphrases, translation differences and less commonly used
+shelves. Use it to decide whether the ranker experiment in A7 is justified.
+
+| Idea | First useful version |
+|---|---|
+| Motif trails | Pick a motif such as wilderness or covenant. Review candidate passages in canonical order, then save the passages you choose to a notebook. |
+| Parallel passage discovery | Propose parallels by meaning and show passages side by side with matched words highlighted. Preserve the source references and label the relationship as a candidate. |
+| Search by example and counterexample | Choose a passage to search around and optionally one to move away from. Return referenced verses from the enabled shelves. |
+| Notebook rediscovery | With opt-in, surface relevant saved verses and notes beside the current passage. Process notes locally and preserve their backup and migration rules. |
+| Interactive retrieval workshop | Show the actual passages returned by exact search, meaning, and topic votes for a benchmark question. Use the offline report to choose examples where the methods disagree. |
+| Tokenizer comparison | Compare Axon's character model with a subword model on the same corpus and splits, with matched training budgets and held-out measurements. |
+| Stronger holdout design | Split Scripture by book or related passage groups and audit duplicate and parallel text across splits. Evaluate saved checkpoints against the same fixed examples. |
+| Whole-corpus surprise | Score passages in batches using the selected model and translation, with progress and cancellation. Link examples back to the source text. |
+| GPT ONNX export | Scope it once a consumer needs it. Confirm that its logits match Axon's native output on a fixed fixture. |
