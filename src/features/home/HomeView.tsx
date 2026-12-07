@@ -124,7 +124,7 @@ export function HomeView() {
               )}
             </>
           )}
-          <Fleuron />
+          <Fleuron name="rule-scroll" />
         </section>
       </div>
 

@@ -236,6 +236,20 @@ top-right, masked with a soft radial edge. Static, low contrast.
 > too. Settings, Ornaments turns every ornament off (study preference
 > `ornaments`).
 
+> **As built (Medieval Garden):** the first ornaments not drawn here: 26
+> elements of Design Family Market's free Medieval Garden pack (from the
+> workspace asset library, `Dev/assets/packs/design-family-market/`), turned
+> into ornaments by `scripts/art/garden.mjs`, which crops each to what is drawn
+> and writes `src/art/garden.ts` (merged into `ORNAMENTS`). They are filled
+> with a slightly shaded ink so they dither like the rest and follow the
+> Ornaments setting. A commercial-use pack, not public domain: kept on purpose
+> for the look, to revisit if the repo's licensing story changes. Used: the
+> thorned rule as Sub Rosa's fleuron, the thorned bar and briar as the library
+> reader's head and tailpiece, the scrolled rule under Home's verse of the
+> day, the fleur-de-lis as Gallery's page mark. The rest (frames, corner
+> scrolls, the cross fleury) are available by name and shown in Developer
+> mode. The pack's Thorny Doodle font is kept for promotional art only.
+
 > **As built (angels):** the seraphim and ophanim, from public-domain sources
 > and drawn by hand. Woodcuts: Matthäus Merian's *Vision of Ezekiel* (1630) as
 > a plate in Ezekiel 1 and the Lab's sidebar picture, with its wheel full of

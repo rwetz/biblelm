@@ -122,7 +122,7 @@ export const PAGE_ORNAMENT: Record<string, OrnamentName> = {
   search: "compass",
   topics: "chi-rho",
   atlas: "compass",
-  gallery: "fleuron",
+  gallery: "fleur-de-lis",
   daily: "sun",
   notebooks: "quill",
   lab: "ophan",

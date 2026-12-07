@@ -266,7 +266,7 @@ function LibraryReader({ entry, section, onPlace, onClose }: { entry: LibraryEnt
           <header className="mb-8 text-center">
             <h1 className="font-blackletter text-5xl leading-tight">{entry.title}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{byline(entry)}</p>
-            <Ornament name="vine" className="mx-auto my-5 w-full max-w-[22rem]" />
+            <Ornament name="thorn-bar" className="mx-auto my-5 h-16" />
             <h2 className="font-garamond text-2xl">{entry.sections[section].title}</h2>
             {entry.sections[section].sub && <p className="mt-1 font-garamond text-lg italic text-muted-foreground">{entry.sections[section].sub}</p>}
           </header>
@@ -281,7 +281,7 @@ function LibraryReader({ entry, section, onPlace, onClose }: { entry: LibraryEnt
               })}
             </div>
           )}
-          {section === entry.sections.length - 1 ? <Ornament name="urn" className="mx-auto my-10 h-20 text-muted-foreground" /> : <Fleuron />}
+          {section === entry.sections.length - 1 ? <Ornament name="briar" className="mx-auto my-10 h-20 text-muted-foreground" /> : <Fleuron />}
           <nav className="flex items-center justify-between gap-3 text-sm">
             <Button variant="ghost" size="sm" disabled={section === 0} onClick={() => go(section - 1)}>
               <Icon name="chevron-left" /> Previous

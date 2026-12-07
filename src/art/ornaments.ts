@@ -3,8 +3,10 @@
 // the plates. Each ornament is drawn in ink densities (0 paper, 1 solid ink);
 // `ornamentSrc` turns those into grays for the scheme: dark ink on white by
 // day, light on black by night, where Dither draws the lit dots instead.
-// The cabinet's symbols are drawn in sigils.ts and merged in here.
+// The cabinet's symbols are drawn in sigils.ts and merged in here, and so are
+// the Medieval Garden pack's vines, rules and flourishes (garden.ts).
 
+import { GARDEN, type GardenName } from "./garden";
 import { SIGILS, type SigilName } from "./sigils";
 
 export type OrnamentName =
@@ -35,7 +37,8 @@ export type OrnamentName =
   | "hexagram"
   | "eye"
   | "square-compasses"
-  | SigilName;
+  | SigilName
+  | GardenName;
 
 /** Ink density 0..1 as a gray for this scheme. */
 type Ink = (density: number) => string;
@@ -114,6 +117,7 @@ const star = (k: Ink, down = false) => {
 
 const DRAWINGS: Record<OrnamentName, Drawing> = {
   ...SIGILS,
+  ...GARDEN,
   // A printer's flower: a bud between two curling leaves, between rules of dots.
   fleuron: {
     w: 120,

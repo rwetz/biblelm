@@ -6,6 +6,14 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Added
+
+- Medieval Garden ornaments: 26 vines, rules, frames and flourishes from
+  Design Family Market's free pack, dithered in the theme's ink like the
+  hand-drawn ones. Under the rose the fleuron grows thorns, and the library
+  reader opens on a thorned headpiece and closes on a briar. Home's verse of
+  the day ends on a scrolled rule, and Gallery's mark is the fleur-de-lis.
+
 ### Changed
 
 - Glass is Nexis design's window glass (0.7). Settings, Glass chooses Off,

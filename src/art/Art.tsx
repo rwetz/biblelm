@@ -739,13 +739,21 @@ export function Ornament({
   return <Dither src={src} algo={algo} dot={dot} focusY={50} label={label} level={level} reveal={reveal} className={cn("shrink-0 text-foreground", className)} style={{ aspectRatio: `${o.w} / ${o.h}` }} />;
 }
 
-/** A fleuron between sections. */
-export function Fleuron({ className }: { className?: string }) {
+/**
+ * A fleuron between sections. Under the rose it grows thorns (the Medieval
+ * Garden's thorned rule). A long rule (`name`) spans the gap itself, so it
+ * goes without the hairlines either side.
+ */
+export function Fleuron({ name, className }: { name?: OrnamentName; className?: string }) {
+  const rose = useStudy((s) => s.subRosa);
+  const mark = name ?? (rose ? "rule-thorn" : "fleuron");
+  const o = ORNAMENTS[mark];
+  const rule = o.w / o.h > 2.5;
   return (
     <div aria-hidden className={cn("my-8 flex items-center justify-center gap-3 text-muted-foreground", className)}>
-      <span className="h-px w-16 bg-current" />
-      <Ornament name="fleuron" className="h-5 text-muted-foreground" />
-      <span className="h-px w-16 bg-current" />
+      {!rule && <span className="h-px w-16 bg-current" />}
+      <Ornament name={mark} className={cn("text-muted-foreground", rule ? "h-8" : "h-5")} />
+      {!rule && <span className="h-px w-16 bg-current" />}
     </div>
   );
 }
