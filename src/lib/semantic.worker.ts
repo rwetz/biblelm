@@ -10,7 +10,8 @@ type Req =
   | { id: number; kind: "query"; text: string; k: number; allow?: Uint8Array }
   | { id: number; kind: "like"; verse: number; k: number; allow?: Uint8Array }
   | { id: number; kind: "similarity"; verses: number[] }
-  | { id: number; kind: "between"; a: number; b: number; steps: number; allow?: Uint8Array };
+  | { id: number; kind: "between"; a: number; b: number; steps: number; allow?: Uint8Array }
+  | { id: number; kind: "contrast"; like: number; unlike: number; weight: number; k: number; allow?: Uint8Array };
 
 let meta: Meta | null = null;
 let vecs: Int8Array | null = null;
@@ -100,6 +101,22 @@ self.onmessage = async (e: MessageEvent<Req>) => {
         }
       }
       return self.postMessage({ id: r.id, ok: true, results: path });
+    }
+    if (r.kind === "contrast") {
+      // Search by example and counterexample: toward one verse's meaning and
+      // away from another's (q = like - weight * unlike, renormalised).
+      const dim = meta.dim, scale = meta.scale;
+      const vl = vecs.subarray(r.like * dim, (r.like + 1) * dim), vu = vecs.subarray(r.unlike * dim, (r.unlike + 1) * dim);
+      const q = new Float32Array(dim);
+      let norm = 0;
+      for (let d = 0; d < dim; d++) {
+        q[d] = (vl[d] - r.weight * vu[d]) / scale;
+        norm += q[d] * q[d];
+      }
+      norm = Math.sqrt(norm) || 1;
+      for (let d = 0; d < dim; d++) q[d] /= norm;
+      const results = topK(q, r.k + 1, r.allow, r.like).filter((h) => h.verse !== r.unlike).slice(0, r.k);
+      return self.postMessage({ id: r.id, ok: true, results });
     }
     if (r.kind === "similarity") {
       // Verse-by-verse cosine matrix for a passage (the chiasm finder).

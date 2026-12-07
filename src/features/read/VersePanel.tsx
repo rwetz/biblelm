@@ -6,6 +6,7 @@ import { useCatalog, useGraph, useIndex } from "@/lib/hooks";
 import { useFlip } from "@/lib/flip";
 import { rankXrefs, XREF_LEVELS, type XrefRanking } from "@/lib/jev";
 import { moreLikeThis } from "@/lib/semantic";
+import { markShared, sharedStems } from "@/lib/parallels";
 import { loadGraph } from "@/lib/xrefs";
 import { topicsForVerse, type Topic } from "@/lib/topics";
 import { noteCovers, noteSpans, spanFields, spansLabel, spansOf, useNotebooks, type Span } from "@/store/notebooks";
@@ -602,6 +603,8 @@ function Similar({ vi, index, main, shelves, onNavigate }: { vi: number; index: 
   const [result, setResult] = useState<Connection[]>();
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [compare, setCompare] = useState<string | null>(null);
+  const source = main.verse(index.ref(vi))?.text;
   const getConnections = async () => {
     setBusy(true);
     const enabled = new Set(shelves);
@@ -647,15 +650,51 @@ function Similar({ vi, index, main, shelves, onNavigate }: { vi: number; index: 
       </Button>
       {status && <p role="status" className="text-xs text-muted-foreground">{status}</p>}
       {result?.length === 0 && <p className="text-sm text-muted-foreground">No connections found on the enabled shelves.</p>}
-      {result?.map(({ ref, text, wording, meaning, crossReference }) => (
-        <button key={osisOf(ref)} type="button" onClick={() => onNavigate(ref)} className="block w-full rounded-md p-1.5 text-left hover:bg-muted">
-          <span className="text-xs font-semibold text-brand">{formatRef(ref)}</span>
-          <span className="mt-0.5 line-clamp-2 block font-garamond text-sm text-foreground/85">{text}</span>
-          <span className="mt-1 block text-xs text-muted-foreground">
-            {[wording && `Shared wording: “${wording}”`, meaning && "Similar meaning", crossReference && "OpenBible.info cross reference"].filter(Boolean).join(" · ")}
-          </span>
-        </button>
-      ))}
+      {result?.map(({ ref, text, wording, meaning, crossReference }) => {
+        const key = osisOf(ref);
+        const open = compare === key;
+        return (
+          <div key={key} className="rounded-md">
+            <button type="button" onClick={() => onNavigate(ref)} className="block w-full rounded-md p-1.5 text-left hover:bg-muted">
+              <span className="text-xs font-semibold text-brand">{formatRef(ref)}</span>
+              <span className={cn("mt-0.5 block font-garamond text-sm text-foreground/85", !open && "line-clamp-2")}>{text}</span>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {[wording && `Shared wording: “${wording}”`, meaning && "Similar meaning", crossReference && "OpenBible.info cross reference"].filter(Boolean).join(" · ")}
+              </span>
+            </button>
+            <Button variant="ghost" size="sm" className="ml-0.5 h-7 px-1.5 text-xs" aria-expanded={open} onClick={() => setCompare(open ? null : key)}>
+              <Icon name="split-vertical" /> {open ? "Close" : "Side by side"}
+            </Button>
+            {open && source && <SideBySide a={{ ref: index.ref(vi), text: source }} b={{ ref, text }} />}
+          </div>
+        );
+      })}
     </section>
+  );
+}
+
+/**
+ * Two verses side by side with the words they share marked, so the reader
+ * can judge the parallel. A candidate, not a claim: the marks are the wording
+ * itself, found by rule (src/lib/parallels.ts).
+ */
+function SideBySide({ a, b }: { a: { ref: Ref; text: string }; b: { ref: Ref; text: string } }) {
+  const shared = useMemo(() => sharedStems(a.text, b.text), [a.text, b.text]);
+  return (
+    <figure className="mb-2 mt-1 rounded-md border border-border p-2.5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {[a, b].map((v) => (
+          <blockquote key={osisOf(v.ref)}>
+            <span className="text-xs font-semibold text-brand">{formatRef(v.ref)}</span>
+            <p className="mt-0.5 font-garamond text-sm leading-snug text-foreground">
+              {markShared(v.text, shared).map((run, i) => (run.shared ? <mark key={i} className="rounded-sm bg-brand/15 text-foreground">{run.text}</mark> : <span key={i}>{run.text}</span>))}
+            </p>
+          </blockquote>
+        ))}
+      </div>
+      <figcaption className="mt-2 text-xs text-muted-foreground">
+        {shared.size ? `${shared.size} shared ${shared.size === 1 ? "word" : "words"} marked. A possible parallel, not a proven one.` : "No words in common: any likeness is in the meaning. A possible parallel, not a proven one."}
+      </figcaption>
+    </figure>
   );
 }

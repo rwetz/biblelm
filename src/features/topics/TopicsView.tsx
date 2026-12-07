@@ -9,7 +9,7 @@ import { loadTopicKinds, passages, topicPlaces, type Topic, type TopicKinds, typ
 import { genreOf } from "@/lib/jev";
 import { connect, studyWalk } from "@/lib/xrefs";
 import { shelfSet, useStudy } from "@/store/study";
-import { between } from "@/lib/semantic";
+import { between, contrast } from "@/lib/semantic";
 import { DataMissing } from "@/features/read/ReadView";
 import { ScriptureMap } from "./ScriptureMap";
 import { Structure } from "./Structure";
@@ -333,6 +333,7 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
   const [connectUnread, setConnectUnread] = useState<string | null>(null);
   const [chain, setChain] = useState<number[] | null | undefined>(undefined);
   const [idea, setIdea] = useState<number[] | "loading" | "error" | null>(null);
+  const [unlike, setUnlike] = useState<number[] | "loading" | "error" | null>(null);
   const shelves = useStudy((s) => s.shelves);
 
   useEffect(() => {
@@ -443,6 +444,34 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
                 ))}
               </ol>
             )}
+          </div>
+          <SectionLabel className="mt-10">Like one, unlike the other</SectionLabel>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Search around the first verse while moving away from the second: passages that share the first one's meaning but not what it shares with the
+            second. Judgement against mercy, say, or a lament that is not about exile.
+          </p>
+          <Button
+            id="topics-contrast"
+            variant="outline"
+            className="mt-3"
+            disabled={unlike === "loading"}
+            onClick={async () => {
+              const a = resolve(from), b = resolve(to);
+              if (a === undefined || b === undefined) return setUnlike("error");
+              setUnlike("loading");
+              try {
+                setUnlike((await contrast(a, b, shelfSet(shelves))).map((h) => h.verse));
+              } catch {
+                setUnlike("error");
+              }
+            }}
+          >
+            {unlike === "loading" ? <Spinner /> : <Icon name="sparkle" />} Search like the first, unlike the second
+          </Button>
+          <div className="mt-4">
+            {unlike === "error" && <p className="text-sm text-muted-foreground">Meaning search needs the verse embeddings (pnpm data:embed) and two verse references.</p>}
+            {Array.isArray(unlike) && unlike.length === 0 && <p className="text-sm text-muted-foreground">Nothing on the enabled shelves.</p>}
+            {Array.isArray(unlike) && unlike.map((v) => <PassageRow key={v} t={t} index={index} start={v} end={v} />)}
           </div>
         </section>
       </div>

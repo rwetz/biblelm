@@ -22,6 +22,10 @@ All notable changes to BibleLM. Format based on
 - Create printable study sheets from Notebooks or a selection in the reader.
   Six templates support writing space, optional notes and related passages, a
   paginated preview, and Letter or A4 printing and PDF saving.
+- Search like one verse, unlike another (Topics, Walk): passages near the
+  first verse's meaning and away from the second's.
+- Passage connections open side by side, with the words two verses share
+  marked, so a possible parallel can be judged by its wording.
 - Study sheets include individual group questions, optional closing reflections,
   two ornament placements, and a framed Scripture plate.
 

@@ -1,0 +1,47 @@
+// ╔══════════════════════════════════════╗
+// ║  Ryan Wetzstein                      ║
+// ║  Biblelm                             ║
+// ║  2026                                ║
+// ╚══════════════════════════════════════╝
+
+// Parallel passages side by side (AXON-ML-PLAN.md, future work): the words two
+// verses share, found by rule, so the reader sees where they meet. The
+// machine only proposes the pair; this marks the wording itself.
+
+/** Words too common to mark: articles, pronouns, the KJV's connectives. */
+const STOP = new Set(
+  ("a an and are as at be but by for from had has have he her him his i if in into is it its me my no nor not of on or our shall she so that the thee their them then there they thine this thou thy to unto upon us was we were what when which who whom will with ye you your " +
+    "hath doth did do art also all which said saith say came come went go even").split(" "),
+);
+
+/** A word reduced for matching: lower case, letters only, a plural or possessive -s dropped. */
+export function stem(word: string): string {
+  const w = word.toLowerCase().replace(/[^\p{L}]/gu, "");
+  if (w.length > 4 && w.endsWith("eth")) return w.slice(0, -3);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+
+const words = (text: string) => text.match(/[\p{L}']+/gu) ?? [];
+const counts = (w: string) => w.length > 2 && !STOP.has(w.toLowerCase().replace(/[^\p{L}]/gu, ""));
+
+/** The stems of the meaningful words two verses have in common. */
+export function sharedStems(a: string, b: string): Set<string> {
+  const inB = new Set(words(b).filter(counts).map(stem));
+  return new Set(words(a).filter(counts).map(stem).filter((s) => inB.has(s)));
+}
+
+/** A verse cut into runs of plain text and shared words, for drawing the marks. */
+export function markShared(text: string, shared: ReadonlySet<string>): { text: string; shared: boolean }[] {
+  const out: { text: string; shared: boolean }[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/[\p{L}']+/gu)) {
+    const hit = counts(m[0]) && shared.has(stem(m[0]));
+    if (!hit) continue;
+    if (m.index! > last) out.push({ text: text.slice(last, m.index), shared: false });
+    out.push({ text: m[0], shared: true });
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), shared: false });
+  return out;
+}

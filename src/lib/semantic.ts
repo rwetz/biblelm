@@ -84,6 +84,16 @@ export async function between(a: number, b: number, shelves: ReadonlySet<Shelf>,
   return (await call<{ results: Hit[] }>({ kind: "between", a, b, steps, allow }, [allow.buffer])).results;
 }
 
+/**
+ * Search by example and counterexample (AXON-ML-PLAN.md, future work): verses
+ * near `like` in meaning and pulled away from `unlike`. Always real verses.
+ */
+export async function contrast(like: number, unlike: number, shelves: ReadonlySet<Shelf>, k = 12, weight = 0.35): Promise<Hit[]> {
+  await initSemantic();
+  const allow = await allowMask(shelves);
+  return (await call<{ results: Hit[] }>({ kind: "contrast", like, unlike, weight, k, allow }, [allow.buffer])).results;
+}
+
 /** Cosine similarity of every pair of verses in a passage (the chiasm finder). */
 export async function similarityMatrix(verses: number[]): Promise<Float32Array> {
   if (verses.length > MAX_SIMILARITY_VERSES) throw new Error(`Choose a passage of ${MAX_SIMILARITY_VERSES} verses or fewer.`);

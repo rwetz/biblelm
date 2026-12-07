@@ -37,6 +37,16 @@ lands.
 - **A6:** the verse panel lists shared wording, similar meaning and sourced
   cross references. The [offline retrieval benchmark](evals/retrieval-offline.md)
   records recall and ranking results across the historical and held-out sets.
+- **Future work, first pass:** *Search by example and counterexample* is
+  Topics, Walk, **Like one, unlike the other** (palette: *Search like one
+  verse, unlike another*): the query is the first verse's embedding minus
+  0.35 of the second's, renormalised, over the enabled shelves
+  (`contrast` in `src/lib/semantic.ts`). 0.6 overcorrected in spot checks
+  (Isaiah 53:5 against Leviticus 16:21 drifted to Genesis 41:13); 0.3 to 0.35
+  kept 1 Peter 2:24 and Isaiah 53:4. *Parallel passage discovery* is a
+  **Side by side** view on each passage connection, with the meaningful
+  words the two verses share marked by rule (`src/lib/parallels.ts`) and
+  labelled a possible parallel.
 - **A7:** deferred. The two evaluation sets favor different methods and the
   held-out set is too small to support training and independently validating
   a learned ranker.
