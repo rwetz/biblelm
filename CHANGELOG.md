@@ -22,6 +22,14 @@ All notable changes to BibleLM. Format based on
 - Create printable study sheets from Notebooks or a selection in the reader.
   Six templates support writing space, optional notes and related passages, a
   paginated preview, and Letter or A4 printing and PDF saving.
+- Motif trails (Topics, Trails): follow a motif such as wilderness or
+  covenant through Scripture in canonical order, keep the passages that
+  belong, and save them to a notebook.
+- From your notebooks: on request, the verse panel recalls your notes on
+  passages related to the one you are reading.
+- The Lab can hold out whole books (on by default for new Axon runs) and
+  its held-out lesson counts the held-out lines that repeat or closely
+  parallel training text.
 - Search like one verse, unlike another (Topics, Walk): passages near the
   first verse's meaning and away from the second's.
 - Passage connections open side by side, with the words two verses share

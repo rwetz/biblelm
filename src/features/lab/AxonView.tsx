@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button, cn, Icon, Input, IN_TAURI } from "@nexis/design";
 import { corpusText, lab, onFileDrop, type LabLens, type LabRun, type LabRunRef } from "@/lib/backend";
 import { LabSection } from "./LabSection";
+import { auditLeakage, type Leakage } from "@/lib/holdout";
+import { bookName } from "@/lib/canon";
 
 const glyph = (char: string) => char === " " ? "·" : char === "\n" ? "↵" : char;
 
@@ -195,17 +197,20 @@ function HoldoutLesson({ run, runRef }: { run: LabRun; runRef: LabRunRef }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [examples, setExamples] = useState<{ name: string; text: string; next: string; guess: string }[]>();
+  const [split, setSplit] = useState<{ heldBooks?: string[]; leakage: Leakage }>();
   const compare = async () => {
     if (!run.corpus || !run.split) return;
     setBusy(true);
     setError("");
     setExamples(undefined);
+    setSplit(undefined);
     try {
-      const { text } = await corpusText(run.corpus);
-      const bytes = new TextEncoder().encode(text);
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      const fingerprint = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-      if (fingerprint !== run.corpusHash) throw new Error("The bundled text differs from the corpus this run used.");
+      const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      // A run trained on whole held-out books used the grouped text; older runs the plain one.
+      const grouped = await corpusText(run.corpus, { grouped: true });
+      const corpus = grouped.heldBooks && (await sha(grouped.text)) === run.corpusHash ? grouped : await corpusText(run.corpus);
+      const { text } = corpus;
+      if (corpus !== grouped && (await sha(text)) !== run.corpusHash) throw new Error("The bundled text differs from the corpus this run used.");
       const train: string[] = [];
       const held: string[] = [];
       let offset = 0;
@@ -220,6 +225,7 @@ function HoldoutLesson({ run, runRef }: { run: LabRun; runRef: LabRunRef }) {
       const normalize = (line: string) => line.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
       const trainedLines = new Set(train.map(normalize));
       const heldOnly = held.filter((line) => !trainedLines.has(normalize(line)));
+      setSplit({ heldBooks: corpus === grouped ? grouped.heldBooks : undefined, leakage: auditLeakage(train, held) });
       if (!train.length || !heldOnly.length) throw new Error("This split has too few distinct lines to compare.");
       const choices = [
         { name: "Training example", line: train[Math.floor(train.length / 2)] },
@@ -247,6 +253,22 @@ function HoldoutLesson({ run, runRef }: { run: LabRun; runRef: LabRunRef }) {
       <p className="text-sm text-muted-foreground">Compare the model’s next guess on text from each side of the training split. It filters exact repeated lines. Parallels and partial overlaps can still occur.</p>
       <Button variant="outline" disabled={busy} onClick={() => void compare()}>{busy ? "Comparing" : "Compare examples"}</Button>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {split && (
+        <div className="rounded-lg border border-border p-3 text-sm">
+          <h4 className="font-semibold">{split.heldBooks ? "Held out by book" : "Held out at the end of the text"}</h4>
+          <p className="mt-1 text-muted-foreground">
+            {split.heldBooks ? `The model never trained on ${split.heldBooks.map((b) => bookName(b)).join(", ")}.` : "The last tenth of the text, which can cut through a book. Train with whole books held out for a cleaner test."}
+          </p>
+          <p className="mt-1 text-muted-foreground">
+            Of {split.leakage.held.toLocaleString()} held-out lines, {split.leakage.exact.toLocaleString()} repeat a training line word for word and {split.leakage.near.toLocaleString()} share most of their wording with one (a parallel or quotation). The model may have seen those, so a good guess on them is not proof it generalises.
+          </p>
+          {split.leakage.examples.length > 0 && (
+            <ul className="mt-2 space-y-1 font-garamond text-[0.9375rem] text-foreground/85">
+              {split.leakage.examples.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
       {examples?.map(({ name, text, next, guess }) => (
         <div key={name} className="rounded-lg border border-border p-3">
           <h4 className="text-sm font-semibold">{name}</h4>

@@ -14,6 +14,7 @@ import { DataMissing } from "@/features/read/ReadView";
 import { ScriptureMap } from "./ScriptureMap";
 import { Structure } from "./Structure";
 import { Words } from "./Words";
+import { Trails } from "./Trails";
 import { Links } from "./Links";
 import { Echoes } from "./Echoes";
 import { Studies } from "./Studies";
@@ -21,7 +22,7 @@ import { SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
 import { Sections } from "@/app/Sections";
 
-type Tab = "topics" | "studies" | "walk" | "map" | "structure" | "words" | "links" | "echoes";
+type Tab = "topics" | "studies" | "walk" | "trails" | "map" | "structure" | "words" | "links" | "echoes";
 
 export function TopicsView() {
   const { topic, walk, studies, translation } = useStudy();
@@ -37,6 +38,12 @@ export function TopicsView() {
     else if (studies !== null) setTab("studies");
     else if (topic) setTab("topics");
   }, [walk, topic, studies]);
+  // The palette opens a section by name (Motif trails).
+  useEffect(() => {
+    const open = (e: Event) => setTab((e as CustomEvent<Tab>).detail);
+    window.addEventListener("biblelm:topics-tab", open);
+    return () => window.removeEventListener("biblelm:topics-tab", open);
+  }, []);
 
   if (error) return <DataMissing message={error} />;
   return (
@@ -61,6 +68,7 @@ export function TopicsView() {
               { id: "topics", name: "Index", gist: "6,712 themes", mark: "ihs" },
               { id: "studies", name: "Studies", gist: "for young men", mark: "cross" },
               { id: "walk", name: "Walk", gist: "where verses lead", mark: "compass" },
+              { id: "trails", name: "Trails", gist: "a motif through Scripture", mark: "tendril" },
               { id: "map", name: "Map", gist: "Scripture by meaning", mark: "sun" },
               { id: "structure", name: "Structure", gist: "a passage's shape", mark: "urn" },
               { id: "words", name: "Words", gist: "a book's own words", mark: "quill" },
@@ -78,6 +86,8 @@ export function TopicsView() {
         <Studies t={t} index={index} />
       ) : tab === "walk" ? (
         <Walk t={t} index={index} />
+      ) : tab === "trails" ? (
+        <Trails t={t} index={index} />
       ) : tab === "map" ? (
         <ScriptureMap t={t} index={index} />
       ) : tab === "words" ? (

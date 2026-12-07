@@ -124,7 +124,7 @@ export function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<
 // In a browser the Lab's Corpus reads the study app's own texts: the same
 // translations, as the plain run of verses the model would train on. Only
 // reading: downloading and training still need the desktop app.
-export async function corpusText(id: string): Promise<{ name: string; text: string }> {
+export async function corpusText(id: string, opts: { grouped?: boolean } = {}): Promise<{ name: string; text: string; valSplit?: number; heldBooks?: string[] }> {
   if (id === GOETIA_CORPUS) {
     // The same cut python/biblelm/corpus.py makes: the 72 spirits, a paragraph each.
     const { loadLibraryText } = await import("./library");
@@ -133,6 +133,12 @@ export async function corpusText(id: string): Promise<{ name: string; text: stri
   }
   const { loadTranslation } = await import("./bible");
   const t = await loadTranslation(id);
+  if (opts.grouped) {
+    // Whole books held out at the end (AXON-ML-PLAN.md, A5); null for a text without them.
+    const { groupedCorpus } = await import("./holdout");
+    const g = groupedCorpus(t.ownVerses);
+    if (g) return { name: t.meta.name, text: g.text, valSplit: g.valSplit, heldBooks: g.heldBooks };
+  }
   return { name: t.meta.name, text: t.ownVerses.map((v) => v.text).join("\n") };
 }
 

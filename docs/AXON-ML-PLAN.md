@@ -31,9 +31,20 @@ lands.
   the selected model or the active run. Axon saves first, last and best
   checkpoints, with corpus and tokenizer fingerprints and split metadata.
   Checkpoint comparison uses the same phrase. The holdout lesson verifies
-  the bundled corpus fingerprint and skips normalized duplicate lines. It
-  still uses a contiguous split. Book-grouped splitting and a broader
-  parallel-passage leakage audit remain open.
+  the bundled corpus fingerprint and skips normalized duplicate lines.
+  **Book-grouped split (as built):** Axon still cuts a contiguous tail
+  (`floor(n * (1 - val_split))` characters in `text.rs`), so the Lab writes
+  the corpus with 19 low-parallel books moved to the end (Ruth, Job,
+  Ecclesiastes, the Song, Lamentations, eight minor prophets, Galatians,
+  Philippians, Titus, Philemon, James, 1 John, Jude; `src/lib/holdout.ts`)
+  and passes the `val_split` that makes the cut fall exactly between them.
+  On by default for new Axon runs (Training, *Hold out whole books*); no
+  engine change. In the KJV that holds out 5.9% of the characters, 2,577
+  lines. The lesson recognises either split by fingerprint and audits
+  leakage: 2 held-out lines repeat a training line word for word and 24
+  share most of their five-word runs with one (the WEB: 2 and 20). It
+  reports these rather than claiming memorization. A run trained before
+  this keeps its contiguous split and says so.
 - **A6:** the verse panel lists shared wording, similar meaning and sourced
   cross references. The [offline retrieval benchmark](evals/retrieval-offline.md)
   records recall and ranking results across the historical and held-out sets.
@@ -47,6 +58,21 @@ lands.
   **Side by side** view on each passage connection, with the meaningful
   words the two verses share marked by rule (`src/lib/parallels.ts`) and
   labelled a possible parallel.
+- **Future work, second pass:** *Motif trails* are Topics, **Trails**
+  (palette: *Follow a motif through Scripture*): the word itself (one-word
+  motifs, ranked by how much of the verse it is, 60 kept), meaning search
+  and the topic index's votes, fused, the 40 strongest set in canonical
+  order; the reader ticks what belongs and saves it to a *Trail: motif*
+  notebook, one note per verse tagged `trail` and the motif, skipping verses
+  already there (`src/lib/trails.ts`). *Notebook rediscovery* is the verse
+  panel's **From your notebooks**: on request only, your notes on the
+  verse's neighbours (top 80 by meaning across every shelf, 30 cross
+  references out, and links in from the verses your notes sit on), notes
+  on the verse itself left out (`src/lib/rediscover.ts`). It reads notes and
+  never writes them. Still open from the list: the interactive retrieval
+  workshop, tokenizer comparison, whole-corpus surprise and GPT ONNX
+  export (the last three need a text-capable Axon release; the latest
+  published is v0.9.0).
 - **A7:** deferred. The two evaluation sets favor different methods and the
   held-out set is too small to support training and independently validating
   a learned ranker.

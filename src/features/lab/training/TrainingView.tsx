@@ -10,7 +10,7 @@ import {
 } from "@/store/appStore";
 import { refreshGpuInfo } from "@/lib/gpu";
 import { cn } from "@/lib/utils";
-import { Button, Icon, Progress, Segmented } from "@nexis/design";
+import { Button, Icon, Progress, Segmented, Switch } from "@nexis/design";
 import { CrossLoader } from "@/art/Art";
 import { LabSection } from "@/features/lab/LabSection";
 
@@ -28,6 +28,8 @@ export function TrainingView() {
   // Axon (the Rust engine) trains the same model with no PyTorch, when it is installed.
   const [axonGpu, setAxonGpu] = useState(false);
   const [axonDevice, setAxonDevice] = useState<"cpu" | "gpu">("cpu");
+  /** Hold out whole books rather than the last tenth of the text (AXON-ML-PLAN.md, A5). */
+  const [byBook, setByBook] = useState(true);
   const [axon, setAxon] = useState<boolean | null>(null);
   const [engine, setEngine] = useState<"python" | "axon">("python");
   useEffect(() => {
@@ -56,10 +58,12 @@ export function TrainingView() {
     setTrainDevice(null);
     setStatus("running");
     try {
+      const text = engine === "axon" ? await corpusText(activeCorpus, { grouped: byBook }) : undefined;
       await invoke("train_start", {
         version: activeCorpus,
-        corpusText: engine === "axon" ? (await corpusText(activeCorpus)).text : undefined,
+        corpusText: text?.text,
         config: {
+          val_split: text?.valSplit,
           d_model: config.dModel,
           n_layers: config.nLayers,
           n_heads: config.nHeads,
@@ -178,6 +182,17 @@ export function TrainingView() {
                     <option value="cpu">CPU</option>
                     {axonGpu && <option value="gpu">GPU</option>}
                   </select>
+                </label>
+              )}
+              {engine === "axon" && (
+                <label className="flex items-start justify-between gap-3 text-sm">
+                  <span>
+                    Hold out whole books
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      Test on whole books the model never reads (Job, Ruth, Ecclesiastes, the Song, Jonah and others, chosen for having few parallels) instead of the end of the text.
+                    </span>
+                  </span>
+                  <Switch aria-label="Hold out whole books" checked={byBook} disabled={inProgress} onCheckedChange={setByBook} />
                 </label>
               )}
               <ConfigSection title="Architecture">

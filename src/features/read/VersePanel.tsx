@@ -7,6 +7,7 @@ import { useFlip } from "@/lib/flip";
 import { rankXrefs, XREF_LEVELS, type XrefRanking } from "@/lib/jev";
 import { moreLikeThis } from "@/lib/semantic";
 import { markShared, sharedStems } from "@/lib/parallels";
+import { rediscover, type Kinship, type Recalled } from "@/lib/rediscover";
 import { loadGraph } from "@/lib/xrefs";
 import { topicsForVerse, type Topic } from "@/lib/topics";
 import { noteCovers, noteSpans, spanFields, spansLabel, spansOf, useNotebooks, type Span } from "@/store/notebooks";
@@ -232,6 +233,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
               </div>
               <Topics vi={vi} onOpen={(t) => openTopic(t.name)} />
               <Similar key={`${vi}/${main.meta.id}/${shelves.join(",")}`} vi={vi} index={index} main={main} shelves={shelves} onNavigate={onNavigate} />
+              <Recall key={`recall/${vi}`} vi={vi} index={index} onNavigate={onNavigate} />
             </>
           )}
         </div>
@@ -696,5 +698,59 @@ function SideBySide({ a, b }: { a: { ref: Ref; text: string }; b: { ref: Ref; te
         {shared.size ? `${shared.size} shared ${shared.size === 1 ? "word" : "words"} marked. A possible parallel, not a proven one.` : "No words in common: any likeness is in the meaning. A possible parallel, not a proven one."}
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * Notebook rediscovery: notes you wrote on other passages that bear on this
+ * one (near in meaning, or a cross reference either way). Only when asked,
+ * on this computer; it reads your notes and never changes them.
+ */
+function Recall({ vi, index, onNavigate }: { vi: number; index: VerseIndex; onNavigate: (r: Ref) => void }) {
+  const { notes, notebooks } = useNotebooks();
+  const [found, setFound] = useState<Recalled[]>();
+  const [busy, setBusy] = useState(false);
+  if (!notes.length) return null;
+  const recall = async () => {
+    setBusy(true);
+    const kin = new Map<number, Set<Kinship>>();
+    const add = (id: number, k: Kinship) => id !== vi && kin.set(id, (kin.get(id) ?? new Set()).add(k));
+    // Every shelf: a note is yours wherever it sits.
+    const [meaning, graph] = await Promise.allSettled([moreLikeThis(vi, new Set<Shelf>(["protestant", "deuterocanon", "apocrypha", "pseudepigrapha"]), 80), loadGraph()]);
+    if (graph.status === "fulfilled") {
+      graph.value.out(vi).slice(0, 30).forEach((l) => add(l.to, "crossReference"));
+      // Links into this verse from the verses your notes sit on.
+      for (const n of notes) {
+        const from = index.of(n.start);
+        if (from !== undefined && graph.value.out(from).some((l) => l.to <= vi && vi <= Math.max(l.to, l.toEnd))) add(from, "crossReference");
+      }
+    }
+    if (meaning.status === "fulfilled") meaning.value.forEach((h) => add(h.verse, "meaning"));
+    const neighbours = [...kin].map(([id, k]) => ({ osis: index.refs[id], kinship: [...k] })).filter((n) => n.osis);
+    // Found by both first, then cross references, then meaning, keeping each finder's order.
+    neighbours.sort((a, b) => b.kinship.length - a.kinship.length);
+    setFound(rediscover(notes, index.refs[vi], neighbours));
+    setBusy(false);
+  };
+  return (
+    <section className="space-y-2" aria-label="From your notebooks">
+      <SectionLabel>From your notebooks</SectionLabel>
+      <Button variant="ghost" size="sm" className="-ml-2" disabled={busy} onClick={() => void recall()}>
+        <Icon name="document" /> {busy ? "Looking through your notes" : "Recall notes on related passages"}
+      </Button>
+      {found?.length === 0 && <p className="text-sm text-muted-foreground">None of your notes sit on passages related to this one.</p>}
+      {found?.map(({ note, via, kinship }) => {
+        const ref = parseOsis(via);
+        const book = notebooks.find((b) => b.id === note.notebook);
+        return (
+          <button key={note.id} type="button" onClick={() => ref && onNavigate(ref)} className="block w-full rounded-md p-1.5 text-left hover:bg-muted">
+            <span className="text-xs font-semibold text-brand">{ref ? formatRef(ref) : via}</span>
+            {book && <span className="ml-2 text-xs text-muted-foreground">{book.title}</span>}
+            <span className="mt-0.5 line-clamp-3 block text-sm text-foreground/85">{note.body.trim() || <span className="italic text-muted-foreground">Saved, no words yet</span>}</span>
+            <span className="mt-1 block text-xs text-muted-foreground">{kinship.map((k) => (k === "meaning" ? "Similar meaning" : "Cross reference")).join(" · ")}</span>
+          </button>
+        );
+      })}
+    </section>
   );
 }

@@ -53,6 +53,9 @@ pub struct TrainConfig {
     pub engine: Option<String>,
     #[serde(default)]
     pub axon_device: Option<String>,
+    /// Axon's held-out share; the Lab sets it so the cut falls between whole books.
+    #[serde(default)]
+    pub val_split: Option<f64>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -262,12 +265,13 @@ fn toml_str(s: &str) -> String {
 fn axon_toml(config: &TrainConfig, corpus: &Path) -> String {
     format!(
         "# Written by BibleLM's Lab; edited here it is overwritten next run.\n\
-         [train]\nepochs = {}\nbatch_size = {}\nlr = {}\nval_split = 0.1\nseed = 42\ndevice = \"{}\"\n\n\
+         [train]\nepochs = {}\nbatch_size = {}\nlr = {}\nval_split = {}\nseed = 42\ndevice = \"{}\"\n\n\
          [data]\npath = {}\n\n\
          [gpt]\nd_model = {}\nn_layers = {}\nn_heads = {}\ncontext_len = {}\nsteps_per_epoch = {}\neval_batches = 8\nsample_chars = 0\nsample_prompt = \"And God said\"\n",
         config.epochs,
         config.batch_size,
         config.learning_rate,
+        config.val_split.filter(|v| v.is_finite()).map_or(0.1, |v| v.clamp(0.01, 0.5)),
         if config.axon_device.as_deref() == Some("gpu") { "gpu" } else { "cpu" },
         toml_str(&corpus.to_string_lossy()),
         config.d_model,
