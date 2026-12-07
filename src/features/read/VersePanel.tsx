@@ -5,7 +5,8 @@ import { book as bookOf, formatRef, osisOf, parseOsis, type Ref, type Shelf } fr
 import { useCatalog, useGraph, useIndex } from "@/lib/hooks";
 import { useFlip } from "@/lib/flip";
 import { rankXrefs, XREF_LEVELS, type XrefRanking } from "@/lib/jev";
-import { moreLikeThis, type Hit } from "@/lib/semantic";
+import { moreLikeThis } from "@/lib/semantic";
+import { loadGraph } from "@/lib/xrefs";
 import { topicsForVerse, type Topic } from "@/lib/topics";
 import { noteCovers, noteSpans, spanFields, spansLabel, spansOf, useNotebooks, type Span } from "@/store/notebooks";
 import { useStudy } from "@/store/study";
@@ -118,6 +119,7 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
               ))}
             </div>
           </section>
+          <StudySheetAction translation={main.meta.id} refSel={{ book, chapter, verse: verses[0] }} verses={verses} />
           <Notes spans={spans} verses={osisList} source={main.sourceOf(book)} />
           <p className="text-caption leading-relaxed text-muted-foreground">
             Ctrl-click a verse to add or drop it, shift-click to take every verse from the last one clicked. Click one verse alone for its cross references and words.
@@ -126,6 +128,15 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
       </ScrollArea>
       </GlassScope>
     </aside>
+  );
+}
+
+function StudySheetAction({ translation, refSel, verses }: { translation: string; refSel: Ref; verses?: number[] }) {
+  const openStudySheet = useStudy((s) => s.openStudySheet);
+  return (
+    <Button variant="outline" size="sm" onClick={() => openStudySheet({ translation, ref: refSel, verses })}>
+      <Icon name="document" /> Create study sheet
+    </Button>
   );
 }
 
@@ -191,6 +202,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
             {main.sourceOf(refSel.book) === main.meta && <CompareAll key={osis} refSel={refSel} base={main} />}
           </section>
 
+          {v && <StudySheetAction translation={main.meta.id} refSel={refSel} />}
           <SeenInArt refSel={refSel} />
           <PlacesAndPeople osis={osis} />
           <BeyondCanon refSel={refSel} main={main} onNavigate={onNavigate} />
@@ -218,7 +230,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
                 </Button>
               </div>
               <Topics vi={vi} onOpen={(t) => openTopic(t.name)} />
-              <Similar vi={vi} index={index} main={main} shelves={shelves} onNavigate={onNavigate} />
+              <Similar key={`${vi}/${main.meta.id}/${shelves.join(",")}`} vi={vi} index={index} main={main} shelves={shelves} onNavigate={onNavigate} />
             </>
           )}
         </div>
@@ -579,37 +591,71 @@ function Topics({ vi, onOpen }: { vi: number; onOpen: (t: Topic) => void }) {
   );
 }
 
+const phrases = (text: string) => {
+  const words = text.match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.slice(2).map((_, i) => words.slice(i, i + 3).join(" "));
+};
+
+type Connection = { ref: Ref; text: string; wording?: string; meaning?: boolean; crossReference?: boolean };
+
 function Similar({ vi, index, main, shelves, onNavigate }: { vi: number; index: VerseIndex; main: Translation; shelves: Shelf[]; onNavigate: (r: Ref) => void }) {
-  const [hits, setHits] = useState<Hit[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Connection[]>();
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const getConnections = async () => {
+    setBusy(true);
+    const enabled = new Set(shelves);
+    const [meaning, graph] = await Promise.allSettled([moreLikeThis(vi, enabled), loadGraph()]);
+    const matches = new Map<number, Connection>();
+    const add = (id: number, evidence: Partial<Connection>) => {
+      if (id === vi || !index.refs[id]) return;
+      const ref = index.ref(id);
+      const verse = main.verse(ref);
+      if (!verse || !enabled.has(bookOf(ref.book)?.shelf ?? "protestant")) return;
+      matches.set(id, { ...matches.get(id), ref, text: verse.text, ...evidence });
+    };
+    if (meaning.status === "fulfilled") meaning.value.forEach((hit) => add(hit.verse, { meaning: true }));
+    if (graph.status === "fulfilled") graph.value.out(vi).slice(0, 12).forEach((link) => add(link.to, { crossReference: true }));
+    const source = new Map(phrases(main.verse(index.ref(vi))?.text ?? "").map((phrase) => [phrase.toLowerCase(), phrase]));
+    if (source.size) {
+      let extra = 0;
+      for (const verse of main.onShelves(enabled)) {
+        const id = index.of(osisOf(verse));
+        if (id === undefined || id === vi || (!matches.has(id) && extra >= 12)) continue;
+        const shared = phrases(verse.text).find((phrase) => source.has(phrase.toLowerCase()));
+        if (!shared) continue;
+        if (!matches.has(id)) extra++;
+        add(id, { wording: source.get(shared.toLowerCase()) });
+      }
+    }
+    const count = (c: Connection) => Number(!!c.wording) + Number(!!c.meaning) + Number(!!c.crossReference);
+    setResult([...matches.values()].sort((a, b) => count(b) - count(a)));
+    const unavailable = [meaning.status === "rejected" && "Similar meaning", graph.status === "rejected" && "cross references"].filter(Boolean);
+    setStatus(unavailable.length ? `${unavailable.join(" and ")} could not be loaded.` : "");
+    setBusy(false);
+  };
   useEffect(() => {
-    setHits(null);
-    setError(null);
-  }, [vi]);
+    const show = () => document.getElementById("verse-connections")?.focus();
+    window.addEventListener("biblelm:verse-connections", show);
+    return () => window.removeEventListener("biblelm:verse-connections", show);
+  }, []);
   return (
-    <section className="space-y-2">
-      <SectionLabel>Like this verse</SectionLabel>
-      {!hits && !error && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="-ml-2"
-          onClick={() => moreLikeThis(vi, new Set(shelves)).then(setHits, (e) => setError(String(e.message ?? e)))}
-        >
-          <Icon name="sparkle" /> Find verses that say something similar
-        </Button>
-      )}
-      {error && <p className="text-xs text-muted-foreground">The semantic index is not built ({error}). Run <code className="font-mono">pnpm data:embed</code>.</p>}
-      {hits?.map((h) => {
-        const r = index.ref(h.verse);
-        return (
-          <button key={h.verse} type="button" onClick={() => onNavigate(r)} className="block w-full rounded-md p-1.5 text-left hover:bg-muted">
-            <span className="text-xs font-semibold text-brand">{formatRef(r)}</span>
-            <span className="mt-0.5 line-clamp-2 block font-garamond text-sm text-foreground/85">{main.verse(r)?.text}</span>
-          </button>
-        );
-      })}
-      {hits && <p className="text-micro text-muted-foreground">Found by meaning with a small embedding model, run on this computer. The verses are the text; the ranking is the machine's.</p>}
+    <section className="space-y-2" aria-label="Passage connections">
+      <SectionLabel>Passage connections</SectionLabel>
+      <Button id="verse-connections" variant="ghost" size="sm" className="-ml-2" disabled={busy} onClick={() => void getConnections()}>
+        <Icon name="nodes" /> {busy ? "Finding connections" : "Find passage connections"}
+      </Button>
+      {status && <p role="status" className="text-xs text-muted-foreground">{status}</p>}
+      {result?.length === 0 && <p className="text-sm text-muted-foreground">No connections found on the enabled shelves.</p>}
+      {result?.map(({ ref, text, wording, meaning, crossReference }) => (
+        <button key={osisOf(ref)} type="button" onClick={() => onNavigate(ref)} className="block w-full rounded-md p-1.5 text-left hover:bg-muted">
+          <span className="text-xs font-semibold text-brand">{formatRef(ref)}</span>
+          <span className="mt-0.5 line-clamp-2 block font-garamond text-sm text-foreground/85">{text}</span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {[wording && `Shared wording: “${wording}”`, meaning && "Similar meaning", crossReference && "OpenBible.info cross reference"].filter(Boolean).join(" · ")}
+          </span>
+        </button>
+      ))}
     </section>
   );
 }

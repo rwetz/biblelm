@@ -36,6 +36,7 @@ import { bibleOrder, noteSpans, spansLabel, useNotebooks, type Note, type Notebo
 import { useStudy } from "@/store/study";
 import { ExportDialog, type PrintScope } from "./ExportDialog";
 import { PrintNotebook } from "./PrintNotebook";
+import { StudySheetsView } from "./StudySheetsView";
 import { NoteBody } from "./NoteBody";
 import { SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
@@ -46,6 +47,12 @@ const label = (osis: string) => {
 };
 
 export function NotebooksView() {
+  const sheet = useStudy((s) => s.studySheet);
+  return sheet ? <StudySheetsView key={JSON.stringify(sheet)} seed={sheet} /> : <NotebookWorkspace />;
+}
+
+function NotebookWorkspace() {
+  const openStudySheet = useStudy((s) => s.openStudySheet);
   const { notebooks, active, setActive, loaded, error } = useNotebooks();
   const [creating, setCreating] = useState(false);
   const plate = usePagePlate(PAGE_PLATES.notebooks);
@@ -67,6 +74,9 @@ export function NotebooksView() {
             <Icon name="add" />
           </Button>
         </div>
+        <Button variant="outline" size="sm" className="mx-4 mb-3 justify-start" onClick={() => openStudySheet()}>
+          <Icon name="document" /> Create study sheet
+        </Button>
         <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
           {notebooks.map((b) => (
             <NotebookRow key={b.id} b={b} active={b.id === active} onClick={() => setActive(b.id)} />

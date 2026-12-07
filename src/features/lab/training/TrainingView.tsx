@@ -1,4 +1,4 @@
-import { invoke, listen } from "@/lib/backend";
+import { corpusText, invoke, lab } from "@/lib/backend";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { InfoTip } from "@/features/lab/InfoTip";
@@ -7,7 +7,6 @@ import {
   useAppStore,
   type GpuInfo,
   type TrainConfig,
-  type TrainMetric,
 } from "@/store/appStore";
 import { refreshGpuInfo } from "@/lib/gpu";
 import { cn } from "@/lib/utils";
@@ -22,48 +21,35 @@ export function TrainingView() {
   const updateConfig = useAppStore((s) => s.updateTrainConfig);
   const resetConfig = useAppStore((s) => s.resetTrainConfig);
   const setStatus = useAppStore((s) => s.setTrainStatus);
-  const addMetric = useAppStore((s) => s.addTrainMetric);
   const clearMetrics = useAppStore((s) => s.clearTrainMetrics);
   const activeCorpus = useAppStore((s) => s.activeCorpus);
   const trainDevice = useAppStore((s) => s.trainDevice);
   const setTrainDevice = useAppStore((s) => s.setTrainDevice);
   // Axon (the Rust engine) trains the same model with no PyTorch, when it is installed.
-  const [axon, setAxon] = useState(false);
+  const [axonGpu, setAxonGpu] = useState(false);
+  const [axonDevice, setAxonDevice] = useState<"cpu" | "gpu">("cpu");
+  const [axon, setAxon] = useState<boolean | null>(null);
   const [engine, setEngine] = useState<"python" | "axon">("python");
   useEffect(() => {
-    invoke<{ axon: string | null; axonText: boolean }>("lab_engines").then((e) => setAxon(e.axonText), () => setAxon(false));
+    let active = true;
+    lab.engines().then((e) => {
+      if (!active) return;
+      setAxon(e.axonText);
+      setAxonGpu(e.axonGpu);
+      if (e.axonText) setEngine("axon");
+    }, () => { if (active) setAxon(false); });
+    return () => { active = false; };
   }, []);
+  useEffect(() => {
+    if (engine === "python" && axon === true) void refreshGpuInfo();
+  }, [axon, engine]);
   const gpuInfo = useAppStore((s) => s.gpuInfo);
   const gpuError = useAppStore((s) => s.gpuError);
   const corpus = useAppStore((s) => s.corpus);
   const vocabSize = corpus?.vocabSize ?? 75;
   const estimatedVramMb = estimateVramMb(config, vocabSize);
-  const willOOM = !!(gpuInfo?.available && estimatedVramMb > gpuInfo.totalMb * 0.9);
-
-  useEffect(() => {
-    const metric = listen<TrainMetric>("train:metric", (e) =>
-      addMetric(e.payload),
-    );
-    const complete = listen("train:complete", () => setStatus("completed"));
-    const failed = listen<{ message: string }>("train:error", (e) => {
-      setStatus("error");
-      toast.error("Training failed", { description: e.payload.message });
-    });
-    const statusEvt = listen<{ phase: string; device?: string }>(
-      "train:status",
-      (e) => {
-        if (e.payload.phase === "start" && e.payload.device) {
-          setTrainDevice(e.payload.device);
-        }
-      },
-    );
-    return () => {
-      metric.then((un) => un());
-      complete.then((un) => un());
-      failed.then((un) => un());
-      statusEvt.then((un) => un());
-    };
-  }, [addMetric, setStatus, setTrainDevice]);
+  const inProgress = status === "running" || status === "paused";
+  const willOOM = engine === "python" && !!(gpuInfo?.available && estimatedVramMb > gpuInfo.totalMb * 0.9);
 
   const handleStart = async () => {
     clearMetrics();
@@ -72,6 +58,7 @@ export function TrainingView() {
     try {
       await invoke("train_start", {
         version: activeCorpus,
+        corpusText: engine === "axon" ? (await corpusText(activeCorpus)).text : undefined,
         config: {
           d_model: config.dModel,
           n_layers: config.nLayers,
@@ -81,12 +68,13 @@ export function TrainingView() {
           learning_rate: config.learningRate,
           epochs: config.epochs,
           eval_interval: config.evalInterval,
-          tokenizer_type: config.tokenizerType,
+          tokenizer_type: engine === "axon" ? "char" : config.tokenizerType,
           engine: axon ? engine : "python",
+          axon_device: engine === "axon" ? axonDevice : undefined,
         },
       });
     } catch (err) {
-      console.error("Train failed:", err);
+      toast.error("Training failed", { description: String(err) });
       setStatus("error");
     }
   };
@@ -94,6 +82,11 @@ export function TrainingView() {
   const handleStop = async () => {
     await invoke("train_stop").catch(console.error);
     setStatus("idle");
+  };
+
+  const handlePause = async () => {
+    try { await invoke("train_axon_pause", { paused: status !== "paused" }); }
+    catch (error) { toast.error("Could not change training state", { description: String(error) }); }
   };
 
   const currentMetric = metrics.at(-1);
@@ -122,7 +115,7 @@ export function TrainingView() {
       }
       actions={
         <>
-          {axon && (
+          {axon && !inProgress && (
             <Segmented
               label="Engine"
               size="sm"
@@ -135,7 +128,10 @@ export function TrainingView() {
             />
           )}
           <StatusBadge status={status} />
-          {status === "running" ? (
+          {inProgress && (engine === "axon" || status === "paused") && (
+            <Button size="sm" variant="outline" onClick={handlePause}>{status === "paused" ? "Resume" : "Pause after epoch"}</Button>
+          )}
+          {inProgress ? (
             <Button size="sm" variant="destructive" onClick={handleStop} className="gap-1.5">
               <Icon name="stop" size="sm" />
               Stop
@@ -145,7 +141,7 @@ export function TrainingView() {
               size="sm"
               variant={willOOM ? "destructive" : "brand"}
               onClick={willOOM ? undefined : handleStart}
-              disabled={willOOM}
+              disabled={willOOM || axon === null}
               title={willOOM ? "Estimated VRAM exceeds GPU capacity, reduce parameters in the config panel" : undefined}
               className="gap-1.5"
             >
@@ -165,7 +161,7 @@ export function TrainingView() {
               size="sm"
               variant="ghost"
               onClick={resetConfig}
-              disabled={status === "running"}
+              disabled={inProgress}
               title="Reset all settings to recommended defaults"
               className="h-6 gap-1 px-2 text-xs text-muted-foreground rounded"
             >
@@ -175,6 +171,15 @@ export function TrainingView() {
           </div>
           <div>
             <div className="px-4 py-4 space-y-5">
+              {engine === "axon" && (
+                <label className="grid gap-1 text-sm">Training device
+                  <select className="rounded-md border border-border bg-card px-2 py-1" value={axonDevice} disabled={inProgress}
+                    onChange={(event) => setAxonDevice(event.target.value === "gpu" ? "gpu" : "cpu")}>
+                    <option value="cpu">CPU</option>
+                    {axonGpu && <option value="gpu">GPU</option>}
+                  </select>
+                </label>
+              )}
               <ConfigSection title="Architecture">
                 <ConfigRow
                   label="d_model"
@@ -187,7 +192,7 @@ export function TrainingView() {
                     max={1024}
                     step={64}
                     onChange={(v) => updateConfig({ dModel: v })}
-                    disabled={status === "running"}
+                    disabled={inProgress}
                   />
                 </ConfigRow>
                 <ConfigRow
@@ -201,7 +206,7 @@ export function TrainingView() {
                     max={12}
                     step={1}
                     onChange={(v) => updateConfig({ nLayers: v })}
-                    disabled={status === "running"}
+                    disabled={inProgress}
                   />
                 </ConfigRow>
                 <ConfigRow
@@ -215,7 +220,7 @@ export function TrainingView() {
                     max={16}
                     step={1}
                     onChange={(v) => updateConfig({ nHeads: v })}
-                    disabled={status === "running"}
+                    disabled={inProgress}
                   />
                 </ConfigRow>
                 <ConfigRow
@@ -229,7 +234,7 @@ export function TrainingView() {
                     max={1024}
                     step={64}
                     onChange={(v) => updateConfig({ contextLen: v })}
-                    disabled={status === "running"}
+                    disabled={inProgress}
                   />
                 </ConfigRow>
               </ConfigSection>
@@ -245,7 +250,7 @@ export function TrainingView() {
                     max={256}
                     step={4}
                     onChange={(v) => updateConfig({ batchSize: v })}
-                    disabled={status === "running"}
+                    disabled={inProgress}
                   />
                 </ConfigRow>
                 <ConfigRow
@@ -259,7 +264,7 @@ export function TrainingView() {
                     min={0.0001}
                     max={0.01}
                     width="w-16"
-                    disabled={status === "running"}
+                    disabled={inProgress}
                     onChange={(v) => updateConfig({ learningRate: v })}
                   />
                 </ConfigRow>
@@ -273,7 +278,7 @@ export function TrainingView() {
                     max={100}
                     step={1}
                     onChange={(v) => updateConfig({ epochs: v })}
-                    disabled={status === "running"}
+                    disabled={inProgress}
                   />
                 </ConfigRow>
                 <ConfigRow
@@ -287,7 +292,7 @@ export function TrainingView() {
                     max={1000}
                     step={50}
                     onChange={(v) => updateConfig({ evalInterval: v })}
-                    disabled={status === "running"}
+                    disabled={inProgress}
                   />
                 </ConfigRow>
               </ConfigSection>
@@ -300,7 +305,7 @@ export function TrainingView() {
                     // and watch the run die immediately — so it stays visible
                     // (it's on the roadmap) but can't be selected.
                     const unavailable = t === "bpe";
-                    const locked = unavailable || status === "running";
+                    const locked = unavailable || inProgress;
                     return (
                       <div
                         key={t}
@@ -319,8 +324,8 @@ export function TrainingView() {
                             type="radio"
                             name="tokenizer"
                             value={t}
-                            checked={config.tokenizerType === t}
-                            disabled={locked}
+                            checked={(engine === "axon" ? "char" : config.tokenizerType) === t}
+                            disabled={engine === "axon" || locked}
                             onChange={() => updateConfig({ tokenizerType: t })}
                             className="accent-brand"
                           />
@@ -357,7 +362,7 @@ export function TrainingView() {
               </div>
 
               {/* VRAM estimate */}
-              <VramMeter estimatedMb={estimatedVramMb} gpuInfo={gpuInfo} gpuError={gpuError} />
+              {engine === "python" && <VramMeter estimatedMb={estimatedVramMb} gpuInfo={gpuInfo} gpuError={gpuError} />}
             </div>
           </div>
         </div>

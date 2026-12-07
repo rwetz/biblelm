@@ -1,0 +1,245 @@
+# Axon and BibleLM ML milestones
+
+**Status: integrated in source. Managed provisioning awaits a released Axon build.** BibleLM is the proving ground for Axon's
+local text-model capabilities. Axon becomes the primary Lab engine, while
+study features remain usable offline without Axon, Python, or a backend. The
+machine finds real, referenced passages; generated text stays labelled in the
+Lab. This plan does not add hosted generative commentary.
+
+These milestones are independently reviewable. Axon work belongs in its own
+repository and releases; BibleLM consumes a pinned, verified release once the
+required capability ships. Do not assume that the local Axon checkout is a
+published release. Update this plan's as-built notes and the roadmap as work
+lands.
+
+## As built
+
+- **A1:** the Lab probes `axon env`, prefers a capable Axon, and saves the
+  selected run and checkpoint. Set `BIBLELM_AXON` to a build of the accompanying
+  Axon changes (commit `c9f7bfd`), or put the binary on PATH. On macOS, the standard Homebrew
+  binary directories are also searched. The release workflow now builds
+  an Apple Silicon asset. In-app provisioning and pinned hashes are pending
+  until compatible release artifacts are published and verified.
+- **A2–A3:** Axon trains from bundled translations and can generate and inspect
+  from the same checkpoint. Surprise accepts a single verse in the run's
+  translation. Whole-corpus surprise and PyTorch/ONNX import/export stay in
+  the legacy Lab. The Axon model view exports native checkpoint folders to
+  `runs/axon/exports` under the app data directory and imports a dropped
+  export after Axon validates its weights.
+- **A4–A5:** open **Lab → Axon** or the command palette's **Axon showcase**.
+  The portrait, attention, predictions and validation history come from
+  the selected model or the active run. Axon saves first, last and best
+  checkpoints, with corpus and tokenizer fingerprints and split metadata.
+  Checkpoint comparison uses the same phrase. The holdout lesson verifies
+  the bundled corpus fingerprint and skips normalized duplicate lines. It
+  still uses a contiguous split. Book-grouped splitting and a broader
+  parallel-passage leakage audit remain open.
+- **A6:** the verse panel lists shared wording, similar meaning and sourced
+  cross references. The [offline retrieval benchmark](evals/retrieval-offline.md)
+  records recall and ranking results across the historical and held-out sets.
+- **A7:** deferred. The two evaluation sets favor different methods and the
+  held-out set is too small to support training and independently validating
+  a learned ranker.
+
+## Baseline and integration contract
+
+Before this work, the Lab selected Python by default; it detected Axon 0.11 or newer by
+version, could train and generate through it, and selected generation's engine
+from the latest-run timestamps. Inspection always invoked Python, while the
+model/export interface is oriented around Python checkpoints and ONNX. Axon
+documents a character GPT, a best checkpoint, and protocol-driven training
+and serving; its ONNX exporter currently covers tabular MLPs, not GPTs. The
+study app's existing embeddings run separately in a browser worker.
+
+Use a versioned, machine-readable Axon capability report and explicit run
+references, rather than inferring every capability from a version number.
+A run reference identifies engine, project, run ID, checkpoint, corpus and
+tokenizer identity where available. Every Lab action must target the selected
+run or clearly report why it cannot. Missing capabilities, older Axon versions,
+failed downloads and legacy Python runs get actionable states; never silently
+inspect or generate from a different run. Keep protocol parsing bounded and
+versioned, and route Tauri calls through `src/lib/backend.ts`.
+
+## A1. Reliable Axon-first Lab
+
+**Axon:** publish the text-capable engine through the normal release process;
+expose protocol and text capabilities in `axon env`, including supported
+checkpoint formats and operations. Preserve compatibility with existing
+clients and saved runs.
+
+**BibleLM:** resolve a pinned, checksum-verified platform release, support an
+explicit local override, and report availability and capability separately.
+Make Axon the default when its text capabilities are present. Add a run picker
+and persist an explicit selected run; training, generation, inspection and
+model details use that identity. Preserve existing Python runs as selectable
+legacy runs and keep Python as a fallback until the parity gate in A3. Show
+unsupported operations honestly, including GPT ONNX export, rather than
+claiming the Python export applies to Axon. No automatic conversion between
+incompatible checkpoints.
+
+**Done when:** clean desktop setups on supported platforms can install or
+locate the verified engine, train and generate from the selected Axon run,
+and restart without changing the selection. Tests cover missing, older and
+incompatible engines, verification failure, mixed-engine runs and legacy
+selection. Browser study features and the browser Lab fallback still work.
+
+## A2. Inspect the model actually selected
+
+**Depends on A1.** Add a versioned Axon inspection operation for bounded text:
+attention by layer and head, per-position loss and logit-lens top candidates;
+also score supplied passages for per-character surprise. Return model,
+checkpoint and tokenizer identity, context truncation and defined error states.
+Stream or batch corpus scoring with progress and cancellation, and bound
+request size and memory. Attention is a visualization of model behavior, not
+a proven explanation of its reasoning.
+
+Wire the existing Inside views to the selected engine and its capabilities.
+Keep the present Python implementation for legacy Python checkpoints. Use
+the selected corpus and real references for passage scoring rather than
+silently assuming KJV; identify unsupported corpus formats. Do not put model
+scores or timings in study-facing views.
+
+**Done when:** a small fixed model has matching Axon forward logits, attention,
+layer predictions and loss against a trusted reference within documented
+numeric tolerances. Tests cover truncation, unknown characters, cancellation,
+malformed requests and model identity. An Axon-trained run supports both
+Inside views without Python; a legacy Python run still opens correctly.
+
+## A3. Model lifecycle and Python parity
+
+**Depends on A1–A2.** Inventory every Lab operation, including corpus setup,
+device reporting, training control, generation, model details, import/export,
+and inspection. For each, implement an Axon route or label it as a legacy
+Python-only operation with a clear explanation. Provide run metadata and
+native checkpoint import/export with format validation and provenance; never
+imply that Axon GPT checkpoints are PyTorch or ONNX files. Investigate GPT
+ONNX export as a separately scoped Axon milestone only if there is a tested
+consumer; until then keep the existing Python export explicitly legacy.
+
+**Done when:** an Axon-only desktop can complete the documented Lab journey
+from corpus selection through training, generation, inspection and native
+checkpoint handoff without Python. Test restart, cancellation, missing data,
+corrupt checkpoints and unsupported capabilities. Document all remaining
+legacy-only functions. Only after this gate may the UI stop offering Python
+as a normal new-run engine; existing Python data remains accessible or has a
+documented, tested migration path.
+
+## A4. Axon showcase in the Lab
+
+**Depends on A1–A2.** Create a dedicated, prominently accessible Lab experience
+that showcases Axon by name and makes its actual text-model work visible. The
+name is appropriate here because the user explicitly wants an engine showcase;
+study-facing screens keep the existing rule against naming the machine. Use
+the selected run and its reported architecture, capabilities and inspection
+data, never a fabricated model diagram presented as a live reading.
+
+The experience should feel like an instrument for exploring a model:
+
+- **A model portrait:** an explorable diagram of the selected run's tokenizer,
+  context, transformer layers and prediction head. Selecting a layer opens
+  the corresponding inspection view; unsupported details have a clear state.
+- **Follow a passage:** enter a short phrase and step through its characters,
+  attention patterns and layer-by-layer predictions, using A2's bounded real
+  inspection results. Keep the source text legible and generated predictions
+  distinct and labelled.
+- **A living training view:** connect the existing training events and loss
+  history to a restrained visual of progress through a run. Show a truthful
+  idle, paused, completed or disconnected state, and never animate simulated
+  training when no events are arriving.
+- **Compare checkpoints:** once A5 lands, let a reader scrub between saved
+  checkpoints and see how predictions change on the same passage. Before
+  then, hide or clearly mark this as unavailable.
+
+Design the visuals in BibleLM's existing Nexis themes and art language, with
+tokens, one accent and the command palette action. The showcase is a Lab
+surface, not a layer over Scripture. Favor readable diagrams and meaningful,
+interruptible transitions over decorative motion; support keyboard operation,
+reduced motion, narrow windows and a static fallback. Respect the UI rules on
+scores, timings and user-facing text; provide accessible descriptions for
+visual relationships. Avoid implying attention proves why a model responded.
+
+**Done when:** a user can open the showcase, select an Axon run, explore its
+actual architecture and a real inspection result, and follow a training run
+through all reported states. Test absent and unsupported engines, old and
+legacy runs, cancellation, small screens, keyboard and reduced motion; verify
+that visual state follows recorded events and that browser fallback is clear.
+
+## A5. Reproducible experiments and checkpoint comparisons
+
+**Depends on A3.** Axon records the configuration, seed, engine and protocol
+versions, device/backend, corpus and tokenizer hashes, split definition and
+checkpoint identity. Save a small configurable, bounded set of checkpoints
+in addition to the best, with retention limits; do not change the meaning of
+existing best-checkpoint consumers. A seed does not guarantee identical GPU
+results. Support evaluating selected checkpoints on the same held-out text.
+
+BibleLM compares two runs or checkpoints with their settings, curves and
+predictions on the same real passage. Clearly label generated samples and show
+the source passage separately. Offer a memorization lesson comparing training
+and held-out passages, with a disclosure that repeated and parallel passages
+can leak across splits; use book- or passage-grouped splits and audit duplicate
+overlap before drawing conclusions. Never upload notebooks or private text.
+
+**Done when:** two checkpoints can be selected after restart, their metadata
+and predictions are correctly attributed, storage limits are honored, and a
+fixed evaluation fixture reproduces within stated tolerances. Record split
+and leakage checks with the lesson; make no claim of proof of memorization.
+
+## A6. Passage connections and a retrieval workshop
+
+**Can start independently of A1; uses the existing local embedding worker.**
+Add a passage-neighborhood view to the verse panel, with distinct evidence
+for shared wording, semantic neighbors and sourced cross-references. Each
+result links to a real passage, honors enabled shelves and translation
+availability, and indicates when several methods found it. Similarity is a
+candidate connection, not proof of an allusion or interpretation. Add the
+action to the command palette and make the view usable without Jev or Axon.
+
+Extend the existing shadow benchmark into a repeatable offline comparison of
+exact, semantic, topic and fused retrieval. Report candidate recall as well
+as ranking metrics and per-query failures. Preserve the existing 30 questions
+as a historical baseline, and add a separately held-out, hand-labelled set
+covering multiple genres, paraphrases, references, translation differences and
+enabled shelves. Evaluate optional Jev separately, with its network/key
+requirement and model version recorded. Nine of the historical questions had
+no labelled passage in the semantic top 20, making candidate recall a useful
+first target.
+
+**Done when:** evidence links and shelf filtering have deterministic tests,
+the view works offline, and a recorded evaluation reports results and failure
+cases on both the historical and held-out sets. Do not assert an improvement
+until measured against the same candidates and labels.
+
+## A7. Optional Axon ranking experiment
+
+**Depends on A5–A6 and sufficient independent labels.** Test an Axon tabular
+model on query/passage features such as lexical overlap, semantic similarity
+and sourced graph signals. Split by question, reserve a final test set, avoid
+label and feature leakage, and compare against the existing fusion baseline.
+Measure ranking quality, candidate recall, latency and model size. Axon's
+current tabular models may be used as an initial pointwise experiment; a
+dedicated ranking objective is a separate engine decision, not a prerequisite.
+
+**Done when:** the reproducible experiment and error analysis are recorded.
+Ship a local ranker only if the held-out results justify its complexity and
+it respects the offline, shelf and citation rules. Otherwise retain the
+baseline and document what was learned.
+
+## Future work
+
+The release priority is a verified Axon distribution that BibleLM can pin and
+install. The evaluation priority is a larger independently labelled question
+set, including paraphrases, translation differences and less commonly used
+shelves. Use it to decide whether the ranker experiment in A7 is justified.
+
+| Idea | First useful version |
+|---|---|
+| Motif trails | Pick a motif such as wilderness or covenant. Review candidate passages in canonical order, then save the passages you choose to a notebook. |
+| Parallel passage discovery | Propose parallels by meaning and show passages side by side with matched words highlighted. Preserve the source references and label the relationship as a candidate. |
+| Search by example and counterexample | Choose a passage to search around and optionally one to move away from. Return referenced verses from the enabled shelves. |
+| Notebook rediscovery | With opt-in, surface relevant saved verses and notes beside the current passage. Process notes locally and preserve their backup and migration rules. |
+| Interactive retrieval workshop | Show the actual passages returned by exact search, meaning, and topic votes for a benchmark question. Use the offline report to choose examples where the methods disagree. |
+| Tokenizer comparison | Compare Axon's character model with a subword model on the same corpus and splits, with matched training budgets and held-out measurements. |
+| Stronger holdout design | Split Scripture by book or related passage groups and audit duplicate and parallel text across splits. Evaluate saved checkpoints against the same fixed examples. |
+| Whole-corpus surprise | Score passages in batches using the selected model and translation, with progress and cancellation. Link examples back to the source text. |
+| GPT ONNX export | Scope it once a consumer needs it. Confirm that its logits match Axon's native output on a fixed fixture. |

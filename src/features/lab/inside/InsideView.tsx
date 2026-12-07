@@ -1,19 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button, Icon, Input, Panel, SectionLabel, Segmented, Spinner, cn } from "@nexis/design";
 import { ArtSpot, CrossLoader, usePagePlate } from "@/art/Art";
-import { invoke } from "@/lib/backend";
-import { parseRef } from "@/lib/canon";
+import { invoke, lab, type LabLens, type LabRunRef } from "@/lib/backend";
+import { loadTranslation } from "@/lib/bible";
+import { formatRef, parseRef } from "@/lib/canon";
 import { useStudy } from "@/store/study";
 import { LabSection } from "../LabSection";
 
-interface Lens {
-  chars: string[];
-  attention: number[][][][];
-  lens: [string, number][][][];
-  loss: (number | null)[];
-  layers: number;
-  heads: number;
-}
 interface Surprise {
   mean: number;
   count: number;
@@ -24,13 +17,14 @@ interface Surprise {
 const show = (c: string) => (c === "\n" ? "⏎" : c === " " ? "·" : c);
 
 /** Interpretability for the Lab's GPT: attention heads, the logit lens, surprise. */
-export function InsideView() {
+export function InsideView({ runRef, corpus }: { runRef?: LabRunRef; corpus?: string | null }) {
   const [mode, setMode] = useState<"lens" | "surprise">("lens");
+  const axon = runRef && runRef.selectedRun !== "legacy";
   return (
     <LabSection
       title="Looking inside"
       lede="What the trained model is doing, letter by letter: where its attention goes, how its guess forms through the layers, and which verses it finds easy or strange."
-      actions={
+      actions={(!axon || (corpus && corpus !== "goetia")) &&
         <Segmented
           label="Inspect"
           value={mode}
@@ -42,14 +36,62 @@ export function InsideView() {
         />
       }
     >
-      {mode === "lens" ? <LensPanel /> : <SurprisePanel />}
+      {mode === "lens" ? <LensPanel runRef={runRef} /> : axon && corpus ? <VerseSurprise corpus={corpus} runRef={runRef} /> : <SurprisePanel />}
     </LabSection>
   );
 }
 
-function LensPanel() {
+function VerseSurprise({ corpus, runRef }: { corpus: string; runRef: LabRunRef }) {
+  const [query, setQuery] = useState("John 1:1");
+  const [result, setResult] = useState<{ label: string; reading: LabLens }>();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Look up a verse in the run’s training translation. Darker letters were harder for the model to predict from the preceding letters.</p>
+      <form className="flex flex-wrap items-end gap-2" onSubmit={async (event) => {
+        event.preventDefault();
+        setBusy(true);
+        setResult(undefined);
+        setError("");
+        try {
+          const ref = parseRef(query);
+          if (!ref?.verse || ref.verseEnd) throw new Error("Enter a single verse reference.");
+          const translation = await loadTranslation(corpus);
+          const verse = translation.verse(ref);
+          if (!verse) throw new Error("This verse is unavailable in the training translation.");
+          const reading = await lab.inspect(runRef, verse.text);
+          setResult({ label: formatRef(ref), reading });
+        } catch (failure) { setError(String(failure)); }
+        finally { setBusy(false); }
+      }}>
+        <label className="grid gap-1 text-sm">Verse reference
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <Button variant="brand" type="submit" disabled={busy}>{busy ? "Reading verse" : "Read verse"}</Button>
+      </form>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {result && (
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="mb-2 text-sm font-semibold">{result.label}</p>
+          <p className="font-garamond text-xl leading-9">
+            {result.reading.chars.map((char, i) => {
+              const loss = result.reading.loss[i];
+              const level = loss == null ? "No preceding character" : loss >= 3 ? "Higher surprise" : loss >= 1 ? "Moderate surprise" : "Lower surprise";
+              return <span key={i} aria-label={`${show(char)}. ${level}`} title={level} style={{ backgroundColor: `color-mix(in srgb, var(--color-primary) ${Math.min(36, (loss ?? 0) * 9)}%, transparent)` }}>{char}</span>;
+            })}
+          </p>
+          {(result.reading.truncated || !!result.reading.omitted) && <p className="mt-2 text-sm text-muted-foreground">Showing the letters that fit the model’s context and vocabulary.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LensPanel({ runRef }: { runRef?: LabRunRef }) {
   const [text, setText] = useState("In the beginning God created the heaven");
-  const [data, setData] = useState<Lens | null>(null);
+  const [data, setData] = useState<LabLens | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [layer, setLayer] = useState(0);
@@ -60,7 +102,7 @@ function LensPanel() {
     setBusy(true);
     setError(null);
     try {
-      const d = await invoke<Lens>("lab_inspect", { mode: "lens", text });
+      const d = runRef ? await lab.inspect(runRef, text) : await invoke<LabLens>("lab_inspect", { mode: "lens", text });
       setData(d);
       setFocus(d.chars.length - 1);
       setLayer(Math.min(layer, d.layers - 1));

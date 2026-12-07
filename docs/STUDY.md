@@ -163,6 +163,26 @@ tag(note, name)
 > Genesis 6:1-4 and 5:21-24 are retold in 1 Enoch 6 and 1. A place's or
 > person's long verse list opens with the first mention and a chip per book.
 
+## Study sheets
+
+Choose **Create study sheet** from Notebooks, from the reader's passage panel,
+or from the command palette. The reader carries over the displayed edition and
+all selected verse runs. In the sheet editor, choose a title, template, passage,
+paper size, and ornament placement. Separate runs remain visibly separated on paper. A
+companion book is credited to its actual source.
+
+The six templates cover passage study, wide-margin annotation, journaling,
+cross references, group discussion, and Scripture plates. Journal and group
+sheets can include explicitly selected notebook notes. Cross-reference sheets
+include only the related passages checked in the editor. Group guides have a
+separate field for each question, with room to add more. Each template can end
+with a custom closing reflection and writing space. The sheet draft is
+temporary. Printing does not write to a notebook.
+
+**As built.** The preview and **Print or save as PDF** use the same page
+model, with writing space and page numbers already laid out. The system print
+dialog handles printing and PDF saving. See [the sheet specification](STUDY-SHEETS.md).
+
 ## Atlas, Daily and the interlinear
 
 > **As built:** three study pages beyond the plan.

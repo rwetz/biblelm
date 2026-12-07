@@ -13,6 +13,17 @@ All notable changes to BibleLM. Format based on
   hand-drawn ones. Under the rose the fleuron grows thorns, and the library
   reader opens on a thorned headpiece and closes on a briar. Home's verse of
   the day ends on a scrolled rule, and Gallery's mark is the fleur-de-lis.
+- The Lab prefers a compatible local Axon and can train on bundled translations
+  without Python. Select a saved run and checkpoint for generation and inspection.
+- Explore Axon attention and predictions, compare saved checkpoints, follow
+  validation history, and share native checkpoint folders.
+- Find connected verses by shared wording, meaning, or sourced cross references
+  and compare retrieval methods with an offline benchmark.
+- Create printable study sheets from Notebooks or a selection in the reader.
+  Six templates support writing space, optional notes and related passages, a
+  paginated preview, and Letter or A4 printing and PDF saving.
+- Study sheets include individual group questions, optional closing reflections,
+  two ornament placements, and a framed Scripture plate.
 
 ### Changed
 

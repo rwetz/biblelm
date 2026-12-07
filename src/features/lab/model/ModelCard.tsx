@@ -79,6 +79,7 @@ export function ModelCard() {
       importingRef.current = true;
       try {
         const res = await invoke<ImportResult>("model_import", { paths: usable });
+        window.dispatchEvent(new Event("biblelm:lab-runs"));
         setLastImport(res.imported);
         setModelInfo(res);
         const warned = res.imported.find((f) => f.warning);

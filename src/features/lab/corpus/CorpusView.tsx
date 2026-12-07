@@ -1,4 +1,4 @@
-import { GOETIA_CORPUS, invoke, listen } from "@/lib/backend";
+import { bundledCorpus, GOETIA_CORPUS, invoke, listen } from "@/lib/backend";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { InfoTip } from "@/features/lab/InfoTip";
@@ -28,7 +28,7 @@ interface Translation {
  * `front`: only the translations and the alphabet, set under the Lab's title
  * on its front page; the Corpus tab below then shows the rest.
  */
-export function CorpusView({ front = false }: { front?: boolean } = {}) {
+export function CorpusView({ front = false, bundled = false }: { front?: boolean; bundled?: boolean } = {}) {
   const activeCorpus = useAppStore((s) => s.activeCorpus);
   const setActiveCorpus = useAppStore((s) => s.setActiveCorpus);
   const setCorpus = useAppStore((s) => s.setCorpus);
@@ -44,14 +44,14 @@ export function CorpusView({ front = false }: { front?: boolean } = {}) {
   const rose = useStudy((s) => s.subRosa);
   const refresh = useCallback(async () => {
     try {
-      setTranslations((await invoke<Translation[]>("corpus_list")).filter((t) => rose || t.id !== GOETIA_CORPUS));
+      setTranslations((await (bundled ? bundledCorpus.corpus_list() as Promise<Translation[]> : invoke<Translation[]>("corpus_list"))).filter((t) => rose || t.id !== GOETIA_CORPUS));
       setListError(false);
     } catch (err) {
       // In the browser there is no Lab backend: say so instead of loading forever.
       if (IN_TAURI) console.error("corpus_list failed:", err);
       setListError(true);
     }
-  }, [rose]);
+  }, [rose, bundled]);
 
   useEffect(() => {
     refresh();
@@ -74,7 +74,7 @@ export function CorpusView({ front = false }: { front?: boolean } = {}) {
   // no matter which translation was picked.
   useEffect(() => {
     let stale = false;
-    invoke<CorpusInfo>("corpus_status", { version: activeCorpus })
+    (bundled ? bundledCorpus.corpus_status({ version: activeCorpus }) as Promise<CorpusInfo> : invoke<CorpusInfo>("corpus_status", { version: activeCorpus }))
       .then((info) => {
         if (!stale) setCorpus(info.downloaded ? info : null);
       })
@@ -84,14 +84,14 @@ export function CorpusView({ front = false }: { front?: boolean } = {}) {
     return () => {
       stale = true;
     };
-  }, [activeCorpus, setCorpus]);
+  }, [activeCorpus, setCorpus, bundled]);
 
   // Show the opening of the translation actually selected, rather than a
   // hardcoded KJV snippet that stayed put whichever language you chose.
   useEffect(() => {
     let stale = false;
     setSample(null);
-    invoke<string>("corpus_preview", { version: activeCorpus })
+    (bundled ? bundledCorpus.corpus_preview({ version: activeCorpus }) as Promise<string> : invoke<string>("corpus_preview", { version: activeCorpus }))
       .then((text) => {
         if (!stale) setSample(text);
       })
@@ -99,7 +99,7 @@ export function CorpusView({ front = false }: { front?: boolean } = {}) {
     return () => {
       stale = true;
     };
-  }, [activeCorpus, translations]);
+  }, [activeCorpus, translations, bundled]);
 
   useEffect(() => {
     const un = listen<{ bytes: number; total: number }>("corpus:progress", (e) =>
@@ -160,11 +160,10 @@ export function CorpusView({ front = false }: { front?: boolean } = {}) {
   const translationsPanel = (
           <Panel
             title="Translations"
-            meta={translations.length ? `${translations.filter((t) => t.downloaded).length} of ${translations.length} downloaded` : undefined}
+            meta={translations.length ? `${bundled ? `${translations.length} available offline` : `${translations.filter((t) => t.downloaded).length} of ${translations.length} downloaded`}` : undefined}
             actions={
               <InfoTip>
-                Each translation is its own training corpus. Download one, select it (the dot), then train on it. The model's vocabulary and style
-                come entirely from whichever text you pick.
+                {bundled ? "Choose a bundled translation for the next Axon run." : "Download a translation and select it for the next training run."}
               </InfoTip>
             }
             flush
@@ -207,15 +206,15 @@ export function CorpusView({ front = false }: { front?: boolean } = {}) {
     return (
       <div className="space-y-6">
         {translationsPanel}
-        <div className="-mt-3 flex justify-end">{addButton}</div>
-        {active?.downloaded && <TypeCase t={active} />}
+        {!bundled && <div className="-mt-3 flex justify-end">{addButton}</div>}
+        {active?.downloaded && <TypeCase t={active} bundled={bundled} />}
       </div>
     );
 
   return (
     <LabSection
       title="The text it learns from"
-      lede="The model knows nothing but the one translation you give it: its words, its spelling, its rhythm. Choose it above, or add your own."
+      lede={bundled ? "Axon learns from the spelling and rhythm of the translation you select above." : "The model learns the spelling and rhythm of the translation you select above."}
     >
       {active?.downloaded && <Reading t={active} />}
       <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]", active?.downloaded && "mt-6")}>

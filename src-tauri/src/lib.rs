@@ -1,5 +1,7 @@
 mod study;
 mod traffic_lights;
+#[cfg(target_os = "macos")]
+mod print_sheet;
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -46,9 +48,11 @@ pub struct TrainConfig {
     pub epochs: usize,
     pub eval_interval: usize,
     pub tokenizer_type: String,
-    /// "python" (the default) or "axon": who trains the model.
+    /// Which engine trains the model.
     #[serde(default)]
     pub engine: Option<String>,
+    #[serde(default)]
+    pub axon_device: Option<String>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -77,6 +81,11 @@ pub struct TrainingState {
     pub running: bool,
     pub pid: Option<u32>,
     pub stopping: bool,
+    pub axon: bool,
+    pub axon_stdin: Option<Arc<tokio::sync::Mutex<tokio::process::ChildStdin>>>,
+    pub paused: bool,
+    pub pause_reached: bool,
+    pub axon_run: Option<String>,
 }
 
 pub struct AppState {
@@ -216,16 +225,19 @@ fn axon_exe() -> Option<PathBuf> {
         return p.is_file().then_some(p);
     }
     let name = if cfg!(windows) { "axon.exe" } else { "axon" };
-    std::env::var_os("PATH").and_then(|paths| std::env::split_paths(&paths).map(|d| d.join(name)).find(|p| p.is_file()))
+    std::env::var_os("PATH")
+        .and_then(|paths| std::env::split_paths(&paths).map(|d| d.join(name)).find(|p| p.is_file()))
+        .or_else(|| {
+            ["/opt/homebrew/bin", "/usr/local/bin"]
+                .into_iter()
+                .filter(|_| cfg!(unix))
+                .map(|dir| Path::new(dir).join(name))
+                .find(|p| p.is_file())
+        })
 }
 
 fn axon_dir(root: &Path) -> PathBuf {
     root.join("runs").join("axon")
-}
-
-/// The run id of the last Axon training, recorded when it starts.
-fn axon_latest(root: &Path) -> Option<String> {
-    std::fs::read_to_string(axon_dir(root).join("latest-run")).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
 }
 
 fn axon_command(exe: &Path, args: &[&str]) -> Command {
@@ -250,12 +262,13 @@ fn toml_str(s: &str) -> String {
 fn axon_toml(config: &TrainConfig, corpus: &Path) -> String {
     format!(
         "# Written by BibleLM's Lab; edited here it is overwritten next run.\n\
-         [train]\nepochs = {}\nbatch_size = {}\nlr = {}\nval_split = 0.1\nseed = 42\ndevice = \"auto\"\n\n\
+         [train]\nepochs = {}\nbatch_size = {}\nlr = {}\nval_split = 0.1\nseed = 42\ndevice = \"{}\"\n\n\
          [data]\npath = {}\n\n\
-         [gpt]\nd_model = {}\nn_layers = {}\nn_heads = {}\ncontext_len = {}\nsteps_per_epoch = {}\neval_batches = 8\nsample_chars = 200\nsample_prompt = \"And God said\"\n",
+         [gpt]\nd_model = {}\nn_layers = {}\nn_heads = {}\ncontext_len = {}\nsteps_per_epoch = {}\neval_batches = 8\nsample_chars = 0\nsample_prompt = \"And God said\"\n",
         config.epochs,
         config.batch_size,
         config.learning_rate,
+        if config.axon_device.as_deref() == Some("gpu") { "gpu" } else { "cpu" },
         toml_str(&corpus.to_string_lossy()),
         config.d_model,
         config.n_layers,
@@ -265,24 +278,184 @@ fn axon_toml(config: &TrainConfig, corpus: &Path) -> String {
     )
 }
 
-/// Which engines the Lab can use: Axon's version when it is installed.
+/// Read capabilities rather than assuming that every version supports inspection.
 #[tauri::command]
 async fn lab_engines() -> Result<serde_json::Value, String> {
-    let axon = match axon_exe() {
-        Some(exe) => Command::new(&exe)
-            .arg("--version")
-            .output()
-            .await
-            .ok()
-            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()),
-        None => None,
+    let Some(exe) = axon_exe() else {
+        return Ok(serde_json::json!({ "axon": null, "axonText": false, "axonInspect": false }));
     };
-    // Axon 0.11 is the first with the text template.
-    let text = axon.as_deref().and_then(|v| v.split_whitespace().last()).and_then(|v| {
-        let mut p = v.split('.').map(|x| x.parse::<u32>().unwrap_or(0));
-        Some((p.next()?, p.next()?))
-    });
-    Ok(serde_json::json!({ "axon": axon, "axonText": matches!(text, Some((maj, min)) if maj > 0 || min >= 11) }))
+    let output = tokio::time::timeout(
+        std::time::Duration::from_secs(10),
+        axon_command(&exe, &["env"]).kill_on_drop(true).output(),
+    ).await.map_err(|_| "Axon did not respond.")?.map_err(|e| e.to_string())?;
+    let env: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_default();
+    Ok(serde_json::json!({
+        "axon": env["nexisMl"],
+        "axonText": output.status.success() && env["text"] == true && env["textCapabilities"]["checkpoints"] == 1,
+        "axonInspect": env["textCapabilities"]["inspect"] == 1,
+        "axonGpu": env["backend"] == "wgpu",
+    }))
+}
+
+fn axon_run_dir(root: &Path, run: &str) -> Result<PathBuf, String> {
+    if run.is_empty() || !run.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_') {
+        return Err("Invalid Axon run.".into());
+    }
+    Ok(axon_dir(root).join(".nexis-ml").join("runs").join(run))
+}
+
+fn read_run_json(path: PathBuf) -> serde_json::Value {
+    use std::io::Read;
+    let Ok(file) = std::fs::File::open(path) else { return serde_json::Value::Null };
+    serde_json::from_reader(file.take(1_048_576)).unwrap_or_default()
+}
+
+#[tauri::command]
+fn lab_runs() -> Vec<serde_json::Value> {
+    let root = project_root();
+    let mut runs = Vec::new();
+    if let Ok(entries) = std::fs::read_dir(axon_dir(&root).join(".nexis-ml").join("runs")) {
+        for entry in entries.flatten() {
+            let Ok(id) = entry.file_name().into_string() else { continue };
+            let Ok(dir) = axon_run_dir(&root, &id) else { continue };
+            let checkpoints = dir.join("checkpoints");
+            if !checkpoints.join("best-gpt.bin").is_file() {
+                continue;
+            }
+            let meta = read_run_json(checkpoints.join("best.json"));
+            if meta["kind"] != "gpt" { continue; }
+            let mut epochs: Vec<u32> = std::fs::read_dir(&checkpoints).into_iter().flatten().flatten()
+                .filter(|item| item.path().join("best-gpt.bin").is_file() && item.path().join("best.json").is_file())
+                .filter_map(|item| item.file_name().to_str()?.strip_prefix("epoch-")?.parse().ok())
+                .collect();
+            epochs.sort_unstable();
+            let config = read_run_json(dir.join("config.json"));
+            runs.push(serde_json::json!({
+                "id": id, "corpus": config["corpus"], "architecture": meta["gpt"],
+                "vocabulary": meta["vocab"].as_array().map(Vec::len), "epochs": epochs,
+                "split": config["split"]["train_characters"], "corpusHash": config["corpus_sha256"],
+                "engine": "axon",
+            }));
+        }
+    }
+    runs.sort_by(|a, b| b["id"].as_str().cmp(&a["id"].as_str()));
+    runs.push(serde_json::json!({ "id": "legacy", "engine": "python", "ready": run_dir(&root).join("ckpt.pt").is_file() }));
+    runs
+}
+
+fn axon_checkpoint_dir(root: &Path, run: &str, checkpoint: &str) -> Result<PathBuf, String> {
+    let path = axon_run_dir(root, run)?.join("checkpoints");
+    if checkpoint == "best" { return Ok(path); }
+    if checkpoint.strip_prefix("epoch-").and_then(|epoch| epoch.parse::<u32>().ok()).is_none() {
+        return Err("Invalid Axon checkpoint.".into());
+    }
+    Ok(path.join(checkpoint))
+}
+
+fn copy_axon_weights(from: &Path, to: &Path) -> Result<(), String> {
+    for (name, limit) in [("best.json", 1024 * 1024), ("best-gpt.bin", 256 * 1024 * 1024)] {
+        let file = from.join(name);
+        let meta = std::fs::symlink_metadata(&file).map_err(|e| e.to_string())?;
+        if !meta.is_file() || meta.len() == 0 || meta.len() > limit {
+            return Err(format!("Invalid checkpoint file: {name}"));
+        }
+        std::fs::copy(&file, to.join(name)).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn lab_axon_export(run: String, checkpoint: String, state: State<'_, AppState>) -> Result<String, String> {
+    if state.training.lock().map_err(|e| e.to_string())?.running {
+        return Err("Wait until training ends before exporting a checkpoint.".into());
+    }
+    let root = project_root();
+    let source = axon_checkpoint_dir(&root, &run, &checkpoint)?;
+    let exports = axon_dir(&root).join("exports");
+    std::fs::create_dir_all(&exports).map_err(|e| e.to_string())?;
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis();
+    let dest = exports.join(format!("{run}-{checkpoint}-{stamp}"));
+    std::fs::create_dir(&dest).map_err(|e| format!("Could not create a new export folder: {e}"))?;
+    let result = (|| {
+        copy_axon_weights(&source, &dest)?;
+        let config = read_run_json(axon_run_dir(&root, &run)?.join("config.json"));
+        let manifest = serde_json::json!({ "format": "axon-gpt-f32", "version": 1, "run": run, "checkpoint": checkpoint, "config": config });
+        std::fs::write(dest.join("axon-checkpoint.json"), manifest.to_string()).map_err(|e| e.to_string())?;
+        Ok(dest.to_string_lossy().into_owned())
+    })();
+    if result.is_err() { let _ = std::fs::remove_dir_all(&dest); }
+    result
+}
+
+#[tauri::command]
+async fn lab_axon_import(path: String) -> Result<String, String> {
+    let source = PathBuf::from(path);
+    let manifest = read_run_json(source.join("axon-checkpoint.json"));
+    if manifest["format"] != "axon-gpt-f32" || manifest["version"] != 1 {
+        return Err("Drop a native Axon checkpoint export folder.".into());
+    }
+    let root = project_root();
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_nanos();
+    let id = format!("import-{stamp}");
+    let dest = axon_run_dir(&root, &id)?;
+    let parent = dest.parent().ok_or("Axon run directory is unavailable.")?;
+    std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    let staged = parent.join(format!(".{id}"));
+    std::fs::create_dir(&staged).map_err(|e| e.to_string())?;
+    let checkpoints = staged.join("checkpoints");
+    let result = async {
+        std::fs::create_dir(&checkpoints).map_err(|e| e.to_string())?;
+        copy_axon_weights(&source, &checkpoints)?;
+        let exe = axon_exe().ok_or("Install Axon to validate this checkpoint.")?;
+        let output = tokio::time::timeout(std::time::Duration::from_secs(30),
+            axon_command(&exe, &["verify-text-checkpoint", &checkpoints.to_string_lossy()])
+                .kill_on_drop(true).output()
+        ).await.map_err(|_| "Axon checkpoint validation timed out.")?.map_err(|e| e.to_string())?;
+        if !output.status.success() { return Err("Axon could not validate this checkpoint.".into()); }
+        std::fs::write(staged.join("config.json"), manifest["config"].to_string()).map_err(|e| e.to_string())?;
+        std::fs::write(staged.join("import.json"), manifest.to_string()).map_err(|e| e.to_string())?;
+        std::fs::rename(&staged, &dest).map_err(|e| e.to_string())?;
+        Ok(id)
+    }.await;
+    if result.is_err() { let _ = std::fs::remove_dir_all(&staged); }
+    result
+}
+
+#[tauri::command]
+fn lab_axon_progress(run: Option<String>, state: State<'_, AppState>) -> serde_json::Value {
+    use std::io::{BufRead, Seek, SeekFrom};
+    use std::collections::BTreeMap;
+    let root = project_root();
+    let (running, active_run, paused, pause_reached, stopping) = state.training.lock()
+        .map(|s| (s.running && s.axon, s.axon_run.clone(), s.paused, s.pause_reached, s.stopping)).unwrap_or_default();
+    let Some(run) = (if running { active_run } else { run }) else {
+        return serde_json::json!({ "status": if running { "Starting" } else { "Idle" }, "loss": [] });
+    };
+    let Ok(dir) = axon_run_dir(&root, &run) else { return serde_json::Value::Null };
+    let summary = read_run_json(dir.join("summary.json"));
+    let mut points = BTreeMap::new();
+    if let Ok(mut file) = std::fs::File::open(dir.join("metrics.jsonl")) {
+        let len = file.metadata().map(|m| m.len()).unwrap_or(0);
+        if file.seek(SeekFrom::Start(len.saturating_sub(131_072))).is_ok() {
+            for line in std::io::BufReader::new(file).lines().map_while(Result::ok) {
+                let Ok(metric) = serde_json::from_str::<serde_json::Value>(&line) else { continue };
+                if metric["name"] == "loss/val" {
+                    if let (Some(epoch), Some(value)) = (metric["epoch"].as_u64(), metric["value"].as_f64()) {
+                        points.insert(epoch, value);
+                    }
+                }
+            }
+        }
+    }
+    serde_json::json!({
+        "run": run,
+        "status": if running {
+            if stopping { "Stopping" } else if pause_reached { "Paused" } else if paused { "Pause requested" } else { "Training" }
+        } else { match summary["status"].as_str() {
+            Some("ok") => "Completed", Some("cancelled") => "Stopped", Some("error") => "Failed", _ => "Inactive",
+        }},
+        "loss": points.into_values().collect::<Vec<_>>(),
+    })
 }
 
 async fn axon_train(config: TrainConfig, corpus: PathBuf, training: Arc<Mutex<TrainingState>>, window: Window) -> Result<(), String> {
@@ -298,6 +471,11 @@ async fn axon_train(config: TrainConfig, corpus: PathBuf, training: Arc<Mutex<Tr
     {
         let mut t = training.lock().map_err(|e| e.to_string())?;
         t.running = true;
+        t.axon = true;
+        t.axon_run = None;
+        t.axon_stdin = child.stdin.take().map(|stdin| Arc::new(tokio::sync::Mutex::new(stdin)));
+        t.paused = false;
+        t.pause_reached = false;
         t.pid = child.id();
     }
     let stdout = child.stdout.take().ok_or("no stdout")?;
@@ -312,7 +490,7 @@ async fn axon_train(config: TrainConfig, corpus: PathBuf, training: Arc<Mutex<Tr
             match v.get("ev").and_then(|e| e.as_str()) {
                 Some("run.started") => {
                     if let Some(id) = v["run"].as_str() {
-                        let _ = std::fs::write(axon_dir(&project_root()).join("latest-run"), id);
+                        if let Ok(mut t) = training.lock() { t.axon_run = Some(id.to_owned()); }
                     }
                     let _ = window.emit("train:status", serde_json::json!({ "phase": "start", "device": v["device"], "engine": "axon" }));
                 }
@@ -326,6 +504,7 @@ async fn axon_train(config: TrainConfig, corpus: PathBuf, training: Arc<Mutex<Tr
                     }
                 }
                 Some("epoch") => {
+                    if let Ok(mut t) = training.lock() { t.pause_reached = t.paused; }
                     let epoch = v["epoch"].as_u64().unwrap_or(0);
                     let _ = window.emit(
                         "train:metric",
@@ -353,37 +532,42 @@ async fn axon_train(config: TrainConfig, corpus: PathBuf, training: Arc<Mutex<Tr
         let was_stopped = if let Ok(mut t) = training.lock() {
             t.running = false;
             t.pid = None;
+            t.axon_stdin = None;
+            t.paused = false;
             std::mem::take(&mut t.stopping)
         } else {
             false
         };
-        if !errored && !was_stopped {
+        if was_stopped {
+            let _ = window.emit("train:stopped", ());
+        } else if !errored {
             let _ = window.emit("train:complete", serde_json::json!({ "ended": true, "engine": "axon" }));
         }
     });
     Ok(())
 }
 
-/// Generate from the last Axon run through `axon serve`, streaming characters.
-async fn axon_generate(run: String, prompt: String, temperature: f64, max_tokens: usize, top_k: usize, window: &Window) -> Result<(), String> {
+/// Generate from the selected Axon run through `axon serve`, streaming characters.
+async fn axon_generate(run: String, checkpoint: &str, prompt: String, temperature: f64, max_tokens: usize, top_k: usize, window: &Window) -> Result<(), String> {
     use tokio::io::AsyncWriteExt;
     let exe = axon_exe().ok_or("Axon is not installed: put axon on PATH or set BIBLELM_AXON.")?;
+    axon_run_dir(&project_root(), &run)?;
     let dir = axon_dir(&project_root()).to_string_lossy().into_owned();
-    let mut child = axon_command(&exe, &["serve", "--run", &run, &dir]).spawn().map_err(|e| format!("failed to start axon: {e}"))?;
+    let mut child = axon_command(&exe, &["serve", "--run", &run, "--checkpoint", checkpoint, &dir]).kill_on_drop(true).spawn().map_err(|e| format!("failed to start axon: {e}"))?;
     let mut stdin = child.stdin.take().ok_or("no stdin")?;
     let stdout = child.stdout.take().ok_or("no stdout")?;
     let req = serde_json::json!({ "prompt": prompt, "max_tokens": max_tokens, "temperature": temperature, "top_k": top_k });
     stdin.write_all(format!("{req}\n").as_bytes()).await.map_err(|e| e.to_string())?;
     stdin.flush().await.map_err(|e| e.to_string())?;
     let mut lines = BufReader::new(stdout).lines();
-    let mut err = None;
+    let mut err = Some("Axon stopped before completing generation.".to_owned());
     while let Some(line) = lines.next_line().await.map_err(|e| e.to_string())? {
         let Ok(v) = serde_json::from_str::<serde_json::Value>(&line) else { continue };
         match v.get("ev").and_then(|e| e.as_str()) {
             Some("token") => {
                 let _ = window.emit("inference:token", serde_json::json!({ "token": v["text"] }));
             }
-            Some("generation") => break,
+            Some("generation") => { err = None; break; },
             Some("error") => {
                 err = v.get("message").or_else(|| v.get("msg")).and_then(|m| m.as_str()).map(str::to_string);
                 break;
@@ -644,10 +828,11 @@ async fn model_import(paths: Vec<String>) -> Result<serde_json::Value, String> {
 async fn train_start(
     config: TrainConfig,
     version: Option<String>,
+    corpus_text: Option<String>,
     state: State<'_, AppState>,
     window: Window,
 ) -> Result<(), String> {
-    if config.d_model % config.n_heads != 0 {
+    if config.n_heads == 0 || config.d_model % config.n_heads != 0 {
         return Err(format!(
             "d_model ({}) must be divisible by n_heads ({})",
             config.d_model, config.n_heads
@@ -663,7 +848,21 @@ async fn train_start(
 
     let root = project_root();
     let version = version.unwrap_or_else(|| "kjv".into());
-    let corpus = data_dir(&root).join(format!("{version}.txt"));
+    if version.is_empty() || !version.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_') {
+        return Err("Invalid corpus identifier.".into());
+    }
+    let corpus = if let Some(text) = corpus_text.filter(|_| config.engine.as_deref() == Some("axon")) {
+        if text.is_empty() || text.len() > 25 * 1024 * 1024 {
+            return Err("The bundled corpus is empty or too large.".into());
+        }
+        let folder = axon_dir(&root).join("corpora");
+        std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+        let path = folder.join(format!("{version}.txt"));
+        std::fs::write(&path, text).map_err(|e| e.to_string())?;
+        path
+    } else {
+        data_dir(&root).join(format!("{version}.txt"))
+    };
     if !corpus.exists() {
         return Err("Selected corpus isn't downloaded — download it on the Corpus tab first.".into());
     }
@@ -703,6 +902,7 @@ async fn train_start(
     {
         let mut t = training.lock().map_err(|e| e.to_string())?;
         t.running = true;
+        t.axon = false;
         t.pid = pid;
     }
 
@@ -764,12 +964,18 @@ async fn train_start(
 
 #[tauri::command]
 async fn train_stop(state: State<'_, AppState>) -> Result<(), String> {
-    let pid = {
+    use tokio::io::AsyncWriteExt;
+    let (pid, axon_stdin) = {
         let mut t = state.training.lock().map_err(|e| e.to_string())?;
-        t.running = false;
+        if !t.running || t.stopping { return Ok(()); }
         t.stopping = true;
-        t.pid.take()
+        (t.pid, t.axon_stdin.take())
     };
+    if let Some(stdin) = axon_stdin {
+        if stdin.lock().await.write_all(b"{\"cmd\":\"cancel\"}\n").await.is_ok() {
+            return Ok(());
+        }
+    }
     if let Some(pid) = pid {
         kill_pid(pid);
     }
@@ -777,7 +983,29 @@ async fn train_stop(state: State<'_, AppState>) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn train_axon_pause(paused: bool, state: State<'_, AppState>, window: Window) -> Result<(), String> {
+    use tokio::io::AsyncWriteExt;
+    let stdin = {
+        let training = state.training.lock().map_err(|e| e.to_string())?;
+        training.axon_stdin.clone().filter(|_| training.running && !training.stopping)
+            .ok_or("No active Axon training run.")?
+    };
+    let mut pipe = stdin.lock().await;
+    let cmd: &[u8] = if paused { b"{\"cmd\":\"pause\"}\n" } else { b"{\"cmd\":\"resume\"}\n" };
+    pipe.write_all(cmd).await.map_err(|e| e.to_string())?;
+    let mut training = state.training.lock().map_err(|e| e.to_string())?;
+    if training.axon_stdin.as_ref().is_some_and(|active| Arc::ptr_eq(active, &stdin)) {
+        training.paused = paused;
+        training.pause_reached = false;
+        let _ = window.emit("train:status", serde_json::json!({ "phase": if paused { "paused" } else { "resumed" } }));
+    }
+    Ok(())
+}
+
+#[tauri::command]
 async fn inference_generate(
+    selected_run: Option<String>,
+    checkpoint: Option<String>,
     prompt: String,
     temperature: f64,
     max_tokens: usize,
@@ -786,17 +1014,11 @@ async fn inference_generate(
 ) -> Result<(), String> {
     let root = project_root();
     let run = run_dir(&root);
-    // Generate from whichever engine trained most recently.
-    let modified = |p: PathBuf| std::fs::metadata(p).and_then(|m| m.modified()).ok();
-    let py_at = modified(run.join("ckpt.pt"));
-    let axon_at = modified(axon_dir(&root).join("latest-run"));
-    if let Some(id) = axon_latest(&root) {
-        if axon_at.is_some() && (py_at.is_none() || axon_at > py_at) {
-            return axon_generate(id, prompt, temperature, max_tokens, top_k, &window).await;
-        }
+    if let Some(id) = selected_run.filter(|id| id != "legacy") {
+        return axon_generate(id, checkpoint.as_deref().unwrap_or("best"), prompt, temperature, max_tokens, top_k, &window).await;
     }
-    if py_at.is_none() {
-        return Err("No trained model — train a model first.".into());
+    if !run.join("ckpt.pt").is_file() {
+        return Err("Select a trained run first.".into());
     }
     let args = vec![
         "--run-dir".into(),
@@ -917,7 +1139,13 @@ async fn gpu_info() -> Result<GpuInfo, String> {
 
 /// Look inside the trained model (python/biblelm/inspect_model.py).
 #[tauri::command]
-async fn lab_inspect(mode: String, text: Option<String>) -> Result<serde_json::Value, String> {
+async fn lab_inspect(
+    mode: String, text: Option<String>, selected_run: Option<String>, checkpoint: Option<String>,
+) -> Result<serde_json::Value, String> {
+    if let Some(run) = selected_run.filter(|id| id != "legacy") {
+        if mode != "lens" { return Err("Choose a phrase to inspect with this Axon run.".into()); }
+        return axon_inspect(&run, checkpoint.as_deref().unwrap_or("best"), text.unwrap_or_default()).await;
+    }
     let root = project_root();
     let mut args = vec![
         mode.clone(),
@@ -936,6 +1164,42 @@ async fn lab_inspect(mode: String, text: Option<String>) -> Result<serde_json::V
         _ => return Err(format!("unknown inspect mode {mode}")),
     }
     py_json(&root, "biblelm.inspect_model", &args, "inspect").await
+}
+
+async fn axon_inspect(run: &str, checkpoint: &str, prompt: String) -> Result<serde_json::Value, String> {
+    use tokio::io::AsyncWriteExt;
+    let root = project_root();
+    axon_run_dir(&root, run)?;
+    if prompt.len() > 4096 { return Err("Inspection text is too long.".into()); }
+    let exe = axon_exe().ok_or("Axon is unavailable. Install it or set BIBLELM_AXON.")?;
+    let project = axon_dir(&root);
+    let mut child = axon_command(&exe, &["serve", "--run", run, "--checkpoint", checkpoint, &project.to_string_lossy()])
+        .kill_on_drop(true).spawn().map_err(|e| e.to_string())?;
+    let mut stdin = child.stdin.take().ok_or("Could not open Axon input.")?;
+    let stdout = child.stdout.take().ok_or("Could not open Axon output.")?;
+    let req = serde_json::json!({ "op": "inspect", "prompt": prompt });
+    tokio::time::timeout(std::time::Duration::from_secs(30), async move {
+        stdin.write_all(format!("{req}\n").as_bytes()).await.map_err(|e| e.to_string())?;
+        drop(stdin);
+        let mut input = BufReader::new(stdout);
+        let mut line = Vec::new();
+        loop {
+            use tokio::io::AsyncReadExt;
+            line.clear();
+            let n = (&mut input).take(12 * 1024 * 1024).read_until(b'\n', &mut line).await.map_err(|e| e.to_string())?;
+            if n == 0 { break; }
+            let value: serde_json::Value = serde_json::from_slice(&line).map_err(|_| "Axon returned an invalid response.")?;
+            match value["ev"].as_str() {
+                Some("inspection") if value["run"] == run && value["checkpoint"] == checkpoint => {
+                    let _ = child.wait().await;
+                    return Ok(value["data"].clone());
+                }
+                Some("error") => return Err(value["message"].as_str().or_else(|| value["msg"].as_str()).unwrap_or("Axon inspection failed.").into()),
+                _ => {}
+            }
+        }
+        Err("This Axon build does not support inspection, or returned no result.".into())
+    }).await.map_err(|_| "Axon inspection timed out.")?
 }
 
 // ── helpers ─────────────────────────────────────────────────────────────
@@ -1169,10 +1433,17 @@ pub fn run() {
             corpus_alphabet,
             train_start,
             train_stop,
+            train_axon_pause,
             lab_engines,
+            lab_runs,
+            lab_axon_progress,
+            lab_axon_export,
+            lab_axon_import,
             inference_generate,
             export_onnx,
             lab_inspect,
+            #[cfg(target_os = "macos")]
+            print_sheet::print_study_sheet,
             study::notes_load,
             study::notes_save,
             study::notes_export_markdown,

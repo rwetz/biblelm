@@ -174,7 +174,7 @@ body {
 @media print {
   /* Everything but the sheet: the app, toasts, and any dialog portaled to
      <body> (the Export dialog is still fading out when the print runs). */
-  body > *:not(.print-sheet),
+  body > *:not(.print-sheet):not(.study-sheet-print),
   [data-sonner-toaster] {
     display: none !important;
   }

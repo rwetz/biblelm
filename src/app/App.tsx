@@ -32,7 +32,9 @@ import { SidebarArt, SidebarOrnament } from "@/art/SidebarArt";
 import { formatRef, SHELVES } from "@/lib/canon";
 import { useCatalog } from "@/lib/hooks";
 import { refreshGpuInfo } from "@/lib/gpu";
-import { listen } from "@/lib/backend";
+import { toast } from "sonner";
+import { useAppStore, type TrainMetric } from "@/store/appStore";
+import { lab, listen } from "@/lib/backend";
 import { setSaverMode, watchPower } from "@/lib/power";
 import { HomeView } from "@/features/home/HomeView";
 import { ReadView, chapterStep, toggleVersePanel } from "@/features/read/ReadView";
@@ -252,8 +254,28 @@ export default function App() {
 
   useEffect(() => {
     loadNotes();
-    refreshGpuInfo();
+    void lab.engines().then(({ axonText }) => { if (!axonText) return refreshGpuInfo(); }, () => refreshGpuInfo());
   }, [loadNotes]);
+
+  useEffect(() => {
+    const events = [
+      listen<{ token: string }>("inference:token", ({ payload }) => useAppStore.getState().appendInferenceOutput(payload.token)),
+      listen("inference:complete", () => useAppStore.getState().setIsGenerating(false)),
+      listen<TrainMetric>("train:metric", ({ payload }) => useAppStore.getState().addTrainMetric(payload)),
+      listen("train:complete", () => useAppStore.getState().setTrainStatus("completed")),
+      listen("train:stopped", () => useAppStore.getState().setTrainStatus("idle")),
+      listen<{ message: string }>("train:error", ({ payload }) => {
+        useAppStore.getState().setTrainStatus("error");
+        toast.error("Training failed", { description: payload.message });
+      }),
+      listen<{ phase: string; device?: string }>("train:status", ({ payload }) => {
+        if (payload.phase === "start" && payload.device) useAppStore.getState().setTrainDevice(payload.device);
+        if (payload.phase === "paused") useAppStore.getState().setTrainStatus("paused");
+        if (payload.phase === "resumed") useAppStore.getState().setTrainStatus("running");
+      }),
+    ];
+    return () => events.forEach((event) => { void event.then((stop) => stop()); });
+  }, []);
 
   return (
     <div data-app-shell className={`isolate flex h-full flex-col bg-background text-foreground ${redLetter ? "red-letter" : ""}`}>
@@ -369,6 +391,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       { id: "next-ch", label: "Next chapter", group: "Read", icon: "chevron-right", shortcut: "]", run: () => chapterStep(1) },
       { id: "prev-ch", label: "Previous chapter", group: "Read", icon: "chevron-left", shortcut: "[", run: () => chapterStep(-1) },
       { id: "verse-panel", label: study.selected ? "Hide the verse panel" : "Show the verse panel", group: "Read", icon: "info", shortcut: "P", keywords: ["notes", "cross references", "sidebar"], run: () => { if (study.page !== "read") study.go("read"); toggleVersePanel(); } },
+      ...(study.page === "read" && study.selected ? [{ id: "verse-connections", label: "Show passage connections", group: "Read", icon: "nodes" as const, run: () => setTimeout(() => window.dispatchEvent(new Event("biblelm:verse-connections")), 60) }] : []),
       { id: "interlinear", label: study.interlinear ? "Read without the Hebrew and Greek" : "Read interlinear (Hebrew and Greek)", group: "Read", icon: "text", keywords: ["greek", "hebrew", "original", "strongs"], run: () => { study.set({ interlinear: !study.interlinear }); if (study.page !== "read") study.go("read"); } },
       { id: "look-today", label: "Look: today's painting", group: "Art", icon: "image", keywords: ["caravaggio", "rembrandt", "visio divina", "gallery"], run: async () => { const p = paintingForDay(study.subRosa ? [...paintingsCache, ...(await loadRosePaintings())] : paintingsCache); if (p) study.openLook({ kind: "painting", id: p.id }); } },
       { id: "columns", label: study.columns ? "Read in one column" : "Read in two columns", group: "Read", icon: "split-vertical", run: () => study.set({ columns: !study.columns }) },
@@ -423,6 +446,15 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       ...(subRosa ? [] : SCHEMES).map((sc) => ({ id: `scheme-${sc.id}`, label: `Scheme: ${sc.label}`, group: "Appearance", icon: "contrast" as const, keywords: ["theme", sc.id === "vellum" ? "light mode" : "dark mode", sc.blurb], run: () => setScheme(sc.id) })),
     ];
     const nbs: PaletteCommand[] = [
+      { id: "new-study-sheet", label: "Create study sheet", group: "Notebooks", icon: "document", keywords: ["print", "pdf", "worksheet"], run: () => study.openStudySheet() },
+      ...(study.page === "read" && study.selected ? [{
+        id: "passage-study-sheet", label: "Create study sheet from this passage", group: "Read", icon: "document" as const,
+        run: () => study.openStudySheet({ translation: study.translation, ref: study.selected!, verses: study.selection }),
+      }] : []),
+      ...(study.page === "notebooks" && study.studySheet ? [{
+        id: "print-study-sheet", label: "Print or save study sheet as PDF", group: "Notebooks", icon: "document" as const,
+        run: () => { window.dispatchEvent(new Event("biblelm:print-study-sheet")); },
+      }] : []),
       { id: "nb-new", label: "New notebook", group: "Notebooks", icon: "add", run: () => { study.go("notebooks"); window.dispatchEvent(new CustomEvent("biblelm:new-notebook")); } },
       ...notebooks.map((b) => ({ id: `nb-${b.id}`, label: `Open notebook: ${b.title}`, group: "Notebooks", icon: "note" as const, run: () => { setActive(b.id); study.go("notebooks"); } })),
     ];
@@ -444,7 +476,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     const settings: PaletteCommand[] = SETTINGS.flatMap((c) =>
       c.groups.filter((g) => g.id !== "art").flatMap((g) => g.settings.map((x) => setting(x.label, [...(x.keywords ?? []), c.label.toLowerCase()]))),
     );
-    const lab: PaletteCommand[] = ([["corpus", "Corpus"], ["train", "Training"], ["generate", "Generate"], ["model", "Model"], ["inside", "Inside the model"], ["lessons", "Lessons"]] as const).map(([t, name]) => ({
+    const lab: PaletteCommand[] = ([["corpus", "Corpus"], ["axon", "Axon showcase"], ["train", "Training"], ["generate", "Generate"], ["model", "Model"], ["inside", "Inside the model"], ["lessons", "Lessons"]] as const).map(([t, name]) => ({
       id: `lab-${t}`,
       label: `Lab: ${name}`,
       group: "Lab",

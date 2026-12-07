@@ -1,5 +1,9 @@
 # ML strategy
 
+> **Current Lab:** a capability-compatible Axon is the default. See
+> [the Axon plan](AXON-ML-PLAN.md) for setup, the showcase and remaining
+> release work. The original 2.0 decisions below document the baseline.
+
 **Principle: the machine finds, Scripture speaks.** Every ML feature returns
 real verses with references. Nothing generated is ever shown as, or mixed into,
 the text of the Bible. Generated text is always labelled.
@@ -26,7 +30,7 @@ the text of the Bible. Generated text is always labelled.
 > fusion, as exact and semantic search already do. Code chooses which
 > topics count; nothing is generated.
 >
-> **As built (M11):** the Lab drives Axon when it finds an `axon` binary
+> **Historical (M11):** the Lab drives Axon when it finds an `axon` binary
 > (`BIBLELM_AXON`, else PATH) that is 0.11 or newer (`lab_engines` in
 > `src-tauri/src/lib.rs`). Training: the Lab writes `runs/axon/train.toml` from
 > its own settings (one Axon epoch is one eval interval of steps), runs
@@ -137,8 +141,9 @@ The Lab keeps training, inference and export. Two upgrades:
   sampling temperature playground, side-by-side "model completion vs real
   verse" with the real verse always shown.
 
-## Recommendation
+## Current division of work
 
-Embeddings first (local, free, the biggest study win), Jev second (cheap,
-bounded, improves ranking and routing). No hosted large model. The Lab
-moves to Axon when Axon gains a transformer.
+The study surfaces use local embeddings, deterministic retrieval and optional
+bounded Jev judgments. The desktop Lab uses Axon for new runs when available.
+Saved legacy Python models retain their own generation, inspection and export
+tools. Axon and Python checkpoints are separate formats.

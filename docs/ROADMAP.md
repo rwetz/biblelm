@@ -1,5 +1,9 @@
 # Roadmap to BibleLM 2.0
 
+> **After 2.3:** [Axon and BibleLM ML milestones](AXON-ML-PLAN.md)
+> records the Axon-first Lab, model showcase, checkpoint comparisons and
+> passage connections. Managed provisioning awaits compatible release assets.
+
 **Complete.** Every milestone below has shipped (M12 was dropped), the last of
 them in v2.1.0, published 2026-10-25. New work starts from
 [IDEAS.md](IDEAS.md) as a milestone of its own; see [Status](#status).
@@ -184,15 +188,17 @@ The curiosities mode, off by default (docs/SUBROSA.md).
 - [x] S4 Dossiers and symbols
 - [x] S5 Extras (bestiary, daily omen, gematria, the quiz, the map of hell, the Lab's spirits)
 
-Still open outside this repo: Axon 0.10 and 0.11 wait on
-[rwetz/axon#1](https://github.com/rwetz/axon/pull/1) (`text-gpt` into `main`);
-the Lab already drives a locally installed Axon.
+At the time Sub Rosa shipped, Axon text support was still awaiting a published release.
 
 ### Design updates after 2.2
 
 - [x] Adopt Nexis Design 0.5 with continuous interface scaling, optional window glass and the shared settings tree (DESIGN.md).
 
 - [x] Refine reader type and verse numbers, Gallery browsing, corner artwork and glass controls (DESIGN.md).
+
+- [x] M21 Printable study sheets ([specification](STUDY-SHEETS.md))
+- [x] M22 Axon Lab showcase, native checkpoints and passage connections ([plan and remaining work](AXON-ML-PLAN.md))
+- [ ] Pin and provision a published Axon release in the desktop app
 
 ## What changed from the plan
 
@@ -205,7 +211,7 @@ transformers.js instead of `ort` (M7), engraved rather than dithered plates
 Added after 2.0's plan: paintings with partial dithering and a third scheme,
 Tenebrae (M14); the Atlas, the Daily page and the interlinear (M15); every
 remaining idea in IDEAS.md (M16). The Lab drives Axon's text model when it is
-installed (M11); Axon 0.11 itself is still on its `text-gpt` branch, unreleased.
+installed (M11); at that milestone Axon 0.11 was still on its `text-gpt` branch.
 1 Enoch arrived as a companion text rather than a seventh translation (M20): no
 translation has it, so every one borrows it, and its verses follow the KJV's
 in the verse index.
