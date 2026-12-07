@@ -117,14 +117,14 @@ export const backend = {
 export function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (IN_TAURI) return tauriInvoke<T>(cmd, args);
   if (LAB_DEMO && cmd in labDemo) return labDemo[cmd](args) as Promise<T>;
-  if (cmd in browserCorpus) return browserCorpus[cmd](args) as Promise<T>;
+  if (cmd in bundledCorpus) return bundledCorpus[cmd](args) as Promise<T>;
   return Promise.reject(new Error(LAB_NEEDS_DESKTOP));
 }
 
 // In a browser the Lab's Corpus reads the study app's own texts: the same
 // translations, as the plain run of verses the model would train on. Only
 // reading: downloading and training still need the desktop app.
-async function corpusText(id: string): Promise<{ name: string; text: string }> {
+export async function corpusText(id: string): Promise<{ name: string; text: string }> {
   if (id === GOETIA_CORPUS) {
     // The same cut python/biblelm/corpus.py makes: the 72 spirits, a paragraph each.
     const { loadLibraryText } = await import("./library");
@@ -139,7 +139,7 @@ async function corpusText(id: string): Promise<{ name: string; text: string }> {
 /** Sub Rosa's corpus (docs/SUBROSA.md): the Goetia's catalogue of spirits, for a model that invents new ones. */
 export const GOETIA_CORPUS = "goetia";
 
-const browserCorpus: Record<string, (args?: Record<string, unknown>) => Promise<unknown>> = {
+export const bundledCorpus: Record<string, (args?: Record<string, unknown>) => Promise<unknown>> = {
   async corpus_list() {
     const { listTranslations } = await import("./bible");
     const goetia = { id: GOETIA_CORPUS, name: "The Goetia: the 72 spirits", language: "English", licence: "Public domain" };
@@ -155,6 +155,14 @@ const browserCorpus: Record<string, (args?: Record<string, unknown>) => Promise<
         };
       }),
     ).then((list) => list.filter(Boolean));
+  },
+  async corpus_status(args) {
+    const { text } = await corpusText(String(args?.version ?? "kjv"));
+    return {
+      downloaded: true, sizeBytes: new TextEncoder().encode(text).length,
+      charCount: [...text].length, wordCount: text.split(/\s+/).length,
+      tokenCount: [...text].length, vocabSize: new Set(text).size,
+    };
   },
   async corpus_preview(args) {
     return (await corpusText(String(args?.version ?? "kjv"))).text.slice(0, 1600);
@@ -209,6 +217,37 @@ const labDemo: Record<string, (args?: Record<string, unknown>) => Promise<unknow
       surprising: [v("Revelation 21:20", "The fifth, sardonyx; the sixth, sardius; the seventh, chrysolyte; the eighth, beryl; the ninth, a topaz; the tenth, a chrysoprasus; the eleventh, a jacinth; the twelfth, an amethyst.", 3.168), v("Nehemiah 10:17", "Ater, Hizkijah, Azzur,", 2.809), v("1 Chronicles 1:25", "Eber, Peleg, Reu,", 2.742), v("Philemon 1:24", "Marcus, Aristarchus, Demas, Lucas, my fellowlabourers.", 2.732)],
     };
   },
+};
+
+export type LabRunRef = { selectedRun: string; checkpoint: string };
+export type LabRun = {
+  id: string;
+  engine: "axon" | "python";
+  ready?: boolean;
+  corpus?: string | null;
+  architecture?: { d_model: number; n_layers: number; n_heads: number; context_len: number };
+  vocabulary?: number;
+  epochs?: number[];
+  split?: number | null;
+  corpusHash?: string | null;
+};
+export type LabLens = {
+  chars: string[];
+  attention: number[][][][];
+  lens: [string, number][][][];
+  loss: (number | null)[];
+  layers: number;
+  heads: number;
+  truncated?: boolean;
+  omitted?: number;
+};
+export const lab = {
+  engines: () => invoke<{ axon: string | null; axonText: boolean; axonInspect: boolean; axonGpu: boolean }>("lab_engines"),
+  runs: () => invoke<LabRun[]>("lab_runs"),
+  inspect: (ref: LabRunRef, text: string) => invoke<LabLens>("lab_inspect", { ...ref, mode: "lens", text }),
+  exportCheckpoint: (ref: LabRunRef) => invoke<string>("lab_axon_export", { run: ref.selectedRun, checkpoint: ref.checkpoint }),
+  importCheckpoint: (path: string) => invoke<string>("lab_axon_import", { path }),
+  progress: (run?: string) => invoke<{ status: string; loss: number[]; run?: string }>("lab_axon_progress", { run }),
 };
 
 export function listen<T>(event: string, cb: EventCallback<T>): Promise<UnlistenFn> {

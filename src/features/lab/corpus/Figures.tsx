@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Panel, resolveCssColor, Tooltip, TooltipContent, TooltipTrigger, useTheme } from "@nexis/design";
-import { invoke } from "@/lib/backend";
+import { bundledCorpus, invoke } from "@/lib/backend";
 
 interface Corpus {
   id: string;
@@ -50,19 +50,19 @@ export function Reading({ t }: { t: Corpus }) {
  * The whole vocabulary as a type case: one sort per symbol, commonest first,
  * each inked as heavily as it is used.
  */
-export function TypeCase({ t }: { t: Corpus }) {
+export function TypeCase({ t, bundled = false }: { t: Corpus; bundled?: boolean }) {
   const [symbols, setSymbols] = useState<[string, number][] | null>(null);
   useEffect(() => {
     let live = true;
     setSymbols(null);
-    invoke<[string, number][]>("corpus_alphabet", { version: t.id }).then(
+    (bundled ? bundledCorpus.corpus_alphabet({ version: t.id }) as Promise<[string, number][]> : invoke<[string, number][]>("corpus_alphabet", { version: t.id })).then(
       (s) => live && setSymbols(s),
       () => live && setSymbols([]),
     );
     return () => {
       live = false;
     };
-  }, [t.id]);
+  }, [t.id, bundled]);
 
   const total = symbols?.reduce((a, [, n]) => a + n, 0) ?? 0;
   const top = symbols?.[0]?.[1] ?? 1;

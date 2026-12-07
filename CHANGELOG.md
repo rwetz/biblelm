@@ -8,6 +8,12 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- The Lab prefers a compatible local Axon and can train on bundled translations
+  without Python. Select a saved run and checkpoint for generation and inspection.
+- Explore Axon attention and predictions, compare saved checkpoints, follow
+  validation history, and share native checkpoint folders.
+- Find connected verses by shared wording, meaning, or sourced cross references
+  and compare retrieval methods with an offline benchmark.
 - Create printable study sheets from Notebooks or a selection in the reader.
   Six templates support writing space, optional notes and related passages, a
   paginated preview, and Letter or A4 printing and PDF saving.

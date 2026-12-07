@@ -1,4 +1,4 @@
-import { GOETIA_CORPUS, invoke, listen } from "@/lib/backend";
+import { GOETIA_CORPUS, invoke, type LabRunRef } from "@/lib/backend";
 import { useEffect, useRef, useState } from "react";
 import { InfoTip } from "@/features/lab/InfoTip";
 import { useAppStore } from "@/store/appStore";
@@ -20,8 +20,9 @@ const EXAMPLE_PROMPTS = [
 // Trained on the Goetia's catalogue (Sub Rosa), it invents spirits the book never had.
 const SPIRIT_PROMPTS = ["The Seventy-third Spirit is", "The Seventy-fourth Spirit is called", "The Eightieth Spirit is a Great Duke,", "The Hundredth Spirit is"];
 
-export function InferenceView() {
-  const spirits = useAppStore((s) => s.activeCorpus === GOETIA_CORPUS);
+export function InferenceView({ runRef, corpus }: { runRef?: LabRunRef; corpus?: string | null }) {
+  const activeCorpus = useAppStore((s) => s.activeCorpus);
+  const spirits = (runRef?.selectedRun === "legacy" ? activeCorpus : corpus) === GOETIA_CORPUS;
   const [prompt, setPrompt] = useState(spirits ? SPIRIT_PROMPTS[0] : PLACEHOLDER);
   const prompts = spirits ? SPIRIT_PROMPTS : EXAMPLE_PROMPTS;
   const config = useAppStore((s) => s.inferenceConfig);
@@ -37,27 +38,18 @@ export function InferenceView() {
   const wall = usePagePlate(132); // Daniel Interpreting the Writing on the Wall
 
   useEffect(() => {
-    const token = listen<{ token: string }>("inference:token", (e) =>
-      appendOutput(e.payload.token),
-    );
-    const done = listen("inference:complete", () => setGenerating(false));
-    return () => {
-      token.then((un) => un());
-      done.then((un) => un());
-    };
-  }, [appendOutput, setGenerating]);
-
-  useEffect(() => {
     if (outputRef.current) {
       outputRef.current.scrollTop = outputRef.current.scrollHeight;
     }
   }, [output]);
 
   const handleGenerate = async () => {
+    if (!runRef) return;
     clearOutput();
     setGenerating(true);
     try {
       await invoke("inference_generate", {
+        ...runRef,
         prompt,
         temperature: config.temperature,
         maxTokens: config.maxTokens,
@@ -75,7 +67,7 @@ export function InferenceView() {
       lede={
         spirits
           ? "Trained on the Goetia's seventy-two spirits, the model invents more, one letter at a time: a seventy-third, a hundredth. Every one is made up on the spot, imitation of a catalogue, and neither the Goetia nor Scripture."
-          : "Give the trained model a beginning and it continues, one letter at a time. It has learned how the King James Version sounds, not what it means: what it writes is imitation, never Scripture."
+          : "Give the selected model a beginning and it continues one letter at a time. The continuation is generated text."
       }
     >
       <div className="flex flex-col gap-4">
@@ -170,7 +162,7 @@ export function InferenceView() {
               size="sm"
               variant="brand"
               onClick={handleGenerate}
-              disabled={isGenerating || !prompt.trim()}
+              disabled={!runRef || isGenerating || !prompt.trim()}
               className="gap-1.5 rounded-md min-w-28"
             >
               {isGenerating ? (
