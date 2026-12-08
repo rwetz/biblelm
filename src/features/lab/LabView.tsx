@@ -55,10 +55,10 @@ const Rooms = ({ value, onChange, vertical }: { value: Tab; onChange: (t: Tab) =
 
 /**
  * The Lab's front page, and nothing else on it: the plate whole, filling the
- * window, and over its dissolving foot the rose and title on the left and the
- * rooms as a glass dock lying on the picture (glass is for what floats over
- * imagery), centred as the plate is: beside the title on a wide window, under
- * it on a narrower one.
+ * window, the rose and title over its dissolving foot, and the rooms as a
+ * glass dock standing upright in the right margin, centred on the picture
+ * (the plate is held 9rem narrower to leave it free). On a narrow window the
+ * dock lies under the title instead.
  */
 function Masthead({ hero, tab, onTab }: { hero?: HeroArt; tab: Tab; onTab: (t: Tab) => void }) {
   return (
@@ -68,16 +68,17 @@ function Masthead({ hero, tab, onTab }: { hero?: HeroArt; tab: Tab; onTab: (t: T
       width="var(--plate-max)"
       minShown={1}
       fadeFrom={68}
-      className="min-h-[26rem] flex-1 [--plate-max:100%]"
+      className="min-h-[26rem] flex-1 [--plate-max:100%] md:[--plate-max:calc(100%-9rem)]"
     >
       <div className={cn(LAB_COLUMN, "mt-auto flex flex-col items-start gap-4 pb-8 xl:max-w-none")}>
         <div className="flex min-w-0 items-center gap-3 md:gap-6">
           <RoseMark label="BibleLM" dot={2} className="size-24 shrink-0 md:size-32" />
           <h1 className="min-w-0 font-blackletter text-[3.5rem] leading-[1.05] md:text-7xl">The Lab</h1>
         </div>
-        {/* Centred, as the plate is: on its foot beside the title on a wide window, under the title on a narrower one. */}
-        <div className="self-center xl:absolute xl:bottom-8 xl:left-1/2 xl:-translate-x-1/2"><Rooms value={tab} onChange={onTab} /></div>
+        {/* No margin to stand in on a narrow window: it lies under the title. */}
+        <div className="self-center md:hidden"><Rooms value={tab} onChange={onTab} /></div>
       </div>
+      <div className="absolute right-(--gutter) top-1/2 hidden -translate-y-1/2 md:block"><Rooms vertical value={tab} onChange={onTab} /></div>
     </DitherHero>
   );
 }
@@ -150,15 +151,15 @@ export function LabView() {
       {home && <Masthead hero={hero} tab={tab} onTab={setTab} />}
       {/* In a working room the rooms stay put in the middle of the right margin while the page scrolls under them. */}
       {!home && (
-        <div className="fixed right-(--gutter) top-1/2 z-20 hidden -translate-y-1/2 xl:block">
+        <div className="fixed right-(--gutter) top-1/2 z-20 hidden -translate-y-1/2 md:block">
           <Rooms vertical value={tab} onChange={setTab} />
         </div>
       )}
       {/* Logs, charts and outputs stay still (Nexis R6.17). */}
       {!home && (
       <GlassScope glass={false}>
-      <div className="flex flex-1 flex-col pt-(--page-top) [--lab-col:96rem] xl:pr-36">
-        <div className={cn(LAB_COLUMN, "xl:hidden")}><Rooms value={tab} onChange={setTab} /></div>
+      <div className="flex flex-1 flex-col pt-(--page-top) [--lab-col:96rem] md:pr-36">
+        <div className={cn(LAB_COLUMN, "md:hidden")}><Rooms value={tab} onChange={setTab} /></div>
         {!IN_TAURI && tab !== "lessons" && (
           <div className={cn(LAB_COLUMN, "pt-6")}>
             <Alert>

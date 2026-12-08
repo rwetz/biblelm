@@ -6,9 +6,10 @@
 
 // A page's parts as a glass dock: the kit's GlassDock (a shelf of launchers
 // that swell toward the pointer), in BibleLM's hand. Each tile carries the
-// part's dithered mark rather than an icon; the open part is marked, its mark
-// fully resolved and a dot of the accent beside it; and the dock stands upright
-// in a picture's margin or lies along the foot of a column. Hovering a tile
+// part's dithered mark rather than an icon; the open part's tile is lit, a
+// wash and hairline of the accent with its mark inked in the accent and fully
+// resolved, the others' marks quieter; and the dock stands upright in a
+// picture's margin or lies along the foot of a column. Hovering a tile
 // names it on a glass label, its gist in italic under the name.
 //
 // Why not GlassDock itself: it takes stock icons only, has no "you are here"
@@ -107,7 +108,7 @@ export function RoomDock<Id extends string>({
             onPointerEnter={() => setNamed(s.id)}
             onFocus={() => setNamed(s.id)}
             onBlur={() => setNamed(null)}
-            className={cn("group/dock relative flex items-center outline-none", vertical ? "flex-row" : "flex-col")}
+            className="group/dock relative grid place-items-center outline-none"
           >
             {named === s.id && (
               <span
@@ -123,25 +124,23 @@ export function RoomDock<Id extends string>({
                 <span className="font-garamond text-sm italic leading-snug text-muted-foreground">{s.gist}</span>
               </span>
             )}
-            {/* You are here: a dot of the accent on the dock's outer side. */}
-            <span
-              aria-hidden
-              className={cn("size-1.5 shrink-0 rounded-full bg-brand transition-opacity", vertical ? "absolute -left-[7px] top-1/2 -translate-y-1/2" : "order-last mt-1.5", on ? "opacity-100" : "opacity-0")}
-            />
             <span
               className={cn(
-                "grid place-items-center overflow-hidden rounded-[30%] shadow-[inset_0_0_0_0.5px_var(--glass-edge)] group-focus-visible/dock:ring-2 group-focus-visible/dock:ring-ring/60",
-                on ? "bg-(--glass-active)" : "bg-(--glass-selection)",
+                "grid place-items-center overflow-hidden rounded-[30%] transition-colors group-focus-visible/dock:ring-2 group-focus-visible/dock:ring-ring/60",
+                // You are here: the tile lit in the accent, not a dot beside it.
+                on
+                  ? "bg-[color-mix(in_oklab,var(--brand)_16%,var(--glass-active))] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--brand)_55%,transparent),0_0_18px_-4px_color-mix(in_oklab,var(--brand)_45%,transparent)]"
+                  : "bg-(--glass-selection) shadow-[inset_0_0_0_0.5px_var(--glass-edge)]",
                 at === null && "transition-[width,height] duration-200 ease-(--ease-enter)",
               )}
               style={{ width: size, height: size }}
             >
               {marks ? (
                 <span className="grid place-items-center transition-transform duration-75" style={{ transform: `scale(${size / SIZE})` }}>
-                  <Ornament name={s.mark} reveal={false} level={on ? 1 : 0.6} className="h-7 [&_canvas]:[image-rendering:pixelated]" />
+                  <Ornament name={s.mark} reveal={false} level={on ? 1 : 0.6} className={cn("h-7 [&_canvas]:[image-rendering:pixelated]", on ? "text-brand" : "opacity-70 transition-opacity group-hover/dock:opacity-100")} />
                 </span>
               ) : (
-                <span className={cn("font-garamond tracking-wide", on ? "text-foreground" : "text-muted-foreground")} style={{ fontSize: size * 0.34 }}>
+                <span className={cn("font-garamond tracking-wide", on ? "text-brand" : "text-muted-foreground")} style={{ fontSize: size * 0.34 }}>
                   {ROMAN[i] ?? i + 1}
                 </span>
               )}
