@@ -12,6 +12,7 @@ touching:
 | The data files and how to rebuild them | [docs/DATA.md](docs/DATA.md) |
 | Embeddings, Jev, the Lab | [docs/ML.md](docs/ML.md) |
 | Nexis design, themes, typography | [docs/DESIGN.md](docs/DESIGN.md) |
+| Glass: every kit component, where it goes or why not | [docs/GLASS-PLAN.md](docs/GLASS-PLAN.md) |
 | Illustrations | [docs/ART.md](docs/ART.md), [docs/art-credits.md](docs/art-credits.md), [docs/painting-credits.md](docs/painting-credits.md) |
 | Algorithm ideas | [docs/IDEAS.md](docs/IDEAS.md) |
 | Sub Rosa, the curiosities mode | [docs/SUBROSA.md](docs/SUBROSA.md) |
