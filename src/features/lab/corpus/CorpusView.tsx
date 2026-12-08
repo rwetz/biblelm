@@ -26,9 +26,10 @@ interface Translation {
 
 /**
  * `front`: only the translations and the alphabet, set under the Lab's title
- * on its front page; the Corpus tab below then shows the rest.
+ * on its front page (each with the class given, for the page's grid); the
+ * Corpus tab below then shows the rest.
  */
-export function CorpusView({ front = false, bundled = false }: { front?: boolean; bundled?: boolean } = {}) {
+export function CorpusView({ front, bundled = false }: { front?: { list?: string; alphabet?: string }; bundled?: boolean } = {}) {
   const activeCorpus = useAppStore((s) => s.activeCorpus);
   const setActiveCorpus = useAppStore((s) => s.setActiveCorpus);
   const setCorpus = useAppStore((s) => s.setCorpus);
@@ -202,13 +203,17 @@ export function CorpusView({ front = false, bundled = false }: { front?: boolean
     </Button>
   );
 
+  // Two pieces for the front page's grid to place: the translations beside the
+  // picture, the alphabet as a type case across the page under both.
   if (front)
     return (
-      <div className="space-y-6">
-        {translationsPanel}
-        {!bundled && <div className="-mt-3 flex justify-end">{addButton}</div>}
-        {active?.downloaded && <TypeCase t={active} bundled={bundled} />}
-      </div>
+      <>
+        <div className={cn("min-w-0 space-y-3", front.list)}>
+          {translationsPanel}
+          {!bundled && <div className="flex justify-end">{addButton}</div>}
+        </div>
+        {active?.downloaded && <div className={cn("min-w-0", front.alphabet)}><TypeCase t={active} bundled={bundled} /></div>}
+      </>
     );
 
   return (

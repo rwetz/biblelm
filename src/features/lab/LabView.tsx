@@ -48,44 +48,49 @@ const ROOMS: Section<Tab>[] = [
 ];
 
 /**
- * The Lab's front page: a large title and the dithered rose on a row of their
- * own, then the plate filling the wider column and, beside it, the corpus the
- * model is made of: the translations and the whole alphabet. The picture takes its width from its column
- * (never its own height), so the page cannot grow wider than the window.
+ * The Lab's front page, sized to the window: the title, lede and translations
+ * on the left, the plate beside them as tall as they are (cropped to fit, never
+ * stretched), and the alphabet as a type case across the page under both, so a
+ * wide screen fills sideways rather than pushing the rooms below the fold.
+ * On a narrow window it is one column and the plate keeps its own shape.
  */
 function Frontispiece({ hero, bundled }: { hero?: Hero; bundled: boolean }) {
   const mode = useStudy((s) => s.illustrations);
   const show = hero && mode === "full";
   return (
-    <div className="mx-auto grid w-full max-w-[100rem] shrink-0 gap-x-14 gap-y-8 px-(--gutter) pb-10 pt-(--page-top) lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-      {/* The title has a row of its own, over both columns, so the picture never runs under it. */}
-      <div className="col-span-full flex min-w-0 items-center gap-6 pt-2">
+    <div className="mx-auto grid w-full max-w-[120rem] shrink-0 gap-x-14 gap-y-8 px-(--gutter) pb-10 pt-(--page-top) lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="flex min-w-0 items-center gap-6 pt-2 lg:col-start-1 lg:row-start-1">
         <RoseMark label="BibleLM" dot={2} className="size-28 shrink-0 md:size-36" />
         <h1 className="min-w-0 font-blackletter text-[3.5rem] leading-[1.05]">The Lab</h1>
       </div>
-      <div className="flex min-w-0 flex-col gap-8">
-        <p className="max-w-xl text-[0.9375rem] leading-relaxed text-muted-foreground">{LEDE}</p>
-        {/* What the model is made of: the translation it reads and its whole alphabet. */}
-        <CorpusView front bundled={bundled} />
-        {show && (
-          <p className="font-garamond text-sm italic text-muted-foreground">
+      <p className="max-w-xl text-[0.9375rem] leading-relaxed text-muted-foreground lg:col-start-1 lg:row-start-2">{LEDE}</p>
+      {/* What the model is made of: the translations it reads beside the plate, its whole alphabet under both. */}
+      <CorpusView
+        bundled={bundled}
+        front={{ list: show ? "lg:col-start-1 lg:row-start-3" : "lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-end", alphabet: "lg:col-span-full lg:row-start-4" }}
+      />
+      {show && (
+        <figure className="flex min-w-0 flex-col gap-2 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+          {/* Below lg the plate keeps its shape; beside the text it fills the rows it spans, between a floor and the window's height. */}
+          <div
+            className="relative w-full aspect-(--plate) lg:aspect-auto lg:min-h-[min(34rem,calc(100vh-18rem))] lg:max-h-[calc(100vh-12rem)] lg:flex-1"
+            style={{ "--plate": `${hero.width} / ${hero.height}` } as React.CSSProperties}
+          >
+            <Dither
+              key={hero.id}
+              src={heroUrl(hero)}
+              algo={hero.algo === "bayer" ? "bayer" : hero.algo === "blue" ? "blue" : "atkinson"}
+              label={`${hero.title}, after ${heroArtist(hero)}`}
+              focusY={hero.focusY ?? 40}
+              edges={{ top: 0.04, right: 0.04, bottom: 0.12, left: 0.08 }}
+              className="absolute inset-0 text-foreground opacity-90 dark:opacity-85"
+            />
+          </div>
+          <figcaption className="text-right font-garamond text-sm italic text-muted-foreground">
             {hero.title}
             {hero.work ? `, from ${hero.work}` : ""}, after {heroArtist(hero)}
-          </p>
-        )}
-      </div>
-      {show && (
-        // As wide as its column; no taller than the window less the title bar, contents and status bar.
-        <div className="relative w-full min-w-0" style={{ aspectRatio: `${hero.width} / ${hero.height}`, maxHeight: "max(28rem, calc(100vh - 12rem))" }}>
-          <Dither
-            key={hero.id}
-            src={heroUrl(hero)}
-            algo={hero.algo === "bayer" ? "bayer" : hero.algo === "blue" ? "blue" : "atkinson"}
-            label={`${hero.title}, after ${heroArtist(hero)}`}
-            edges={{ top: 0.04, right: 0.04, bottom: 0.12, left: 0.08 }}
-            className="absolute inset-0 text-foreground opacity-90 dark:opacity-85"
-          />
-        </div>
+          </figcaption>
+        </figure>
       )}
     </div>
   );

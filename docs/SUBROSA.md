@@ -223,6 +223,9 @@ to Sub Rosa while the mode is on.
   >   by day: a verse of signs and endings from a list of 33, in your
   >   translation, then a spirit of the day with its seal and first lines.
   >   Every spirit and every verse comes round within a year (tested).
+  >   *As built, 2026-12:* Home became the plate and the search box alone,
+  >   so the omen is no longer shown there; `Omen.tsx` and `omen.ts` are kept
+  >   for a new place.
   > - **Numbers** is a cabinet shelf (`Numbers.tsx`, `src/lib/gematria.ts`):
   >   standard Hebrew values, Milesian Greek, and Roman numerals for the
   >   Latin polemics, with seven worked examples whose numbers are computed

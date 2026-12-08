@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-343D4B?labelColor=090B10" alt="License"></a>
 </p>
 
-![BibleLM home: a Doré engraving, search bar and verse of the day](docs/main.png)
+![BibleLM home: a Doré engraving with the search bar across its foot](docs/main.png)
 
 BibleLM is two things in one window. A **study Bible**: six public-domain
 translations and 1 Enoch, all 241 of Gustave Doré's 1866 Bible engravings
@@ -47,7 +47,7 @@ running study app.
 
 | Page | What it does |
 |---|---|
-| **Home** | Verse of the day in blackletter, under a dithered scene that follows the church year |
+| **Home** | A dithered scene that follows the church year, whole, with the search box across its foot |
 | **Read** | Any chapter in KJV (with the 1611 Apocrypha), WEB, ASV, Douay-Rheims, Brenton Septuagint or the Vulgate; red letter, parallel and two-column reading, an interlinear mode with the Hebrew and Greek; plates at their verses and paintings as frontispieces; tap a verse (or ctrl and shift click several) for cross references, topics, Strong's words, similar verses, a word-level comparison across translations, the people and places it names, and your notes |
 | **Search** | A reference, a word, a Strong's number, a question ("how many times does grace appear"), or what you mean in your own words ("when I feel anxious"), matched by a small embedding model that runs on your computer |
 | **Topics** | 6,712 topics; *study walks* (personalised PageRank over 341,000 cross references); the strongest chain between two passages; a map of every verse placed by meaning; a chiasm finder; words (tf-idf, collocations, style); links and communities; echoes of the Old Testament in the New; studies for young men fighting temptation |

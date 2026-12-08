@@ -111,7 +111,7 @@ const shows = (text: string) => waitFor(() => expect(document.querySelector("mai
 describe.skipIf(!HAVE)("the walk, over the built data", () => {
   it("opens every page on its own content", async () => {
     await act(async () => void mount());
-    expect(await screen.findByText(/verse of the day/i, undefined, WAIT)).toBeTruthy();
+    expect(await screen.findByPlaceholderText(/search the scriptures/i, undefined, WAIT)).toBeTruthy();
 
     await go("Read");
     await shows("God created the heaven and the earth");

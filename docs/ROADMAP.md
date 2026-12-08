@@ -18,7 +18,7 @@ branch, with a definition of done an agent can check. Background:
 
 | Page | Art tier | Contents |
 |---|---|---|
-| **Home** | Hero | Verse of the day, search box over the hero, recent notebooks, continue reading |
+| **Home** | Hero | The season's plate whole and the search box across its foot, nothing else (as built, 2026-12: the verse of the day, recent notebooks, continue reading and the day's painting were taken off; continue reading stays as a link in the search box) |
 | **Read** | Hero on landing, ornaments in text | Book/chapter reader, verse panel (cross refs, notes, other translations) |
 | **Search** | Plate | Exact + semantic hybrid, Ask-style questions, shelf grouping |
 | **Topics** | Plate | Nave's topics, study walks, the Scripture map |

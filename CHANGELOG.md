@@ -8,6 +8,12 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- Home is one screen: the season's plate whole, as large as the window
+  allows, with the search box set across its foot. The verse of the day (and
+  the omen under the rose), continue reading, notebooks and the day's painting
+  are gone from it; the search box still offers to continue reading.
+- The Lab's front page fits a wide screen: the plate stands beside the title
+  and translations, and the alphabet runs across the page as a type case.
 - The Lab is four rooms instead of eight: Corpus, Training, Model and
   Lessons. Model holds the selected run, with its picker on top and the
   portrait, Generate and Inside as views of it; Lessons gathers the studies
