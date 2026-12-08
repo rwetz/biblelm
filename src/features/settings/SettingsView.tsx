@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Badge,
   Button,
+  cn,
   GlassTintControl,
   Icon,
   IN_TAURI,
@@ -38,6 +39,8 @@ import { useScheme } from "@/app/scheme";
 import { SCHEMES } from "@/app/theme";
 import { PageMark } from "@/art/SidebarArt";
 import { SubRosaSettings } from "./SubRosaPanel";
+import { KjvModel } from "./KjvModel";
+import { AxonShowcase } from "./AxonShowcase";
 import { findSettings, locateSetting, SETTINGS, type ChapterId } from "./sections";
 
 /** The chapter last open, so Settings comes back where you left it. */
@@ -164,6 +167,8 @@ export function SettingsView() {
     // Settings uses the full page width and reserves a margin for the corner plate.
     <PlatePage
       plate={plate}
+      // About carries its own art (the Axon stage) and needs the margin back.
+      hidePlate={chapter === "about"}
       corner="tr"
       column="100%"
       style={{ "--corner-plate-width": "clamp(0px, calc(100cqw - 51rem), min(20%, var(--corner-plate-limit)))" } as React.CSSProperties}
@@ -196,7 +201,8 @@ export function SettingsView() {
         <div ref={page} className="@container/settings min-w-0 flex-1 scroll-mt-6">
           <SettingsPage
             key={chapter}
-            className="max-w-190 p-0"
+            // About is wider: its model pages carry figures and the Axon showcase.
+            className={cn("p-0", chapter === "about" ? "max-w-none" : "max-w-190")}
             title={
               <span className="flex items-baseline gap-3 font-garamond text-4xl font-normal">
                 <span className="text-2xl text-muted-foreground">{ch.numeral}</span>
@@ -489,6 +495,7 @@ function You() {
 function About() {
   const study = useStudy();
   return (
+    <>
     <Group id="credits" title="Credits">
       <div data-setting="About" className="space-y-2 py-4 text-sm">
         <RoseMark label="BibleLM" className="float-right mb-2 ml-6 size-44" />
@@ -519,6 +526,13 @@ function About() {
         </ul>
       </div>
     </Group>
+    <Group id="kjv-model" title="The KJV model">
+      <KjvModel />
+    </Group>
+    <Group id="axon" title="Axon">
+      <AxonShowcase />
+    </Group>
+    </>
   );
 }
 

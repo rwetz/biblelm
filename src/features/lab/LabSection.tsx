@@ -9,12 +9,15 @@ import { cn } from "@nexis/design";
 export const LAB_COLUMN = "mx-auto w-full max-w-[var(--lab-col,72rem)] px-(--gutter)";
 
 export function LabSection({
+  id,
   title,
   lede,
   actions,
   className,
   children,
 }: {
+  /** An anchor a palette command can scroll to. */
+  id?: string;
   title: string;
   lede: React.ReactNode;
   actions?: React.ReactNode;
@@ -22,7 +25,7 @@ export function LabSection({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cn(LAB_COLUMN, "pt-8 pb-12", className)}>
+    <div id={id} className={cn(LAB_COLUMN, "scroll-mt-6 pt-8 pb-12", className)}>
       <header className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="max-w-2xl">
           <h2 className="font-garamond text-[1.75rem] leading-tight text-foreground">{title}</h2>

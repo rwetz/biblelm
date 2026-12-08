@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { Button, Icon, IN_TAURI, Input, Panel, Progress } from "@nexis/design";
 import { LabSection } from "@/features/lab/LabSection";
 import { useStudy } from "@/store/study";
-import { Reading, ScaleField, TypeCase } from "./Figures";
 
 interface Translation {
   id: string;
@@ -24,7 +23,11 @@ interface Translation {
   vocabSize?: number;
 }
 
-/** The Corpus room: the translations to train on, the alphabet, and how the model reads the text. */
+/**
+ * The translations to train on, at the head of the Training room. The facts
+ * about the text (its alphabet, its size, BibleLM beside GPT-3) are in
+ * Settings, About, The KJV model.
+ */
 export function CorpusView({ bundled = false }: { bundled?: boolean } = {}) {
   const activeCorpus = useAppStore((s) => s.activeCorpus);
   const setActiveCorpus = useAppStore((s) => s.setActiveCorpus);
@@ -35,7 +38,6 @@ export function CorpusView({ bundled = false }: { bundled?: boolean } = {}) {
   const [downloading, setDownloading] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ bytes: number; total: number } | null>(null);
   const [showAdd, setShowAdd] = useState(false);
-  const [sample, setSample] = useState<string | null>(null);
 
   // The Goetia's spirits (Sub Rosa) are a corpus only under the rose.
   const rose = useStudy((s) => s.subRosa);
@@ -83,21 +85,6 @@ export function CorpusView({ bundled = false }: { bundled?: boolean } = {}) {
     };
   }, [activeCorpus, setCorpus, bundled]);
 
-  // Show the opening of the translation actually selected, rather than a
-  // hardcoded KJV snippet that stayed put whichever language you chose.
-  useEffect(() => {
-    let stale = false;
-    setSample(null);
-    (bundled ? bundledCorpus.corpus_preview({ version: activeCorpus }) as Promise<string> : invoke<string>("corpus_preview", { version: activeCorpus }))
-      .then((text) => {
-        if (!stale) setSample(text);
-      })
-      .catch(() => {});
-    return () => {
-      stale = true;
-    };
-  }, [activeCorpus, translations, bundled]);
-
   useEffect(() => {
     const un = listen<{ bytes: number; total: number }>("corpus:progress", (e) =>
       setProgress(e.payload),
@@ -144,8 +131,6 @@ export function CorpusView({ bundled = false }: { bundled?: boolean } = {}) {
       toast.error("Couldn't add translation", { description: String(err) });
     }
   };
-
-  const active = translations.find((t) => t.id === activeCorpus);
 
   // Group by language for a clean, scalable list.
   const byLang = translations.reduce<Record<string, Translation[]>>((acc, t) => {
@@ -201,38 +186,13 @@ export function CorpusView({ bundled = false }: { bundled?: boolean } = {}) {
 
   return (
     <LabSection
+      id="lab-corpus"
       title="The text it learns from"
-      lede={bundled ? "Axon learns from the spelling and rhythm of the translation you choose here." : "The model learns the spelling and rhythm of the translation you choose here."}
+      lede={bundled ? "Axon learns the spelling and rhythm of the translation you choose here." : "The model learns the spelling and rhythm of the translation you choose here."}
     >
-      {/* What the model is made of: the translations it can read, and the whole alphabet of the one it trains on. */}
-      <div className="mb-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <div className="min-w-0 space-y-3">
-          {translationsPanel}
-          {!bundled && <div className="flex justify-end">{addButton}</div>}
-        </div>
-        {active?.downloaded && <div className="min-w-0"><TypeCase t={active} bundled={bundled} /></div>}
-      </div>
-      {active?.downloaded && <Reading t={active} />}
-      <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]", active?.downloaded && "mt-6")}>
-        {/* The opening of the selected translation, exactly as the model reads it. */}
-        <Panel title="As the model sees it" meta={active?.name}>
-          {sample ? (
-            <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-foreground/80">{sample}</pre>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {active?.downloaded ? "Loading the opening lines…" : "Download a translation to see how its text looks."}
-            </p>
-          )}
-          <p className="mt-4 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
-            Every distinct character is one token, so the vocabulary stays tiny
-            {active?.vocabSize ? ` (${active.vocabSize} symbols in the ${active.name})` : " (about 75 symbols for English)"} and any script
-            works. The vocabulary is rebuilt from whichever translation you train on.
-          </p>
-        </Panel>
-        <ScaleField
-          dataMb={active?.downloaded ? (active.sizeBytes ?? 0) / 1_048_576 : 4.4}
-          vocabSize={active?.downloaded ? active.vocabSize : undefined}
-        />
+      <div className="max-w-3xl space-y-3">
+        {translationsPanel}
+        {!bundled && <div className="flex justify-end">{addButton}</div>}
       </div>
     </LabSection>
   );

@@ -127,8 +127,9 @@ describe.skipIf(!HAVE)("the walk, over the built data", () => {
     if (STUDY.lectionary) expect(await screen.findByText(/The Daily Office/, undefined, WAIT)).toBeTruthy();
 
     await go("Lab");
-    // The test setup plays a Tauri with no backend, so the Lab says where its translations live.
-    await shows("The Lab needs Python 3 to list its translations.");
+    // The Lab opens on its front page: the title over the plate, and its rooms.
+    expect(await screen.findByRole("heading", { name: "The Lab" }, WAIT)).toBeTruthy();
+    expect((await screen.findAllByRole("button", { name: /Training/ }, WAIT)).length).toBeGreaterThan(0);
 
     await go("Settings");
     expect(await screen.findByText("Pseudepigrapha", undefined, WAIT)).toBeTruthy();

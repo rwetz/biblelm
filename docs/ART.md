@@ -278,6 +278,20 @@ top-right, masked with a soft radial edge. Static, low contrast.
 > (`plateSoFar(…, before)`), since the chapter's own plates are beside its
 > verses. A plate beside the text opens in Look.
 
+## The glass relic (as built)
+
+Settings, About, Axon is the one page that is a stage rather than a page: a
+night ground in gilt and rubric, the same in every scheme, with a cross of
+glass and a ring round its crossing (`GlassRelic`, `src/art/GlassRelic.tsx`)
+ray-marched in a WebGL 2 shader. It refracts a rose window of twelve petals,
+splits its edges by colour, sways (it does not spin, so its face and ring
+stay turned to the reader) and leans toward the pointer. It is drawn, not a
+picture, so it needs no credit; it is the only full-colour 3D art in the app
+and belongs to that page. One still frame under reduced motion or the power
+saver, nothing off screen, a flat drawn cross without WebGL 2. Never call
+`loseContext()` on unmount: strict mode remounts on the same canvas and gets
+the lost context back.
+
 ## Dithering pipeline
 
 Offline, scripted, reproducible: `scripts/art/dither.py` (or a small Rust

@@ -158,7 +158,11 @@ export const SETTINGS: SettingsChapter[] = [
     numeral: "VII",
     label: "About",
     description: "What BibleLM is, and where everything in it comes from.",
-    groups: [{ id: "credits", label: "Credits", settings: [{ label: "About", keywords: ["credits", "licence", "version", "sources"] }] }],
+    groups: [
+      { id: "credits", label: "Credits", settings: [{ label: "About", keywords: ["credits", "licence", "version", "sources"] }] },
+      { id: "kjv-model", label: "The KJV model", settings: [{ label: "The KJV model", keywords: ["gpt", "corpus", "alphabet", "vocabulary", "tokens", "gpt-3", "scale", "king james"] }] },
+      { id: "axon", label: "Axon", settings: [{ label: "Axon", keywords: ["engine", "rust", "whitepaper", "training", "gpu", "wgpu"] }] },
+    ],
   },
 ];
 

@@ -531,7 +531,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     const settings: PaletteCommand[] = SETTINGS.flatMap((c) =>
       c.groups.filter((g) => g.id !== "art").flatMap((g) => g.settings.map((x) => setting(x.label, [...(x.keywords ?? []), c.label.toLowerCase()]))),
     );
-    const lab: PaletteCommand[] = ([["corpus", "Corpus"], ["train", "Training"], ["model", "Model portrait (Axon)"], ["generate", "Generate from the model"], ["inside", "Inside the model"], ["lessons", "Lessons"], ["retrieval", "Retrieval workshop"]] as const satisfies readonly (readonly [LabPlace, string])[]).map(([t, name]) => ({
+    const lab: PaletteCommand[] = ([["home", "Front page"], ["corpus", "Translations to train on"], ["train", "Training"], ["model", "Model portrait (Axon)"], ["generate", "Generate from the model"], ["inside", "Inside the model"], ["lessons", "Lessons"], ["retrieval", "Retrieval workshop"]] as const satisfies readonly (readonly [LabPlace, string])[]).map(([t, name]) => ({
       id: `lab-${t}`,
       label: `Lab: ${name}`,
       group: "Lab",

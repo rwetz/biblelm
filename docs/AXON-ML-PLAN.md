@@ -92,6 +92,17 @@ lands.
   retrieval workshop, none of which needs a run. Palette commands and the
   `biblelm:lab-tab` event still accept the old room names (`placeOf` in
   `LabView.tsx`).
+- **The front page and the About pages (as built):** the first room is now
+  only the Lab's front page: the plate filling the window, the rose and
+  title over it, and the rooms. The translations picker heads Training
+  (`lab-corpus`; the old `corpus` place lands there), and the facts that
+  were in the Corpus room (the alphabet, the reading figures, the text as the
+  model reads it, BibleLM beside GPT-3) are Settings, About, **The KJV
+  model** (`KjvModel.tsx`, from the study app's own KJV, so it works in a
+  browser). Settings, About, **Axon** (`AxonShowcase.tsx`) presents the
+  engine: its figures (from Axon's README, Cargo.toml and source), what it
+  does, the path a run takes, and a link to the whitepaper, which is not
+  written yet (`AXON_WHITEPAPER`; the page says it is forthcoming).
 - **A7:** deferred. The two evaluation sets favor different methods and the
   held-out set is too small to support training and independently validating
   a learned ranker.

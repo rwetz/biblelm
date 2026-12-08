@@ -8,6 +8,18 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- The Lab opens on a front page and nothing else: the plate filling the
+  window, the rose and title over it, and the rooms in the margin. The
+  translations to train on head the Training room.
+- Settings, About, The KJV model: what BibleLM's own GPT is made of (its
+  whole alphabet, the hours to read the King James aloud, the text as the
+  model reads it, and the model beside GPT-3), moved from the Lab. Works in
+  the browser.
+- Settings, About, Axon: a showcase of the engine under the Lab, on a night
+  stage with a cross of glass that bends a rose window's light. Its figures,
+  what it does (a transformer from nothing, any GPU or none, JSON events,
+  books held out, checkpoints that remember, four models from one file), the
+  path a run takes, and a link to the forthcoming whitepaper.
 - Right-click opens BibleLM's own quick actions in place of the webview's
   menu, in glass when glass is on: over a verse, copy it with its reference
   or open it in the verse panel; over selected text, copy, read (when it is a
