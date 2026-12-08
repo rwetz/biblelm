@@ -6,9 +6,9 @@
 
 // A page's parts as a glass dock: the kit's GlassDock (a shelf of launchers
 // that swell toward the pointer), in BibleLM's hand. Each tile carries the
-// part's dithered mark rather than an icon; the open part's tile is lit, a
-// wash and hairline of the accent with its mark inked in the accent and fully
-// resolved, the others' marks quieter; and the dock stands upright in a
+// part's dithered mark rather than an icon; the open part's mark is lit,
+// inked in the accent with a glow of it and fully resolved, the others' marks
+// quieter (the tiles all alike); and the dock stands upright in a
 // picture's margin or lies along the foot of a column. Hovering a tile
 // names it on a glass label, its gist in italic under the name.
 //
@@ -80,7 +80,8 @@ export function RoomDock<Id extends string>({
       data-slot="room-dock"
       className={cn(
         glassClasses("default"),
-        "inline-flex gap-2 rounded-[28px] p-2",
+        // Concentric with the tiles: a tile's corner (30% of 48px, about 14px) plus the 8px padding.
+        "inline-flex gap-2 rounded-[22px] p-2",
         vertical ? "flex-col items-center" : "items-end",
         className,
       )}
@@ -127,17 +128,15 @@ export function RoomDock<Id extends string>({
             <span
               className={cn(
                 "grid place-items-center overflow-hidden rounded-[30%] transition-colors group-focus-visible/dock:ring-2 group-focus-visible/dock:ring-ring/60",
-                // You are here: the tile lit in the accent, not a dot beside it.
-                on
-                  ? "bg-[color-mix(in_oklab,var(--brand)_16%,var(--glass-active))] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--brand)_55%,transparent),0_0_18px_-4px_color-mix(in_oklab,var(--brand)_45%,transparent)]"
-                  : "bg-(--glass-selection) shadow-[inset_0_0_0_0.5px_var(--glass-edge)]",
+                "bg-(--glass-selection) shadow-[inset_0_0_0_0.5px_var(--glass-edge)]",
                 at === null && "transition-[width,height] duration-200 ease-(--ease-enter)",
               )}
               style={{ width: size, height: size }}
             >
               {marks ? (
                 <span className="grid place-items-center transition-transform duration-75" style={{ transform: `scale(${size / SIZE})` }}>
-                  <Ornament name={s.mark} reveal={false} level={on ? 1 : 0.6} className={cn("h-7 [&_canvas]:[image-rendering:pixelated]", on ? "text-brand" : "opacity-70 transition-opacity group-hover/dock:opacity-100")} />
+                  <Ornament name={s.mark} reveal={false} level={on ? 1 : 0.6} className={cn("h-7 [&_canvas]:[image-rendering:pixelated]", // You are here: the mark itself lit, inked in the accent with a glow of it; the tile stays as the others.
+                    on ? "text-brand [filter:drop-shadow(0_0_5px_color-mix(in_oklab,var(--brand)_70%,transparent))]" : "opacity-70 transition-opacity group-hover/dock:opacity-100")} />
                 </span>
               ) : (
                 <span className={cn("font-garamond tracking-wide", on ? "text-brand" : "text-muted-foreground")} style={{ fontSize: size * 0.34 }}>

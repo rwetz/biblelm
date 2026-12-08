@@ -8,7 +8,7 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
-- The Lab's rooms are a glass dock (`RoomDock`): each room's dithered mark on a glass tile that swells toward the pointer, the open room's tile lit in the accent (a wash, a hairline and its mark inked in gilt or rubric), its name and gist on a glass label on hover. It stands upright in the right margin, on the front page and in the working rooms alike (the plate and the working column leave it 9rem), and lies under the title only on a narrow window. Glass over the picture whether window glass is on or not. Replaces the contents column (`Contents.tsx`, removed).
+- The Lab's rooms are a glass dock (`RoomDock`): each room's dithered mark on a glass tile that swells toward the pointer, the open room's mark lit (inked in the accent, with a glow of it), its tile like the others, the dock's corners concentric with the tiles', its name and gist on a glass label on hover. It stands upright in the right margin, on the front page and in the working rooms alike (the plate and the working column leave it 9rem), and lies under the title only on a narrow window. Glass over the picture whether window glass is on or not. Replaces the contents column (`Contents.tsx`, removed).
 - Pages load when first opened: Search, Topics, the Atlas, the Gallery,
   Daily, Notebooks, the Lab, Settings and the cabinet are each their own
   chunk, fetched in the background once the window is idle so moving
