@@ -55,13 +55,30 @@ body {
   animation: none;
 }
 
-/* Under window glass the page is glass too, a paler pane than the chrome: half
-   again of what the shell's sheet lets through, so the painting behind glows
-   at the edges and the text still reads on a near-solid ground (Nexis R6.11).
-   No backdrop-filter, which would blind the glass controls inside it (R6.10);
-   the backdrop is blurred already. The Glass setting still pulls it opaque. */
+/* Under window glass the page is glass too, a paler pane than the chrome:
+   half as opaque again as the shell's sheet, so it follows the level (about
+   half the painting shows through the page on Clear, a quarter on Regular,
+   less on Frosted and Tinted) and the Glass slider pulls both opaque together
+   (Nexis R6.11). No backdrop-filter, which would blind the glass controls
+   inside it (R6.10); the backdrop is blurred already. */
 html[data-glass-chrome] main[data-study-pane] {
-  background-color: color-mix(in oklab, var(--background) 50%, transparent);
+  background-color: color-mix(in oklab, var(--background) calc(var(--_gc-shell) * 50%), transparent);
+}
+/* The painting is blurred until only its colour is left, less so through
+   clearer glass, so Clear shows the shapes of the picture and Frosted only
+   its light. */
+html[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] { --glass-backdrop-blur: 3rem; }
+html[data-glass-chrome="clear"] .nexis-glass-backdrop[data-kind="image"] { --glass-backdrop-blur: 1.25rem; }
+html[data-glass-chrome="frosted"] .nexis-glass-backdrop[data-kind="image"] { --glass-backdrop-blur: 4rem; }
+
+/* Settings' Glass swatch (the kit's GlassTintControl) is a glass pane over a
+   stripe, to show the tint where it is set. The kit stripes it in terminal
+   magenta, cyan and yellow; here it is the page's own inks, the accent among
+   them, so the swatch looks like the window it previews. */
+[data-slot="glass-tint-control"] {
+  --terminal-ansi-magenta: var(--brand);
+  --terminal-ansi-cyan: var(--foreground);
+  --terminal-ansi-yellow: var(--muted-foreground);
 }
 /* The backdrop is the painting of the day (App.tsx, ShellBackdrop), and the
    old masters are dark: on Vellum it is washed toward the page, so the light

@@ -16,9 +16,17 @@ export function DeveloperSettings() {
   const heroes = useHeroes();
   const plates = usePlates();
   const today = useMemo(() => seasonalHero(heroes), [heroes]);
-  const n = devPlate ?? 1;
-  const plate = plates.find((p) => p.n === n);
-  const step = (d: number) => set({ devPlate: Math.min(plates.length || 241, Math.max(1, n + d)) });
+  // The slider walks the list; a plate keeps its own number (Doré's run 1 to
+  // 241, the woodcuts from 1001, Sub Rosa's from 2001), which is what the
+  // sidebar is pinned to.
+  const total = plates.length || 241;
+  const at = Math.max(0, plates.findIndex((p) => p.n === (devPlate ?? plates[0]?.n)));
+  const plate = plates[at];
+  const choose = (i: number) => {
+    const p = plates[Math.min(plates.length - 1, Math.max(0, i))];
+    if (p) set({ devPlate: p.n });
+  };
+  const step = (d: number) => choose(at + d);
 
   return (
     <>
@@ -80,7 +88,7 @@ export function DeveloperSettings() {
               <div className="mb-2 flex items-center gap-3">
                 <p className="text-sm font-medium">Plates</p>
                 <span className="text-xs text-muted-foreground">
-                  {n} of {plates.length || 241}, shown in the sidebar while chosen
+                  {at + 1} of {total}, shown in the sidebar while chosen
                 </span>
                 <span className="flex-1" />
                 <Button variant="ghost" size="icon-sm" aria-label="Previous plate" onClick={() => step(-1)}>
@@ -90,7 +98,7 @@ export function DeveloperSettings() {
                   <Icon name="chevron-right" />
                 </Button>
               </div>
-              <Slider value={[n]} min={1} max={plates.length || 241} step={1} onValueChange={([v]) => set({ devPlate: v })} />
+              <Slider value={[at + 1]} min={1} max={total} step={1} onValueChange={([v]) => v !== undefined && choose(v - 1)} />
               {plate && (
                 <div className="mt-4 grid grid-cols-2 gap-4">
                   <figure>

@@ -328,7 +328,7 @@ export default function App() {
 
 /**
  * What window glass is glass over: the painting of the day (the one Look
- * opens), blurred until only its colour is left, so the chrome takes the
+ * opens), blurred (how far depends on the glass level, styles.css), so the chrome takes the
  * church year's own warmth instead of the kit's six-hue mesh. Nothing while
  * glass is off (GlassBackdrop draws nothing then).
  */
@@ -342,7 +342,7 @@ function ShellBackdrop({ subRosa }: { subRosa: boolean }) {
     });
     return () => { live = false; };
   }, [subRosa]);
-  return <GlassBackdrop kind="image" src={src} className="[--glass-backdrop-blur:3rem]" />;
+  return <GlassBackdrop kind="image" src={src} />;
 }
 
 /** Vellum, Nocturne, Tenebrae: one click steps to the next scheme. */

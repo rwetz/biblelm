@@ -116,6 +116,9 @@ The first installer release with the 2.3 changes.
 
 ### Fixed
 
+- Developer mode's plate slider reaches the woodcuts. It walked plate numbers, so positions 242 to 259 matched nothing (the woodcuts are numbered from 1001); it now walks the list, and the sidebar is still pinned by the plate's own number.
+- Window glass shows more of the painting the clearer it is set. The page pane follows the glass level and the Glass slider (it was a fixed half-opaque sheet, which hid most of what Clear lets through), and the painting is blurred less on Clear (1.25rem) and more on Frosted (4rem) than on Regular and Tinted (3rem).
+- The Glass setting's swatch is striped in the page's own inks (accent, ink, muted) instead of the kit's terminal magenta, cyan and yellow.
 - Opening Settings, About no longer stutters. The KJV model page measures the KJV alone instead of every shelf, each text is measured once and kept (`corpusStats`, also used by the Lab's corpus list), and the KJV model and Axon pages are built in idle moments after the tree opens, with their space held. Long tasks on open fell from about 1.9 s to under 0.4 s; the worst frame from about 1 s to under 0.2 s.
 - Release builds fetch the library and Moby-Dick from a second Gutenberg
   mirror when preparing offline study data.
