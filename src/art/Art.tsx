@@ -31,14 +31,37 @@ export const usePlates = (): Plate[] => useArt(loadPlates, loadRosePlates);
 export const usePaintings = (): PaintingData[] => useArt(loadPaintings, loadRosePaintings);
 export const useHeroes = (): Hero[] => useArt(loadHeroes, loadRoseHeroes);
 
-/** The Lab's literary heroes (Sub Rosa's under the rose), one at a time, turning every `ms` (the same one in every view). */
-export function useRotatingHero(ms = 30_000): Hero | undefined {
+/**
+ * Doré's literary plates and John Martin's canvases taken in turn, so a plate
+ * is followed by a painting: 1-bit engraving, then colour. Whichever runs out
+ * first, the other finishes the set.
+ */
+export function interleave<A, B>(a: readonly A[], b: readonly B[]): (A | B)[] {
+  const out: (A | B)[] = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (i < a.length) out.push(a[i]);
+    if (i < b.length) out.push(b[i]);
+  }
+  return out;
+}
+
+/**
+ * The Lab's heroes, one at a time, turning every `ms` (the same one in every
+ * view): Doré's plates for Milton and Coleridge with John Martin's apocalyptic
+ * canvases between them, the paintings kept in colour; Sub Rosa's under the rose.
+ */
+export function useRotatingHero(ms = 30_000): HeroArt | undefined {
   const rose = useStudy((s) => s.subRosa);
-  const [list, setList] = useState<Hero[]>([]);
+  const [list, setList] = useState<HeroArt[]>([]);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     let live = true;
-    (rose ? loadRoseHeroes() : loadLiterary()).then((x) => live && setList(x));
+    const load: Promise<HeroArt[]> = rose
+      ? loadRoseHeroes()
+      : Promise.all([loadLiterary(), loadPaintings().catch(() => [] as PaintingData[])]).then(([plates, paintings]) =>
+          interleave(plates, paintings.filter((p) => p.artist === "John Martin" && !p.rose)),
+        );
+    load.then((x) => live && setList(x));
     return () => {
       live = false;
     };

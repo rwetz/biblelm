@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, AlertDescription, AlertTitle, cn, GlassScope, Icon, IN_TAURI } from "@nexis/design";
 import { DitherHero, useRotatingHero } from "@/art/Art";
 import { RoseMark } from "@/art/RoseMark";
-import { type Hero } from "@/lib/art";
+import type { HeroArt } from "@/art/Art";
 import { useAppStore } from "@/store/appStore";
 import { lab, listen, LAB_NEEDS_DESKTOP, type LabRun } from "@/lib/backend";
 import { LAB_COLUMN } from "./LabSection";
@@ -56,7 +56,7 @@ const Rooms = ({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) 
  * that margin free. All in rem, so it follows the interface size; below xl
  * (which is in rem too) the rooms drop under the title instead.
  */
-function Masthead({ hero, tab, onTab, front }: { hero?: Hero; tab: Tab; onTab: (t: Tab) => void; front: boolean }) {
+function Masthead({ hero, tab, onTab, front }: { hero?: HeroArt; tab: Tab; onTab: (t: Tab) => void; front: boolean }) {
   return (
     <DitherHero
       hero={hero}
@@ -72,7 +72,7 @@ function Masthead({ hero, tab, onTab, front }: { hero?: Hero; tab: Tab; onTab: (
           <RoseMark label="BibleLM" dot={2} className={front ? "size-24 shrink-0 md:size-32" : "size-14 shrink-0"} />
           <h1 className={cn("min-w-0 font-blackletter leading-[1.05]", front ? "text-[3.5rem] md:text-7xl" : "text-6xl")}>The Lab</h1>
         </div>
-        <div className="-ml-3 xl:hidden"><Rooms value={tab} onChange={onTab} /></div>
+        <div className="xl:hidden"><Rooms value={tab} onChange={onTab} /></div>
       </div>
       <div className="absolute right-(--gutter) top-1/2 hidden -translate-y-1/2 xl:block"><Rooms value={tab} onChange={onTab} /></div>
     </DitherHero>

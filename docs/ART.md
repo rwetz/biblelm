@@ -37,6 +37,14 @@ illustrated study Bibles.
 > shaded and dithered like the plates, that show a reading's confidence by
 > how far they have formed.
 >
+> **As built (Martin in the Lab, 2026-12):** John Martin's eleven canvases
+> from the painting set now turn with the Doré plates on the Lab's masthead,
+> taken in turn (plate, painting, plate), kept in colour and dotted only where
+> they dissolve (`interleave`, `useRotatingHero` in `src/art/Art.tsx`). They
+> are Scripture's subjects, an exception to the Lab's beside-the-Bible rule
+> taken for the sublime; the title is set over their foot, as words over a
+> hero want a painting in colour.
+>
 > **As built (sharper plates):** 44 of the Commons files in Wikipedia's list
 > were small copies (330 to 750 px), so their plates looked soft. 42 now come
 > from larger public-domain scans (`BETTER` in `scripts/art/dore.mjs`): the OT

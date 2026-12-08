@@ -12,6 +12,11 @@ All notable changes to BibleLM. Format based on
   allows, with the search box set across its foot. The verse of the day (and
   the omen under the rose), continue reading, notebooks and the day's painting
   are gone from it; the search box still offers to continue reading.
+- John Martin's apocalyptic canvases turn with Doré's plates on the Lab,
+  one after the other, in colour.
+- The Lab's rooms read like a contents page: a hairline rule with the open
+  room marked on it, its gloss in italic under its name, and arrow keys to
+  move between them.
 - The Lab opens on its plate whole, the rose and title over its foot, and
   the four rooms as a short column of contents in the right margin (below
   the wide breakpoint, under the title). The translations and the alphabet
