@@ -8,6 +8,11 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- The Lab has a Retrieval room: pick a benchmark question, or ask your own,
+  and see the passages the word search, meaning, the topic index and the
+  fused list each return, ranked side by side, with the labelled answers
+  marked and the ones no finder reached listed. The questions offered first
+  are where the finders part ways in the offline report. Runs in the browser.
 - Medieval Garden ornaments: 26 vines, rules, frames and flourishes from
   Design Family Market's free pack, dithered in the theme's ink like the
   hand-drawn ones. Under the rose the fleuron grows thorns, and the library

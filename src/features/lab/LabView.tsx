@@ -13,10 +13,11 @@ import { InferenceView } from "./inference/InferenceView";
 import { ModelView } from "./model/ModelView";
 import { InsideView } from "./inside/InsideView";
 import { LessonsView } from "./lessons/LessonsView";
+import { RetrievalView } from "./retrieval/RetrievalView";
 import { AxonView } from "./AxonView";
 import { Sections, type Section } from "@/app/Sections";
 
-type Tab = "axon" | "corpus" | "train" | "generate" | "model" | "inside" | "lessons";
+type Tab = "axon" | "corpus" | "train" | "generate" | "model" | "inside" | "retrieval" | "lessons";
 
 const LEDE = "A small language model trained from scratch on Scripture, and the tools to watch it learn. A study of the machine, not a voice for the text.";
 
@@ -28,6 +29,7 @@ const ROOMS: Section<Tab>[] = [
   { id: "generate", name: "Generate", gist: "what it writes back", mark: "seraph" },
   { id: "model", name: "Model", gist: "the weights you carry", mark: "urn" },
   { id: "inside", name: "Inside", gist: "attention and surprise", mark: "winged-eye" },
+  { id: "retrieval", name: "Retrieval", gist: "how passages are found", mark: "compass" },
   { id: "lessons", name: "Lessons", gist: "what it teaches", mark: "sun" },
 ];
 
@@ -154,7 +156,7 @@ export function LabView() {
       {/* Logs, charts and outputs stay still; the tabs above are glass (Nexis R6.17). */}
       <GlassScope glass={false}>
       <div className="flex flex-1 flex-col">
-        {!IN_TAURI && tab !== "lessons" && (
+        {!IN_TAURI && tab !== "lessons" && tab !== "retrieval" && (
           <div className={cn(LAB_COLUMN, "pt-6")}>
             <Alert>
               <Icon name="info" />
@@ -196,6 +198,7 @@ export function LabView() {
         {tab === "inside" && (ref || !IN_TAURI || !runId
           ? <InsideView key={JSON.stringify(ref)} runRef={ref} corpus={chosen?.corpus} />
           : <p className={cn(LAB_COLUMN, "py-6 text-sm")}>Select an available run and checkpoint to look inside.</p>)}
+        {tab === "retrieval" && <RetrievalView />}
         {tab === "lessons" && <LessonsView />}
       </div>
       </GlassScope>

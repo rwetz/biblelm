@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { env, pipeline } from "@huggingface/transformers";
 import { createServer } from "vite";
-import { QUESTIONS } from "./questions.ts";
+import { HELD_OUT, QUESTIONS, type BenchCase } from "./questions.ts";
 
 const root = join(import.meta.dirname, "../..");
 const read = (path: string) => readFileSync(join(root, "public/data", path));
@@ -24,16 +24,8 @@ env.cacheDir = join(root, "data-src/models");
 env.allowRemoteModels = false;
 const embed = await pipeline("feature-extraction", meta.model, { dtype: "q8", local_files_only: true });
 
-type Case = { query: string; gold: string[]; translation?: string; extraShelf?: string };
-const heldOut: Case[] = [
-  { query: "breath enters the valley of bones", gold: ["Ezek.37.1-14"] },
-  { query: "the first murder between brothers", gold: ["Gen.4.3-12"] },
-  { query: "a woman hides the spies under flax", gold: ["Josh.2.1-7"] },
-  { query: "what shall we say then shall we continue in sin", gold: ["Rom.6.1-2"] },
-  { query: "meaningless", gold: ["Eccl.1.2"], translation: "web" },
-  { query: "John 11:35", gold: ["John.11.35"] },
-  { query: "a widow beheads the general", gold: ["Jdt.13.6-10"], translation: "dra", extraShelf: "deuterocanon" },
-];
+type Case = BenchCase;
+const heldOut: Case[] = HELD_OUT;
 
 const server = await createServer({ root, server: { middlewareMode: true }, appType: "custom" });
 try {

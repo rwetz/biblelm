@@ -69,10 +69,21 @@ lands.
   verse's neighbours (top 80 by meaning across every shelf, 30 cross
   references out, and links in from the verses your notes sit on), notes
   on the verse itself left out (`src/lib/rediscover.ts`). It reads notes and
-  never writes them. Still open from the list: the interactive retrieval
-  workshop, tokenizer comparison, whole-corpus surprise and GPT ONNX
-  export (the last three need a text-capable Axon release; the latest
-  published is v0.9.0).
+  never writes them.
+- **Future work, third pass:** the *Interactive retrieval workshop* is the
+  Lab's **Retrieval** room (palette: *Lab: Retrieval workshop*). It runs
+  the study app's own finders in the browser: exact search, meaning
+  search (with the app's context smoothing, so its lists can differ a
+  little from the offline bench, which scores raw similarity), topic votes
+  and their fusion, each to depth 20, on a benchmark case in its own
+  translation and shelves, or on the reader's question with no labels.
+  Passages are set in one table with each finder's rank, labelled verses
+  marked, and labelled verses no finder reached listed (`src/lib/workshop.ts`).
+  The questions and held-out cases moved to `src/lib/benchmark.ts`, shared
+  with `scripts/bench`; six where the report shows the finders disagreeing
+  are offered first. Still open: tokenizer comparison, whole-corpus
+  surprise and GPT ONNX export, which need a text-capable Axon release
+  (the latest published is v0.9.0).
 - **A7:** deferred. The two evaluation sets favor different methods and the
   held-out set is too small to support training and independently validating
   a learned ranker.
@@ -274,7 +285,7 @@ shelves. Use it to decide whether the ranker experiment in A7 is justified.
 | Parallel passage discovery | Propose parallels by meaning and show passages side by side with matched words highlighted. Preserve the source references and label the relationship as a candidate. |
 | Search by example and counterexample | Choose a passage to search around and optionally one to move away from. Return referenced verses from the enabled shelves. |
 | Notebook rediscovery | With opt-in, surface relevant saved verses and notes beside the current passage. Process notes locally and preserve their backup and migration rules. |
-| Interactive retrieval workshop | Show the actual passages returned by exact search, meaning, and topic votes for a benchmark question. Use the offline report to choose examples where the methods disagree. |
+| Interactive retrieval workshop (built) | Show the actual passages returned by exact search, meaning, and topic votes for a benchmark question. Use the offline report to choose examples where the methods disagree. |
 | Tokenizer comparison | Compare Axon's character model with a subword model on the same corpus and splits, with matched training budgets and held-out measurements. |
 | Stronger holdout design | Split Scripture by book or related passage groups and audit duplicate and parallel text across splits. Evaluate saved checkpoints against the same fixed examples. |
 | Whole-corpus surprise | Score passages in batches using the selected model and translation, with progress and cancellation. Link examples back to the source text. |

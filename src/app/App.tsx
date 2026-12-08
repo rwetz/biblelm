@@ -478,12 +478,12 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     const settings: PaletteCommand[] = SETTINGS.flatMap((c) =>
       c.groups.filter((g) => g.id !== "art").flatMap((g) => g.settings.map((x) => setting(x.label, [...(x.keywords ?? []), c.label.toLowerCase()]))),
     );
-    const lab: PaletteCommand[] = ([["corpus", "Corpus"], ["axon", "Axon showcase"], ["train", "Training"], ["generate", "Generate"], ["model", "Model"], ["inside", "Inside the model"], ["lessons", "Lessons"]] as const).map(([t, name]) => ({
+    const lab: PaletteCommand[] = ([["corpus", "Corpus"], ["axon", "Axon showcase"], ["train", "Training"], ["generate", "Generate"], ["model", "Model"], ["inside", "Inside the model"], ["retrieval", "Retrieval workshop"], ["lessons", "Lessons"]] as const).map(([t, name]) => ({
       id: `lab-${t}`,
       label: `Lab: ${name}`,
       group: "Lab",
       icon: "brain" as const,
-      keywords: ["gpt", "model", "machine", "train"],
+      keywords: t === "retrieval" ? ["search", "benchmark", "meaning", "topic", "compare", "recall"] : ["gpt", "model", "machine", "train"],
       run: () => { study.go("lab"); setTimeout(() => window.dispatchEvent(new CustomEvent("biblelm:lab-tab", { detail: t })), 60); },
     }));
     const layout: PaletteCommand[] = [
