@@ -4,3 +4,11 @@
 @import "../styles.css";
 @source "./";
 @source "../glass";
+
+/* The kit holds the body still (the app scrolls its own panes); this page has
+   no shell, so the page itself scrolls. */
+html,
+body {
+  height: auto;
+  overflow: visible auto;
+}
