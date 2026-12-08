@@ -24,12 +24,8 @@ interface Translation {
   vocabSize?: number;
 }
 
-/**
- * `front`: only the translations and the alphabet, set under the Lab's title
- * on its front page (each with the class given, for the page's grid); the
- * Corpus tab below then shows the rest.
- */
-export function CorpusView({ front, bundled = false }: { front?: { list?: string; alphabet?: string }; bundled?: boolean } = {}) {
+/** The Corpus room: the translations to train on, the alphabet, and how the model reads the text. */
+export function CorpusView({ bundled = false }: { bundled?: boolean } = {}) {
   const activeCorpus = useAppStore((s) => s.activeCorpus);
   const setActiveCorpus = useAppStore((s) => s.setActiveCorpus);
   const setCorpus = useAppStore((s) => s.setCorpus);
@@ -203,24 +199,19 @@ export function CorpusView({ front, bundled = false }: { front?: { list?: string
     </Button>
   );
 
-  // Two pieces for the front page's grid to place: the translations beside the
-  // picture, the alphabet as a type case across the page under both.
-  if (front)
-    return (
-      <>
-        <div className={cn("min-w-0 space-y-3", front.list)}>
-          {translationsPanel}
-          {!bundled && <div className="flex justify-end">{addButton}</div>}
-        </div>
-        {active?.downloaded && <div className={cn("min-w-0", front.alphabet)}><TypeCase t={active} bundled={bundled} /></div>}
-      </>
-    );
-
   return (
     <LabSection
       title="The text it learns from"
-      lede={bundled ? "Axon learns from the spelling and rhythm of the translation you select above." : "The model learns the spelling and rhythm of the translation you select above."}
+      lede={bundled ? "Axon learns from the spelling and rhythm of the translation you choose here." : "The model learns the spelling and rhythm of the translation you choose here."}
     >
+      {/* What the model is made of: the translations it can read, and the whole alphabet of the one it trains on. */}
+      <div className="mb-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="min-w-0 space-y-3">
+          {translationsPanel}
+          {!bundled && <div className="flex justify-end">{addButton}</div>}
+        </div>
+        {active?.downloaded && <div className="min-w-0"><TypeCase t={active} bundled={bundled} /></div>}
+      </div>
       {active?.downloaded && <Reading t={active} />}
       <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]", active?.downloaded && "mt-6")}>
         {/* The opening of the selected translation, exactly as the model reads it. */}

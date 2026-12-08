@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, AlertDescription, AlertTitle, cn, GlassScope, Icon, IN_TAURI } from "@nexis/design";
-import { Dither, DitherHero, useRotatingHero } from "@/art/Art";
+import { DitherHero, useRotatingHero } from "@/art/Art";
 import { RoseMark } from "@/art/RoseMark";
-import { heroArtist, heroUrl, type Hero } from "@/lib/art";
+import { type Hero } from "@/lib/art";
 import { useAppStore } from "@/store/appStore";
-import { useStudy } from "@/store/study";
 import { lab, listen, LAB_NEEDS_DESKTOP, type LabRun } from "@/lib/backend";
 import { LAB_COLUMN } from "./LabSection";
 import { CorpusView } from "./corpus/CorpusView";
@@ -14,7 +13,8 @@ import { ModelView } from "./model/ModelView";
 import { InsideView } from "./inside/InsideView";
 import { LessonsView } from "./lessons/LessonsView";
 import { AxonView } from "./AxonView";
-import { Sections, type Section } from "@/app/Sections";
+import type { Section } from "@/app/Sections";
+import { Contents } from "@/app/Contents";
 
 type Tab = "corpus" | "train" | "model" | "lessons";
 /** The Model room's views, all of the selected run. */
@@ -37,9 +37,7 @@ const VIEWS: { id: View; name: string }[] = [
   { id: "inside", name: "Inside" },
 ];
 
-const LEDE = "A small language model trained from scratch on Scripture, and the tools to watch it learn. A study of the machine, not a voice for the text.";
-
-/** The rooms of the Lab, as a book's contents: numeral, name, what happens there. */
+/** The rooms of the Lab, as a book's contents: numeral, name, what happens there (on hover). */
 const ROOMS: Section<Tab>[] = [
   { id: "corpus", name: "Corpus", gist: "the text it reads", mark: "quill" },
   { id: "train", name: "Training", gist: "teaching it to write", mark: "ophan" },
@@ -47,52 +45,37 @@ const ROOMS: Section<Tab>[] = [
   { id: "lessons", name: "Lessons", gist: "what the numbers teach", mark: "sun" },
 ];
 
+/** The rooms, as a column of contents (src/app/Contents.tsx). */
+const Rooms = ({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) => <Contents label="Lab" sections={ROOMS} value={value} onChange={onChange} />;
+
 /**
- * The Lab's front page, sized to the window: the title, lede and translations
- * on the left, the plate beside them as tall as they are (cropped to fit, never
- * stretched), and the alphabet as a type case across the page under both, so a
- * wide screen fills sideways rather than pushing the rooms below the fold.
- * On a narrow window it is one column and the plate keeps its own shape.
+ * The Lab's masthead. On the front page the plate stands whole, as large as
+ * the window allows; in a working room it is a band. Either way the rose and
+ * title sit over its dissolving foot, and on a wide window the rooms stand in
+ * the right margin, centred on the picture, which is held narrower to leave
+ * that margin free. All in rem, so it follows the interface size; below xl
+ * (which is in rem too) the rooms drop under the title instead.
  */
-function Frontispiece({ hero, bundled }: { hero?: Hero; bundled: boolean }) {
-  const mode = useStudy((s) => s.illustrations);
-  const show = hero && mode === "full";
+function Masthead({ hero, tab, onTab, front }: { hero?: Hero; tab: Tab; onTab: (t: Tab) => void; front: boolean }) {
   return (
-    <div className="mx-auto grid w-full max-w-[120rem] shrink-0 gap-x-14 gap-y-8 px-(--gutter) pb-10 pt-(--page-top) lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="flex min-w-0 items-center gap-6 pt-2 lg:col-start-1 lg:row-start-1">
-        <RoseMark label="BibleLM" dot={2} className="size-28 shrink-0 md:size-36" />
-        <h1 className="min-w-0 font-blackletter text-[3.5rem] leading-[1.05]">The Lab</h1>
+    <DitherHero
+      hero={hero}
+      height={front ? "max(26rem, calc(100vh - 7rem))" : "auto"}
+      width="var(--plate-max)"
+      minShown={front ? 1 : undefined}
+      focusY={front ? undefined : hero?.focusY ?? 40}
+      fadeFrom={front ? 68 : 50}
+      className={cn("shrink-0 [--plate-max:100%] xl:[--plate-max:calc(100%-30rem)]", !front && "min-h-[11rem] xl:h-[clamp(11rem,24vh,13rem)]")}
+    >
+      <div className={cn(LAB_COLUMN, "mt-auto flex flex-col gap-4 xl:max-w-none", front ? "pb-8" : "pb-4")}>
+        <div className="flex min-w-0 items-center gap-3 md:gap-6">
+          <RoseMark label="BibleLM" dot={2} className={front ? "size-24 shrink-0 md:size-32" : "size-14 shrink-0"} />
+          <h1 className={cn("min-w-0 font-blackletter leading-[1.05]", front ? "text-[3.5rem] md:text-7xl" : "text-6xl")}>The Lab</h1>
+        </div>
+        <div className="-ml-3 xl:hidden"><Rooms value={tab} onChange={onTab} /></div>
       </div>
-      <p className="max-w-xl text-[0.9375rem] leading-relaxed text-muted-foreground lg:col-start-1 lg:row-start-2">{LEDE}</p>
-      {/* What the model is made of: the translations it reads beside the plate, its whole alphabet under both. */}
-      <CorpusView
-        bundled={bundled}
-        front={{ list: show ? "lg:col-start-1 lg:row-start-3" : "lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-end", alphabet: "lg:col-span-full lg:row-start-4" }}
-      />
-      {show && (
-        <figure className="flex min-w-0 flex-col gap-2 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-          {/* Below lg the plate keeps its shape; beside the text it fills the rows it spans, between a floor and the window's height. */}
-          <div
-            className="relative w-full aspect-(--plate) lg:aspect-auto lg:min-h-[min(34rem,calc(100vh-18rem))] lg:max-h-[calc(100vh-12rem)] lg:flex-1"
-            style={{ "--plate": `${hero.width} / ${hero.height}` } as React.CSSProperties}
-          >
-            <Dither
-              key={hero.id}
-              src={heroUrl(hero)}
-              algo={hero.algo === "bayer" ? "bayer" : hero.algo === "blue" ? "blue" : "atkinson"}
-              label={`${hero.title}, after ${heroArtist(hero)}`}
-              focusY={hero.focusY ?? 40}
-              edges={{ top: 0.04, right: 0.04, bottom: 0.12, left: 0.08 }}
-              className="absolute inset-0 text-foreground opacity-90 dark:opacity-85"
-            />
-          </div>
-          <figcaption className="text-right font-garamond text-sm italic text-muted-foreground">
-            {hero.title}
-            {hero.work ? `, from ${hero.work}` : ""}, after {heroArtist(hero)}
-          </figcaption>
-        </figure>
-      )}
-    </div>
+      <div className="absolute right-(--gutter) top-1/2 hidden -translate-y-1/2 xl:block"><Rooms value={tab} onChange={onTab} /></div>
+    </DitherHero>
   );
 }
 
@@ -162,23 +145,10 @@ export function LabView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
-      {home ? (
-        <Frontispiece hero={hero} bundled={axonText} />
-      ) : (
-        <DitherHero hero={hero} height="clamp(7.5rem, 19vh, 10.5rem)" focusY={hero?.focusY ?? 40} clearLeft fadeFrom={50}>
-          <div className={cn(LAB_COLUMN, "mt-auto pb-5")}>
-            <h1 className="flex items-center gap-3 font-blackletter text-6xl leading-none"><RoseMark dot={2} className="size-14" />The Lab</h1>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">{LEDE}</p>
-          </div>
-        </DitherHero>
-      )}
-      {/* The picture scrolls away; the tabs stay. */}
-      <div className="sticky top-0 z-30 shrink-0 border-b border-border/60 bg-background/95 backdrop-blur-sm">
-        <div className={cn(LAB_COLUMN, "py-2")}>
-          <Sections label="Lab" sections={ROOMS} value={tab} onChange={setTab} />
-        </div>
-      </div>
-      {/* Logs, charts and outputs stay still; the tabs above are glass (Nexis R6.17). */}
+      <Masthead hero={hero} tab={tab} onTab={setTab} front={home} />
+      {/* The rooms sit on the picture; the palette reaches any of them from anywhere. */}
+      <div className="shrink-0 border-b border-border/60" />
+      {/* Logs, charts and outputs stay still (Nexis R6.17). */}
       <GlassScope glass={false}>
       <div className="flex flex-1 flex-col">
         {!IN_TAURI && tab !== "lessons" && (

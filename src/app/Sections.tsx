@@ -2,7 +2,8 @@
 // what is there, and a dithered ornament in place of an icon. The open one is
 // inked: its numeral in the accent, its ornament fully resolved, a line of
 // drifting dots under it. Used wherever a page switches between views (the
-// Lab's rooms, Topics, the Atlas, the Gallery).
+// Topics, the Atlas, the Gallery). Contents.tsx is the column form, for a
+// picture's margin (the Lab's rooms).
 
 import { cn } from "@nexis/design";
 import { Ornament } from "@/art/Art";
@@ -10,7 +11,7 @@ import type { OrnamentName } from "@/art/ornaments";
 
 export type Section<Id extends string> = { id: Id; name: string; gist: string; mark: OrnamentName };
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 export function Sections<Id extends string>({
   sections,

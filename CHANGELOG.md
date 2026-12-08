@@ -12,8 +12,14 @@ All notable changes to BibleLM. Format based on
   allows, with the search box set across its foot. The verse of the day (and
   the omen under the rose), continue reading, notebooks and the day's painting
   are gone from it; the search box still offers to continue reading.
-- The Lab's front page fits a wide screen: the plate stands beside the title
-  and translations, and the alphabet runs across the page as a type case.
+- The Lab opens on its plate whole, the rose and title over its foot, and
+  the four rooms as a short column of contents in the right margin (below
+  the wide breakpoint, under the title). The translations and the alphabet
+  moved into the Corpus room; the lede is gone. `Contents` is the new column
+  form of `Sections`, for a picture's margin.
+- The status bar's right corner names the day in the church year ("Monday
+  in the second week of Advent") and opens Daily; the shelf count shows only
+  when more than the Protestant canon is on.
 - The Lab is four rooms instead of eight: Corpus, Training, Model and
   Lessons. Model holds the selected run, with its picker on top and the
   portrait, Generate and Inside as views of it; Lessons gathers the studies

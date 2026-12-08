@@ -49,6 +49,7 @@ import { Look } from "@/features/look/Look";
 import { ViewBoundary } from "./ViewBoundary";
 import { NotebooksView } from "@/features/notebooks/NotebooksView";
 import { LabView, type LabPlace } from "@/features/lab/LabView";
+import { churchDay, loadLectionary, officeFor } from "@/lib/lectionary";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { SETTINGS, SHELF_WORDS } from "@/features/settings/sections";
 import { CabinetView } from "@/features/cabinet/CabinetView";
@@ -337,6 +338,30 @@ function ModeToggle() {
   );
 }
 
+
+/**
+ * Where today falls in the church year (the Daily Office's calendar, which
+ * the Home plate follows too), opening Daily. Nothing until the calendar loads.
+ */
+function ChurchDay() {
+  const go = useStudy((s) => s.go);
+  const [label, setLabel] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    const read = () => loadLectionary().then((l) => live && setLabel(churchDay(officeFor(l).label)), () => {});
+    read();
+    // Past midnight the day turns over; look again each hour.
+    const timer = setInterval(read, 3_600_000);
+    return () => { live = false; clearInterval(timer); };
+  }, []);
+  if (!label) return null;
+  return (
+    <button type="button" onClick={() => go("daily")} title="Today in the church year: open Daily" className="rounded px-1 hover:bg-muted/60">
+      <StatusItem icon="calendar">{label}</StatusItem>
+    </button>
+  );
+}
+
 function Status() {
   const { translation, location, shelves, page } = useStudy();
   const [catalog] = useCatalog();
@@ -353,9 +378,14 @@ function Status() {
         </>
       }
       right={
-        <StatusItem icon="layers" title={shelves.map((s) => SHELVES.find((x) => x.id === s)?.label).join(", ")}>
-          {shelves.length === 1 ? "66 books" : `${shelves.length} shelves`}
-        </StatusItem>
+        <>
+          {shelves.length > 1 && (
+            <StatusItem icon="layers" title={shelves.map((s) => SHELVES.find((x) => x.id === s)?.label).join(", ")}>
+              {shelves.length} shelves
+            </StatusItem>
+          )}
+          <ChurchDay />
+        </>
       }
     />
   );

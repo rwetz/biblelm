@@ -116,3 +116,13 @@ export function lessonRef(label: string): Ref | null {
 export const psalmRef = (p: string): Ref | null => lessonRef(`Ps ${p}`);
 
 export { fromNo };
+
+const ORDINAL = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+/** "Week of 2 Advent, Monday" as "Monday in the second week of Advent"; named days as they are. */
+export function churchDay(label: string): string {
+  const m = /^Week of (\d+|Last) (\w+), (\w+)$/.exec(label);
+  if (m) return `${m[3]} in the ${m[1] === "Last" ? "last" : (ORDINAL[+m[1]] ?? m[1])} week of ${m[2] === "Epiphany" ? "the Epiphany" : m[2]}`;
+  const p = /^(?:Week of )?Proper (\d+), (\w+)$/.exec(label);
+  if (p) return `${p[2]} of Proper ${p[1]}, after Pentecost`;
+  return label.replace(/^Week of /, "");
+}
