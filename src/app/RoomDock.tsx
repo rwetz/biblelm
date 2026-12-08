@@ -127,7 +127,7 @@ export function RoomDock<Id extends string>({
             )}
             <span
               className={cn(
-                "grid place-items-center overflow-hidden rounded-[30%] transition-colors group-focus-visible/dock:ring-2 group-focus-visible/dock:ring-ring/60",
+                "grid place-items-center overflow-hidden rounded-[30%] transition-colors group-focus-visible/dock:ring-2 group-focus-visible/dock:ring-foreground/40",
                 "bg-(--glass-selection) shadow-[inset_0_0_0_0.5px_var(--glass-edge)]",
                 at === null && "transition-[width,height] duration-200 ease-(--ease-enter)",
               )}
@@ -135,7 +135,8 @@ export function RoomDock<Id extends string>({
             >
               {marks ? (
                 <span className="grid place-items-center transition-transform duration-75" style={{ transform: `scale(${size / SIZE})` }}>
-                  <Ornament name={s.mark} reveal={false} level={on ? 1 : 0.6} className={cn("h-7 [&_canvas]:[image-rendering:pixelated]", // You are here: the mark itself lit, inked in the accent with a glow of it; the tile stays as the others.
+                  {/* Keyed by whether it is open: a dithered mark is inked once, when drawn, so a mark whose colour changes is drawn again. */}
+                  <Ornament key={on ? "open" : "shut"} name={s.mark} reveal={false} level={on ? 1 : 0.6} className={cn("h-7 [&_canvas]:[image-rendering:pixelated]", // You are here: the mark itself lit, inked in the accent with a glow of it; the tile stays as the others.
                     on ? "text-brand [filter:drop-shadow(0_0_5px_color-mix(in_oklab,var(--brand)_70%,transparent))]" : "opacity-70 transition-opacity group-hover/dock:opacity-100")} />
                 </span>
               ) : (
