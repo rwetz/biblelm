@@ -8,7 +8,11 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
-- The Lab has a Retrieval room: pick a benchmark question, or ask your own,
+- The Lab is four rooms instead of eight: Corpus, Training, Model and
+  Lessons. Model holds the selected run, with its picker on top and the
+  portrait, Generate and Inside as views of it; Lessons gathers the studies
+  that need no model.
+- The Lab's Lessons end on a retrieval workshop: pick a benchmark question, or ask your own,
   and see the passages the word search, meaning, the topic index and the
   fused list each return, ranked side by side, with the labelled answers
   marked and the ones no finder reached listed. The questions offered first

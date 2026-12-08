@@ -26,7 +26,7 @@ lands.
   the legacy Lab. The Axon model view exports native checkpoint folders to
   `runs/axon/exports` under the app data directory and imports a dropped
   export after Axon validates its weights.
-- **A4–A5:** open **Lab → Axon** or the command palette's **Axon showcase**.
+- **A4–A5:** open **Lab → Model** (its Portrait view) or the command palette's **Model portrait (Axon)**.
   The portrait, attention, predictions and validation history come from
   the selected model or the active run. Axon saves first, last and best
   checkpoints, with corpus and tokenizer fingerprints and split metadata.
@@ -71,7 +71,7 @@ lands.
   on the verse itself left out (`src/lib/rediscover.ts`). It reads notes and
   never writes them.
 - **Future work, third pass:** the *Interactive retrieval workshop* is the
-  Lab's **Retrieval** room (palette: *Lab: Retrieval workshop*). It runs
+  last of the Lab's **Lessons** (palette: *Lab: Retrieval workshop*). It runs
   the study app's own finders in the browser: exact search, meaning
   search (with the app's context smoothing, so its lists can differ a
   little from the offline bench, which scores raw similarity), topic votes
@@ -84,6 +84,14 @@ lands.
   are offered first. Still open: tokenizer comparison, whole-corpus
   surprise and GPT ONNX export, which need a text-capable Axon release
   (the latest published is v0.9.0).
+- **The Lab in four rooms (as built):** the eight rooms were folded into
+  Corpus, Training, Model and Lessons. Model is the selected run: the run and
+  checkpoint pickers head it, with Portrait (the Axon showcase, or the legacy
+  model card for a Python run), Generate and Inside as views under them, so
+  one selection serves all three. Lessons holds Zipf, the Bible codes and the
+  retrieval workshop, none of which needs a run. Palette commands and the
+  `biblelm:lab-tab` event still accept the old room names (`placeOf` in
+  `LabView.tsx`).
 - **A7:** deferred. The two evaluation sets favor different methods and the
   held-out set is too small to support training and independently validating
   a learned ranker.

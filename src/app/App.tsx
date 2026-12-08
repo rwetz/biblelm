@@ -48,7 +48,7 @@ import { DailyView } from "@/features/daily/DailyView";
 import { Look } from "@/features/look/Look";
 import { ViewBoundary } from "./ViewBoundary";
 import { NotebooksView } from "@/features/notebooks/NotebooksView";
-import { LabView } from "@/features/lab/LabView";
+import { LabView, type LabPlace } from "@/features/lab/LabView";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { SETTINGS, SHELF_WORDS } from "@/features/settings/sections";
 import { CabinetView } from "@/features/cabinet/CabinetView";
@@ -478,12 +478,12 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     const settings: PaletteCommand[] = SETTINGS.flatMap((c) =>
       c.groups.filter((g) => g.id !== "art").flatMap((g) => g.settings.map((x) => setting(x.label, [...(x.keywords ?? []), c.label.toLowerCase()]))),
     );
-    const lab: PaletteCommand[] = ([["corpus", "Corpus"], ["axon", "Axon showcase"], ["train", "Training"], ["generate", "Generate"], ["model", "Model"], ["inside", "Inside the model"], ["retrieval", "Retrieval workshop"], ["lessons", "Lessons"]] as const).map(([t, name]) => ({
+    const lab: PaletteCommand[] = ([["corpus", "Corpus"], ["train", "Training"], ["model", "Model portrait (Axon)"], ["generate", "Generate from the model"], ["inside", "Inside the model"], ["lessons", "Lessons"], ["retrieval", "Retrieval workshop"]] as const satisfies readonly (readonly [LabPlace, string])[]).map(([t, name]) => ({
       id: `lab-${t}`,
       label: `Lab: ${name}`,
       group: "Lab",
       icon: "brain" as const,
-      keywords: t === "retrieval" ? ["search", "benchmark", "meaning", "topic", "compare", "recall"] : ["gpt", "model", "machine", "train"],
+      keywords: t === "retrieval" ? ["search", "benchmark", "meaning", "topic", "compare", "recall"] : t === "model" ? ["axon", "showcase", "gpt", "checkpoint", "weights", "run"] : ["gpt", "model", "machine", "train"],
       run: () => { study.go("lab"); setTimeout(() => window.dispatchEvent(new CustomEvent("biblelm:lab-tab", { detail: t })), 60); },
     }));
     const layout: PaletteCommand[] = [

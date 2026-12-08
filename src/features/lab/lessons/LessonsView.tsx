@@ -3,7 +3,9 @@
 //                  in Scripture as in every language.
 //   Bible codes    the equidistant-letter search, run on Genesis and on
 //                  Moby-Dick side by side, against what chance predicts.
-// Both run in the app from the text itself; no model and no Python.
+//   Retrieval      one question, the passages each finder returns side by
+//                  side (../retrieval/RetrievalView.tsx).
+// All run in the app from the text itself; no model and no Python.
 
 import { useEffect, useMemo, useState } from "react";
 import { Button, Input, Panel, SectionLabel, Spinner, cn } from "@nexis/design";
@@ -12,6 +14,7 @@ import { useTranslation } from "@/lib/hooks";
 import { zipf } from "@/lib/words";
 import { useStudy } from "@/store/study";
 import { LabSection } from "../LabSection";
+import { RetrievalView } from "../retrieval/RetrievalView";
 
 export function LessonsView() {
   const translation = useStudy((s) => s.translation);
@@ -31,6 +34,9 @@ export function LessonsView() {
       >
         <Codes t={t} />
       </LabSection>
+      <div id="lab-retrieval" className="scroll-mt-28">
+        <RetrievalView />
+      </div>
     </>
   );
 }

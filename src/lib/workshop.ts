@@ -6,7 +6,7 @@
 
 // The retrieval workshop (AXON-ML-PLAN.md, future work): one question, the
 // passages each finder actually returns, set side by side, with the labelled
-// answers marked. Pure functions; the Lab's Retrieval room runs the finders.
+// answers marked. Pure functions; the Lab's Lessons run the finders (RetrievalView).
 
 export const METHODS = ["exact", "meaning", "topic", "fused"] as const;
 export type Method = (typeof METHODS)[number];

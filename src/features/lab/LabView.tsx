@@ -13,24 +13,38 @@ import { InferenceView } from "./inference/InferenceView";
 import { ModelView } from "./model/ModelView";
 import { InsideView } from "./inside/InsideView";
 import { LessonsView } from "./lessons/LessonsView";
-import { RetrievalView } from "./retrieval/RetrievalView";
 import { AxonView } from "./AxonView";
 import { Sections, type Section } from "@/app/Sections";
 
-type Tab = "axon" | "corpus" | "train" | "generate" | "model" | "inside" | "retrieval" | "lessons";
+type Tab = "corpus" | "train" | "model" | "lessons";
+/** The Model room's views, all of the selected run. */
+type View = "portrait" | "generate" | "inside";
+
+/**
+ * Where a palette command or another page asks the Lab to open. The rooms
+ * were eight before they were folded into four; the old names still land.
+ */
+export type LabPlace = Tab | View | "axon" | "retrieval";
+const placeOf = (p: LabPlace): { tab: Tab; view?: View; anchor?: string } =>
+  p === "axon" || p === "portrait" ? { tab: "model", view: "portrait" }
+  : p === "generate" || p === "inside" ? { tab: "model", view: p }
+  : p === "retrieval" ? { tab: "lessons", anchor: "lab-retrieval" }
+  : { tab: p };
+
+const VIEWS: { id: View; name: string }[] = [
+  { id: "portrait", name: "Portrait" },
+  { id: "generate", name: "Generate" },
+  { id: "inside", name: "Inside" },
+];
 
 const LEDE = "A small language model trained from scratch on Scripture, and the tools to watch it learn. A study of the machine, not a voice for the text.";
 
 /** The rooms of the Lab, as a book's contents: numeral, name, what happens there. */
 const ROOMS: Section<Tab>[] = [
   { id: "corpus", name: "Corpus", gist: "the text it reads", mark: "quill" },
-  { id: "axon", name: "Axon", gist: "follow the model", mark: "sun" },
   { id: "train", name: "Training", gist: "teaching it to write", mark: "ophan" },
-  { id: "generate", name: "Generate", gist: "what it writes back", mark: "seraph" },
-  { id: "model", name: "Model", gist: "the weights you carry", mark: "urn" },
-  { id: "inside", name: "Inside", gist: "attention and surprise", mark: "winged-eye" },
-  { id: "retrieval", name: "Retrieval", gist: "how passages are found", mark: "compass" },
-  { id: "lessons", name: "Lessons", gist: "what it teaches", mark: "sun" },
+  { id: "model", name: "Model", gist: "the run, inside and out", mark: "winged-eye" },
+  { id: "lessons", name: "Lessons", gist: "what the numbers teach", mark: "sun" },
 ];
 
 /**
@@ -81,6 +95,7 @@ export function LabView() {
   const generating = useAppStore((s) => s.isGenerating);
   const clearOutput = useAppStore((s) => s.clearInferenceOutput);
   const [tab, setTab] = useState<Tab>("corpus");
+  const [view, setView] = useState<View>("portrait");
   const [runs, setRuns] = useState<LabRun[]>([]);
   const [axonText, setAxonText] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
@@ -124,7 +139,12 @@ export function LabView() {
   }, [runId, runs]);
   // The command palette opens a room directly.
   useEffect(() => {
-    const open = (e: Event) => setTab((e as CustomEvent<Tab>).detail);
+    const open = (e: Event) => {
+      const place = placeOf((e as CustomEvent<LabPlace>).detail);
+      setTab(place.tab);
+      if (place.view) setView(place.view);
+      if (place.anchor) setTimeout(() => document.getElementById(place.anchor!)?.scrollIntoView({ block: "start", behavior: "smooth" }), 120);
+    };
     window.addEventListener("biblelm:lab-tab", open);
     return () => window.removeEventListener("biblelm:lab-tab", open);
   }, []);
@@ -156,7 +176,7 @@ export function LabView() {
       {/* Logs, charts and outputs stay still; the tabs above are glass (Nexis R6.17). */}
       <GlassScope glass={false}>
       <div className="flex flex-1 flex-col">
-        {!IN_TAURI && tab !== "lessons" && tab !== "retrieval" && (
+        {!IN_TAURI && tab !== "lessons" && (
           <div className={cn(LAB_COLUMN, "pt-6")}>
             <Alert>
               <Icon name="info" />
@@ -165,8 +185,11 @@ export function LabView() {
             </Alert>
           </div>
         )}
-        {IN_TAURI && ["axon", "generate", "model", "inside"].includes(tab) && (
-          <div className={cn(LAB_COLUMN, "flex flex-wrap gap-4 pt-6 text-sm")}>
+        {tab === "model" && (
+          // One run for every view of it: the picker heads the room, the views sit under it.
+          <div className={cn(LAB_COLUMN, "flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-6 text-sm")}>
+            {IN_TAURI && (
+            <div className="flex min-w-0 flex-wrap gap-4">
             <label className="grid min-w-0 gap-1">
               <span>Lab run</span>
               <select className="max-w-full rounded-md border border-border bg-card px-3 py-2" value={chosen?.id ?? ""} disabled={generating} onChange={(event) => choose(event.target.value)}>
@@ -184,21 +207,35 @@ export function LabView() {
                 </select>
               </label>
             )}
+            </div>
+            )}
+            <nav aria-label="Views of the run" className="flex gap-5">
+              {VIEWS.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  aria-current={view === v.id ? "page" : undefined}
+                  onClick={() => setView(v.id)}
+                  className={cn("border-b-2 pb-1 font-garamond text-lg leading-none transition-colors", view === v.id ? "border-brand text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
+                >
+                  {v.name}
+                </button>
+              ))}
+            </nav>
           </div>
         )}
         {tab === "corpus" && <CorpusView bundled={axonText} />}
-        {tab === "axon" && <AxonView run={chosen?.engine === "axon" ? chosen : undefined} runRef={ref} available={available} onTrain={() => setTab("train")} onImport={selectImport} />}
         {tab === "train" && <TrainingView />}
-        {tab === "generate" && <InferenceView key={JSON.stringify(ref)} runRef={ref} corpus={chosen?.corpus} />}
-        {tab === "model" && (
-          chosen?.engine === "axon"
-            ? <AxonView run={chosen} runRef={ref} available={available} onTrain={() => setTab("train")} onImport={selectImport} />
-            : <ModelView />
+        {tab === "model" && view === "portrait" && (
+          // A legacy Python run keeps its own card; an Axon run, or none yet, gets the portrait.
+          chosen && chosen.engine !== "axon"
+            ? <ModelView />
+            : <AxonView run={chosen} runRef={ref} available={available} onTrain={() => setTab("train")} onImport={selectImport} />
         )}
-        {tab === "inside" && (ref || !IN_TAURI || !runId
+        {tab === "model" && view === "generate" && <InferenceView key={JSON.stringify(ref)} runRef={ref} corpus={chosen?.corpus} />}
+        {tab === "model" && view === "inside" && (ref || !IN_TAURI || !runId
           ? <InsideView key={JSON.stringify(ref)} runRef={ref} corpus={chosen?.corpus} />
           : <p className={cn(LAB_COLUMN, "py-6 text-sm")}>Select an available run and checkpoint to look inside.</p>)}
-        {tab === "retrieval" && <RetrievalView />}
         {tab === "lessons" && <LessonsView />}
       </div>
       </GlassScope>
