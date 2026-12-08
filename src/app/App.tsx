@@ -54,7 +54,8 @@ import { SettingsView } from "@/features/settings/SettingsView";
 import { SETTINGS, SHELF_WORDS } from "@/features/settings/sections";
 import { CabinetView } from "@/features/cabinet/CabinetView";
 import { useNotebooks } from "@/store/notebooks";
-import { loadPaintings, loadRosePaintings, paintingForDay, type Painting } from "@/lib/art";
+import { loadPaintings, loadRosePaintings, paintingForDay, paintingUrl, type Painting } from "@/lib/art";
+import { QuickActions } from "./QuickActions";
 import { nextScheme, useScheme } from "@/app/scheme";
 import { useSubRosa, useSubRosaSync } from "@/app/subrosa";
 import { SCHEMES } from "@/app/theme";
@@ -279,8 +280,9 @@ export default function App() {
   }, []);
 
   return (
+    <QuickActions history={history} openPalette={() => setPalette(true)}>
     <div data-app-shell className={`isolate flex h-full flex-col bg-background text-foreground ${redLetter ? "red-letter" : ""}`}>
-      <GlassBackdrop />
+      <ShellBackdrop subRosa={subRosa} />
       <WindowResizeEdges />
       <TitleBar
         className={trafficLights ? "pl-[88px]" : "pl-gutter"}
@@ -306,8 +308,9 @@ export default function App() {
           {!(narrow || folded) && <SidebarArt />}
         </div>
         {/* Under window glass the chrome (title bar, sidebar, status bar) is glass over
-            the backdrop; the page stays on solid ground so its text reads (Nexis R6.10, R6.11). */}
-        <main className="@container/study-pane relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
+            the backdrop, and the page is a paler pane of it, so its text reads (Nexis
+            R6.10, R6.11; styles.css, data-study-pane). */}
+        <main data-study-pane className="@container/study-pane relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
           <ViewEnter replayKey={page} className="flex min-h-0 flex-1 flex-col">
             <ViewBoundary resetKey={page}>{VIEWS[page]()}</ViewBoundary>
           </ViewEnter>
@@ -318,7 +321,27 @@ export default function App() {
       <Palette open={palette} onOpenChange={setPalette} commands={commands} />
       <Welcome />
     </div>
+    </QuickActions>
   );
+}
+
+/**
+ * What window glass is glass over: the painting of the day (the one Look
+ * opens), blurred until only its colour is left, so the chrome takes the
+ * church year's own warmth instead of the kit's six-hue mesh. Nothing while
+ * glass is off (GlassBackdrop draws nothing then).
+ */
+function ShellBackdrop({ subRosa }: { subRosa: boolean }) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    void Promise.all([loadPaintings(), subRosa ? loadRosePaintings() : []]).then(([all, rose]) => {
+      const p = paintingForDay([...all, ...rose].filter((x) => x.colour));
+      if (live) setSrc(p && paintingUrl(p.thumb));
+    });
+    return () => { live = false; };
+  }, [subRosa]);
+  return <GlassBackdrop kind="image" src={src} className="[--glass-backdrop-blur:3rem]" />;
 }
 
 /** Vellum, Nocturne, Tenebrae: one click steps to the next scheme. */

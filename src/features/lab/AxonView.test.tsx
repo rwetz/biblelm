@@ -9,6 +9,9 @@ import { describe, expect, it, vi } from "vitest";
 import { lab, type LabLens } from "@/lib/backend";
 import { AxonView } from "./AxonView";
 
+// Radix Select scrolls the chosen option into view; jsdom has no scrolling.
+Element.prototype.scrollIntoView ??= () => {};
+
 describe("Axon showcase", () => {
   it("traces the same phrase against the selected checkpoint and the comparison checkpoint", async () => {
     const trace = (guess: string): LabLens => ({
@@ -30,7 +33,9 @@ describe("Axon showcase", () => {
         onImport={() => {}}
       />);
       fireEvent.change(screen.getByLabelText("Phrase to trace"), { target: { value: "In" } });
-      fireEvent.change(screen.getByLabelText("Compare with"), { target: { value: "epoch-1" } });
+      // The themed picker (Choice) opens from the keyboard and takes Enter on an option.
+      fireEvent.keyDown(screen.getByRole("combobox", { name: "Compare with" }), { key: "ArrowDown" });
+      fireEvent.keyDown(await screen.findByRole("option", { name: "Epoch 1" }), { key: "Enter" });
       fireEvent.click(screen.getByRole("button", { name: "Trace phrase" }));
       await screen.findByText("Epoch 1 predictions");
       expect(inspect.mock.calls).toEqual([

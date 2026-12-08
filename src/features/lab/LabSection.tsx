@@ -5,7 +5,8 @@
 import { cn } from "@nexis/design";
 
 /** The Lab's column: the same width as the hero's title row above it. */
-export const LAB_COLUMN = "mx-auto w-full max-w-6xl px-(--gutter)";
+/** The Lab's column: 72rem, or what a room sets in --lab-col (the working rooms run wider). */
+export const LAB_COLUMN = "mx-auto w-full max-w-[var(--lab-col,72rem)] px-(--gutter)";
 
 export function LabSection({
   title,

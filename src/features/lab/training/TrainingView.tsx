@@ -1,4 +1,5 @@
 import { corpusText, invoke, lab } from "@/lib/backend";
+import { Choice } from "@/app/controls";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { InfoTip } from "@/features/lab/InfoTip";
@@ -176,13 +177,11 @@ export function TrainingView() {
           <div>
             <div className="px-4 py-4 space-y-5">
               {engine === "axon" && (
-                <label className="grid gap-1 text-sm">Training device
-                  <select className="rounded-md border border-border bg-card px-2 py-1" value={axonDevice} disabled={inProgress}
-                    onChange={(event) => setAxonDevice(event.target.value === "gpu" ? "gpu" : "cpu")}>
-                    <option value="cpu">CPU</option>
-                    {axonGpu && <option value="gpu">GPU</option>}
-                  </select>
-                </label>
+                <div className="grid gap-1 text-sm">Training device
+                  <Choice label="Training device" size="sm" value={axonDevice} disabled={inProgress}
+                    onChange={(v) => setAxonDevice(v === "gpu" ? "gpu" : "cpu")}
+                    options={[{ value: "cpu", label: "CPU" }, ...(axonGpu ? [{ value: "gpu", label: "GPU" }] : [])]} />
+                </div>
               )}
               {engine === "axon" && (
                 <label className="flex items-start justify-between gap-3 text-sm">

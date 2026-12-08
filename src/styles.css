@@ -55,6 +55,24 @@ body {
   animation: none;
 }
 
+/* Under window glass the page is glass too, a paler pane than the chrome: half
+   again of what the shell's sheet lets through, so the painting behind glows
+   at the edges and the text still reads on a near-solid ground (Nexis R6.11).
+   No backdrop-filter, which would blind the glass controls inside it (R6.10);
+   the backdrop is blurred already. The Glass setting still pulls it opaque. */
+html[data-glass-chrome] main[data-study-pane] {
+  background-color: color-mix(in oklab, var(--background) 50%, transparent);
+}
+/* The backdrop is the painting of the day (App.tsx, ShellBackdrop), and the
+   old masters are dark: on Vellum it is washed toward the page, so the light
+   chrome's dark text stands on light glass, not on a shadow. */
+html[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] {
+  background: var(--background);
+}
+html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
+  opacity: 0.4;
+}
+
 [data-reading-face="crimson"] { --scripture-face: var(--font-crimson); }
 [data-reading-face="source-serif"] { --scripture-face: var(--font-source-serif); }
 [data-reading-face="fell"] { --scripture-face: var(--font-fell); }

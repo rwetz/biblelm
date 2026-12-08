@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Choice } from "@/app/controls";
 import { Alert, AlertDescription, AlertTitle, cn, GlassScope, Icon, IN_TAURI } from "@nexis/design";
 import { DitherHero, useRotatingHero } from "@/art/Art";
 import { RoseMark } from "@/art/RoseMark";
@@ -49,28 +50,26 @@ const ROOMS: Section<Tab>[] = [
 const Rooms = ({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) => <Contents label="Lab" sections={ROOMS} value={value} onChange={onChange} />;
 
 /**
- * The Lab's masthead. On the front page the plate stands whole, as large as
- * the window allows; in a working room it is a band. Either way the rose and
- * title sit over its dissolving foot, and on a wide window the rooms stand in
- * the right margin, centred on the picture, which is held narrower to leave
- * that margin free. All in rem, so it follows the interface size; below xl
- * (which is in rem too) the rooms drop under the title instead.
+ * The Lab's front page (the Corpus room): the plate whole, as large as the
+ * window allows, the rose and title over its dissolving foot, and on a wide
+ * window the rooms in the right margin, centred on the picture, which is held
+ * narrower to leave that margin free. All in rem, so it follows the interface
+ * size; below xl (in rem too) the rooms drop under the title instead.
  */
-function Masthead({ hero, tab, onTab, front }: { hero?: HeroArt; tab: Tab; onTab: (t: Tab) => void; front: boolean }) {
+function Masthead({ hero, tab, onTab }: { hero?: HeroArt; tab: Tab; onTab: (t: Tab) => void }) {
   return (
     <DitherHero
       hero={hero}
-      height={front ? "max(26rem, calc(100vh - 7rem))" : "auto"}
+      height="max(26rem, calc(100vh - 7rem))"
       width="var(--plate-max)"
-      minShown={front ? 1 : undefined}
-      focusY={front ? undefined : hero?.focusY ?? 40}
-      fadeFrom={front ? 68 : 50}
-      className={cn("shrink-0 [--plate-max:100%] xl:[--plate-max:calc(100%-30rem)]", !front && "min-h-[11rem] xl:h-[clamp(11rem,24vh,13rem)]")}
+      minShown={1}
+      fadeFrom={68}
+      className="shrink-0 [--plate-max:100%] xl:[--plate-max:calc(100%-30rem)]"
     >
-      <div className={cn(LAB_COLUMN, "mt-auto flex flex-col gap-4 xl:max-w-none", front ? "pb-8" : "pb-4")}>
+      <div className={cn(LAB_COLUMN, "mt-auto flex flex-col gap-4 pb-8 xl:max-w-none")}>
         <div className="flex min-w-0 items-center gap-3 md:gap-6">
-          <RoseMark label="BibleLM" dot={2} className={front ? "size-24 shrink-0 md:size-32" : "size-14 shrink-0"} />
-          <h1 className={cn("min-w-0 font-blackletter leading-[1.05]", front ? "text-[3.5rem] md:text-7xl" : "text-6xl")}>The Lab</h1>
+          <RoseMark label="BibleLM" dot={2} className="size-24 shrink-0 md:size-32" />
+          <h1 className="min-w-0 font-blackletter text-[3.5rem] leading-[1.05] md:text-7xl">The Lab</h1>
         </div>
         <div className="xl:hidden"><Rooms value={tab} onChange={onTab} /></div>
       </div>
@@ -136,21 +135,26 @@ export function LabView() {
     window.addEventListener("biblelm:lab-tab", open);
     return () => window.removeEventListener("biblelm:lab-tab", open);
   }, []);
-  // Doré's Milton and Coleridge, turning every half minute. The Corpus tab is
-  // the Lab's front page and shows the picture whole; the working tabs keep a
-  // band of it so the tools have the room. Switching swaps one for the other
-  // and the new one gathers dot by dot, rather than animating a height.
+  // Doré's Milton and Coleridge and John Martin, turning every half minute, on
+  // the Corpus room only: it is the Lab's front page. The working rooms give
+  // the whole window to their tools, with the rooms fixed in the right margin.
   const hero = useRotatingHero(30_000);
   const home = tab === "corpus";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
-      <Masthead hero={hero} tab={tab} onTab={setTab} front={home} />
-      {/* The rooms sit on the picture; the palette reaches any of them from anywhere. */}
-      <div className="shrink-0 border-b border-border/60" />
+      {home && <Masthead hero={hero} tab={tab} onTab={setTab} />}
+      {home && <div className="shrink-0 border-b border-border/60" />}
+      {/* In a working room the rooms stay put in the middle of the right margin while the page scrolls under them. */}
+      {!home && (
+        <div className="fixed right-(--gutter) top-1/2 z-20 hidden -translate-y-1/2 xl:block">
+          <Rooms value={tab} onChange={setTab} />
+        </div>
+      )}
       {/* Logs, charts and outputs stay still (Nexis R6.17). */}
       <GlassScope glass={false}>
-      <div className="flex flex-1 flex-col">
+      <div className={cn("flex flex-1 flex-col", !home && "pt-(--page-top) [--lab-col:96rem] xl:pr-60")}>
+        {!home && <div className={cn(LAB_COLUMN, "xl:hidden")}><Rooms value={tab} onChange={setTab} /></div>}
         {!IN_TAURI && tab !== "lessons" && (
           <div className={cn(LAB_COLUMN, "pt-6")}>
             <Alert>
@@ -165,22 +169,31 @@ export function LabView() {
           <div className={cn(LAB_COLUMN, "flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-6 text-sm")}>
             {IN_TAURI && (
             <div className="flex min-w-0 flex-wrap gap-4">
-            <label className="grid min-w-0 gap-1">
+            <div className="grid min-w-0 gap-1">
               <span>Lab run</span>
-              <select className="max-w-full rounded-md border border-border bg-card px-3 py-2" value={chosen?.id ?? ""} disabled={generating} onChange={(event) => choose(event.target.value)}>
-                <option value="" disabled>{runs.length ? "Select a run" : "No saved runs"}</option>
-                {runs.map((run) => <option key={run.id} value={run.id}>{run.engine === "axon" ? `${run.corpus?.toUpperCase() ?? "Axon"} · ${run.id}` : "Legacy Python model"}</option>)}
-              </select>
-            </label>
+              <Choice
+                label="Lab run"
+                className="min-w-56 max-w-full"
+                value={chosen?.id ?? ""}
+                disabled={generating || !runs.length}
+                placeholder={runs.length ? "Select a run" : "No saved runs"}
+                onChange={(id) => id && choose(id)}
+                options={runs.map((run) => ({ value: run.id, label: run.engine === "axon" ? `${run.corpus?.toUpperCase() ?? "Axon"} · ${run.id}` : "Legacy Python model" }))}
+              />
+            </div>
             {!!chosen?.epochs?.length && (
-              <label className="grid gap-1">
+              <div className="grid gap-1">
                 <span>Checkpoint</span>
-                <select className="rounded-md border border-border bg-card px-3 py-2" value={ref?.checkpoint ?? ""} disabled={generating} onChange={(event) => choose(chosen.id, event.target.value)}>
-                  {!ref && <option value="" disabled>Checkpoint unavailable</option>}
-                  <option value="best">Best validation checkpoint</option>
-                  {chosen.epochs.map((epoch) => <option key={epoch} value={`epoch-${epoch}`}>Epoch {epoch}</option>)}
-                </select>
-              </label>
+                <Choice
+                  label="Checkpoint"
+                  className="min-w-56"
+                  value={ref?.checkpoint ?? ""}
+                  disabled={generating}
+                  placeholder="Checkpoint unavailable"
+                  onChange={(c) => c && choose(chosen.id, c)}
+                  options={[{ value: "best", label: "Best validation checkpoint" }, ...chosen.epochs.map((epoch) => ({ value: `epoch-${epoch}`, label: `Epoch ${epoch}` }))]}
+                />
+              </div>
             )}
             </div>
             )}

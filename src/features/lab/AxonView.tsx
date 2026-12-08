@@ -4,6 +4,7 @@
 // ║  2026                                ║
 // ╚══════════════════════════════════════╝
 
+import { Choice } from "@/app/controls";
 import { useEffect, useRef, useState } from "react";
 import { Button, cn, Icon, Input, IN_TAURI } from "@nexis/design";
 import { corpusText, lab, onFileDrop, type LabLens, type LabRun, type LabRunRef } from "@/lib/backend";
@@ -141,15 +142,16 @@ function Portrait({ architecture, available, vocabulary, runRef, epochs }: {
           <Input value={text} maxLength={256} onChange={(event) => setText(event.target.value)} />
         </label>
         {epochs.length > 0 && (
-          <label className="grid gap-1 text-sm">Compare with
-            <select value={compareCheckpoint} onChange={(event) => { setCompareCheckpoint(event.target.value); setComparison(undefined); }} disabled={busy}
-              className="rounded-md border border-border bg-card px-2 py-2">
-              <option value="">One checkpoint</option>
-              {["best", ...epochs.map((epoch) => `epoch-${epoch}`)].filter((id) => id !== runRef.checkpoint).map((id) => (
-                <option key={id} value={id}>{id === "best" ? "Best validation checkpoint" : `Epoch ${id.slice(6)}`}</option>
-              ))}
-            </select>
-          </label>
+          <div className="grid gap-1 text-sm">Compare with
+            <Choice
+              label="Compare with"
+              className="min-w-52"
+              value={compareCheckpoint}
+              disabled={busy}
+              onChange={(v) => { setCompareCheckpoint(v); setComparison(undefined); }}
+              options={[{ value: "", label: "One checkpoint" }, ...["best", ...epochs.map((epoch) => `epoch-${epoch}`)].filter((id) => id !== runRef.checkpoint).map((id) => ({ value: id, label: id === "best" ? "Best validation checkpoint" : `Epoch ${id.slice(6)}` }))]}
+            />
+          </div>
         )}
         <Button variant="brand" type="submit" disabled={!available || busy || text.trim().length < 2}>{busy ? "Tracing" : "Trace phrase"}</Button>
       </form>
@@ -157,12 +159,10 @@ function Portrait({ architecture, available, vocabulary, runRef, epochs }: {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {data && (
         <div className="space-y-3">
-          <label className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-sm">
             Attention head
-            <select className="rounded-md border border-border bg-card px-2 py-1" value={head} onChange={(event) => setHead(Number(event.target.value))}>
-              {Array.from({ length: data.heads }, (_, i) => <option key={i} value={i}>Head {i + 1}</option>)}
-            </select>
-          </label>
+            <Choice label="Attention head" size="sm" className="w-28" value={String(head)} onChange={(v) => setHead(Number(v))} options={Array.from({ length: data.heads }, (_, i) => ({ value: String(i), label: `Head ${i + 1}` }))} />
+          </div>
           <div className="flex flex-wrap gap-1" aria-label="Characters and attention">
             {data.chars.map((char, i) => (
               <button key={i} type="button" aria-pressed={i === position} aria-label={`Character ${i + 1}: ${char === " " ? "space" : char === "\n" ? "line break" : char}`}

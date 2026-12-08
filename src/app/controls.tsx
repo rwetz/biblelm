@@ -5,7 +5,7 @@
 // in place of the browser's native dropdown.
 
 import type { ComponentProps, ReactNode, Ref } from "react";
-import { Icon, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, cn } from "@nexis/design";
+import { Icon, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue, cn } from "@nexis/design";
 
 export function SearchField({
   className,
@@ -49,7 +49,8 @@ export function SearchField({
   );
 }
 
-export type ChoiceOption = { value: string; label: string };
+/** An option; `group` sets it under a heading, `disabled` shows it without letting it be chosen. */
+export type ChoiceOption = { value: string; label: string; group?: string; disabled?: boolean };
 
 export function Choice({
   value,
@@ -60,6 +61,7 @@ export function Choice({
   className,
   size = "md",
   id,
+  disabled,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -70,11 +72,14 @@ export function Choice({
   placeholder?: string;
   className?: string;
   size?: "sm" | "md";
+  disabled?: boolean;
 }) {
-  // Radix reserves "" for "nothing chosen"; map it to a sentinel and back.
+  // Radix reserves "" for "nothing chosen" (the placeholder shows); an option
+  // whose value is "" maps to a sentinel and back.
   const EMPTY = "__none__";
+  const chosen = value || (options.some((o) => !o.value) ? EMPTY : "");
   return (
-    <Select value={value || EMPTY} onValueChange={(v) => onChange(v === EMPTY ? "" : v)}>
+    <Select value={chosen} onValueChange={(v) => onChange(v === EMPTY ? "" : v)} disabled={disabled}>
       <SelectTrigger
         id={id}
         aria-label={label}
@@ -87,12 +92,31 @@ export function Choice({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent className="max-h-80">
-        {options.map((o) => (
-          <SelectItem key={o.value || EMPTY} value={o.value || EMPTY}>
-            {o.label}
-          </SelectItem>
-        ))}
+        {groups(options).map(([group, items]) => {
+          const list = items.map((o) => (
+            <SelectItem key={o.value || EMPTY} value={o.value || EMPTY} disabled={o.disabled}>
+              {o.label}
+            </SelectItem>
+          ));
+          return group ? (
+            <SelectGroup key={group}>
+              <SelectLabel>{group}</SelectLabel>
+              {list}
+            </SelectGroup>
+          ) : list;
+        })}
       </SelectContent>
     </Select>
   );
+}
+
+/** Options in runs of the same group, in their order. */
+function groups(options: readonly ChoiceOption[]): [string | undefined, ChoiceOption[]][] {
+  const out: [string | undefined, ChoiceOption[]][] = [];
+  for (const o of options) {
+    const last = out[out.length - 1];
+    if (last && last[0] === o.group) last[1].push(o);
+    else out.push([o.group, [o]]);
+  }
+  return out;
 }

@@ -10,6 +10,7 @@
 // browser; the offline report (docs/evals/retrieval-offline.md) chose the
 // questions offered first, where the finders part ways.
 
+import { Choice } from "@/app/controls";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Input, Spinner, cn } from "@nexis/design";
 import { ALL_CASES, FEATURED, type BenchCase } from "@/lib/benchmark";
@@ -102,18 +103,17 @@ export function RetrievalView() {
           ))}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="grid min-w-0 gap-1 text-sm">
+          <div className="grid min-w-0 gap-1 text-sm">
             <span className="text-muted-foreground">Benchmark question</span>
-            <select className="max-w-full rounded-md border border-border bg-card px-3 py-2" value={own ? "" : picked} onChange={(e) => pick(e.target.value)} aria-label="Benchmark question">
-              {own && <option value="" disabled>Your own question</option>}
-              <optgroup label="Historical questions">
-                {ALL_CASES.filter((c) => c.set === "historical").map((c) => <option key={c.query} value={c.query}>{c.query}</option>)}
-              </optgroup>
-              <optgroup label="Held-out examples">
-                {ALL_CASES.filter((c) => c.set === "held-out").map((c) => <option key={c.query} value={c.query}>{c.query}</option>)}
-              </optgroup>
-            </select>
-          </label>
+            <Choice
+              label="Benchmark question"
+              className="w-80 max-w-full"
+              value={own ? "" : picked}
+              placeholder="Your own question"
+              onChange={(q) => q && pick(q)}
+              options={ALL_CASES.map((c) => ({ value: c.query, label: c.query, group: c.set === "historical" ? "Historical questions" : "Held-out examples" }))}
+            />
+          </div>
           <form className="flex min-w-[16rem] flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); if (own.trim()) go(own.trim(), false); }}>
             <Input value={own} onChange={(e) => setOwn(e.target.value)} placeholder="Or ask your own, without labels" aria-label="Your own question" />
             <Button type="submit" variant="brand" disabled={!own.trim()}>Compare</Button>

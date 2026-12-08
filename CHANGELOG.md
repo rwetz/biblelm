@@ -8,6 +8,21 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- Right-click opens BibleLM's own quick actions in place of the webview's
+  menu, in glass when glass is on: over a verse, copy it with its reference
+  or open it in the verse panel; over selected text, copy, read (when it is a
+  reference) or search; then back, forward, the command palette, the scheme
+  and the glass. Fields keep the system menu for cut, paste and spelling.
+- Window glass is glass over the painting of the day, blurred to its colours
+  (washed toward the page on Vellum), in place of the kit's six-hue mesh,
+  and the page is a paler pane of it instead of solid, so the glass reaches
+  past the chrome while text keeps a near-solid ground.
+- Training, Model and Lessons give the whole window to their tools: no
+  masthead, a wider column, and the rooms fixed in the middle of the right
+  margin while the page scrolls.
+- Every picker in the Lab (run, checkpoint, comparison, attention head,
+  device, benchmark question) is the themed dropdown, grouped where the
+  benchmark has groups, instead of the system's.
 - Home is one screen: the season's plate whole, as large as the window
   allows, with the search box set across its foot. The verse of the day (and
   the omen under the rose), continue reading, notebooks and the day's painting
