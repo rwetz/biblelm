@@ -9,12 +9,16 @@
 // is), the glass relic turning in it, then the figures, a bento of what it
 // does, the path a run takes, and the way to the whitepaper. Every figure is
 // Axon's own (its README, Cargo.toml and source) or BibleLM's (AXON-ML-PLAN).
-// Cards are double-bezelled (a plate in a tray); everything rises into view
+// Its marks are the app's own engraved ornaments, dithered live in gilt (the
+// wheels, the quill, the four living creatures), not icons. Cards are double-bezelled (a plate in a tray); everything rises into view
 // on a spring curve, and holds still under reduced motion.
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn, Icon } from "@nexis/design";
 import { GlassRelic } from "@/art/GlassRelic";
+import { Ornament } from "@/art/Art";
+import type { OrnamentName } from "@/art/ornaments";
+import { useStudy } from "@/store/study";
 
 /** Where the whitepaper will live. Not written yet: the page says so. */
 export const AXON_WHITEPAPER = "https://github.com/rwetz/axon/blob/main/docs/WHITEPAPER.md";
@@ -55,6 +59,20 @@ const Eyebrow = ({ children }: { children: ReactNode }) => (
     <span className="size-1.5 rounded-full" style={{ background: GILT, boxShadow: `0 0 10px ${GILT}` }} />
     {children}
   </span>
+);
+
+/** One of the app's ornaments, dithered in gilt; the icon in its place when ornaments are off. */
+function Mark({ name, icon, className }: { name: OrnamentName; icon?: string; className?: string }) {
+  const off = useStudy((st) => st.illustrations === "off" || !st.ornaments);
+  if (off) return icon ? <Icon name={icon as "cpu"} className="text-[#d4a94f]" /> : null;
+  return <Ornament name={name} className={cn("text-[#d4a94f]", className ?? "h-11")} />;
+}
+
+/** A foliate rule between the parts of the stage, in gilt dots. */
+const Rule = () => (
+  <div aria-hidden className="my-20 flex justify-center opacity-70 md:my-28">
+    <Mark name="rule-foliate" className="h-9" />
+  </div>
 );
 
 /** A pill with its arrow in a pill of its own, which leans out on hover. */
@@ -100,20 +118,25 @@ const EVENTS = [
   ["generation", `"text":"In the…"`],
 ] as const;
 
+/** Four models, and Ezekiel's four living creatures to stand for them. */
 const MODELS = [
-  [".csv", "a network"],
-  [".csv, kind gbdt", "boosted trees"],
-  ["a folder of images", "an image net"],
-  [".txt", "a character GPT"],
+  [".csv", "a network", "angel"],
+  [".csv, kind gbdt", "boosted trees", "lion"],
+  ["a folder of images", "an image net", "ox"],
+  [".txt", "a character GPT", "eagle"],
 ] as const;
 
-const PATH = [
-  { name: "train.toml", note: "the model, described" },
-  { name: "axon train", note: "on any GPU, or none" },
-  { name: "events", note: "one JSON line each" },
-  { name: "axon serve", note: "the checkpoint, live" },
-  { name: "tokens", note: "a letter at a time" },
-] as const;
+const PATH: { name: string; note: string; mark: OrnamentName }[] = [
+  { name: "train.toml", note: "the model, described", mark: "quill" },
+  { name: "axon train", note: "on any GPU, or none", mark: "ophan" },
+  { name: "events", note: "one JSON line each", mark: "lamp" },
+  { name: "axon serve", note: "the checkpoint, live", mark: "sun" },
+  { name: "tokens", note: "a letter at a time", mark: "angel" },
+];
+
+const BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+/** Dots lit per 16, band by band down the area: an ordered dither of a fading fill. */
+const BAYER_LEVELS = [7, 5, 3, 2, 1];
 
 /** A loss curve that draws itself when it comes into view. */
 function Curve() {
@@ -122,13 +145,21 @@ function Curve() {
   return (
     <svg viewBox="0 0 520 150" className="axon-curve h-40 w-full overflow-visible" aria-hidden>
       <defs>
-        <linearGradient id="axon-curve-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={GILT} stopOpacity="0.25" />
-          <stop offset="1" stopColor={GILT} stopOpacity="0" />
-        </linearGradient>
+        {/* Ordered-dither cells (Bayer 4x4), each a denser screen of gilt dots. */}
+        {BAYER_LEVELS.map((n) => (
+          <pattern key={n} id={`axon-bayer-${n}`} width="8" height="8" patternUnits="userSpaceOnUse">
+            {BAYER4.flatMap((row, y) => row.map((rank, x) => (rank < n ? <rect key={`${x}-${y}`} x={x * 2} y={y * 2} width="1.2" height="1.2" fill={GILT} /> : null)))}
+          </pattern>
+        ))}
+        <clipPath id="axon-curve-area"><path d={`${train} L520,150 L0,150 Z`} /></clipPath>
       </defs>
       {[30, 60, 90, 120].map((y) => <line key={y} x1="0" x2="520" y1={y} y2={y} stroke="white" strokeOpacity="0.05" />)}
-      <path d={`${train} L520,150 L0,150 Z`} fill="url(#axon-curve-fill)" />
+      {/* The area under the curve, dithered: densest at the top, thinning to nothing. */}
+      <g clipPath="url(#axon-curve-area)">
+        {BAYER_LEVELS.map((n, i) => (
+          <rect key={n} x="0" y={i * 24} width="520" height={i === BAYER_LEVELS.length - 1 ? 150 : 24} fill={`url(#axon-bayer-${n})`} />
+        ))}
+      </g>
       <path d={val} fill="none" stroke={RUBRIC} strokeOpacity="0.85" strokeWidth="1.5" pathLength={1} className="axon-draw" />
       <path d={train} fill="none" stroke={GILT} strokeWidth="2.25" pathLength={1} className="axon-draw" />
     </svg>
@@ -196,8 +227,10 @@ export function AxonShowcase() {
         </Bezel>
       </Rise>
 
+      <Rule />
+
       {/* ── What it does: an asymmetric bento ── */}
-      <section className="mt-24 md:mt-32">
+      <section>
         <Rise className="mb-10 max-w-2xl">
           <Eyebrow>What it does</Eyebrow>
           <h3 className="mt-5 font-garamond text-[clamp(2.2rem,4vw,3.5rem)] leading-[1.02]">Small enough to read. Serious enough to trust.</h3>
@@ -228,7 +261,7 @@ export function AxonShowcase() {
 
           <Rise className="md:col-span-5" delay={80}>
             <Bezel core="p-8">
-              <Icon name="cpu" className="text-[#d4a94f]" />
+              <Mark name="wheels" icon="cpu" />
               <h4 className="mt-4 font-garamond text-2xl">Any GPU, or none.</h4>
               <p className="mt-2 text-sm leading-relaxed text-[#cdbf9f]/80">It looks for a graphics card when it starts and falls back to the processor if there is none. No drivers to match, no toolkit to install.</p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -241,7 +274,7 @@ export function AxonShowcase() {
 
           <Rise className="md:col-span-5" delay={140}>
             <Bezel core="p-8">
-              <Icon name="terminal" className="text-[#d4a94f]" />
+              <Mark name="quill" icon="terminal" />
               <h4 className="mt-4 font-garamond text-2xl">It speaks in lines of JSON.</h4>
               <pre className="mt-4 overflow-x-auto rounded-2xl bg-black/40 p-4 font-mono text-[0.6875rem] leading-relaxed ring-1 ring-white/[0.06]">
                 {EVENTS.map(([ev, rest], i) => (
@@ -255,6 +288,7 @@ export function AxonShowcase() {
 
           <Rise className="md:col-span-4" delay={60}>
             <Bezel core="p-8">
+              <div className="absolute right-6 top-6 opacity-80"><Mark name="lamp" className="h-12" /></div>
               <p className="font-garamond leading-none">
                 <span className="bg-clip-text text-6xl text-transparent" style={{ backgroundImage: `linear-gradient(180deg, #fbf1d6, ${GILT})` }}>19</span>
                 <span className="ml-2 text-lg italic text-[#cdbf9f]/80">books held out</span>
@@ -266,7 +300,7 @@ export function AxonShowcase() {
 
           <Rise className="md:col-span-4" delay={120}>
             <Bezel core="p-8">
-              <Icon name="fingerprint" className="text-[#d4a94f]" />
+              <Mark name="winged-eye" icon="fingerprint" />
               <h4 className="mt-4 font-garamond text-2xl">Checkpoints that remember.</h4>
               <p className="mt-2 text-sm leading-relaxed text-[#cdbf9f]/80">First, last and best are kept, each signed with the fingerprints of its text and its alphabet, so two can be set side by side on the same phrase.</p>
             </Bezel>
@@ -274,13 +308,13 @@ export function AxonShowcase() {
 
           <Rise className="md:col-span-4" delay={180}>
             <Bezel core="p-8">
-              <Icon name="layers" className="text-[#d4a94f]" />
+              <Mark name="tetragrammaton" icon="layers" />
               <h4 className="mt-4 font-garamond text-2xl">One file, four models.</h4>
               <ul className="mt-4 space-y-2 text-sm">
-                {MODELS.map(([given, made]) => (
-                  <li key={given} className="flex items-baseline justify-between gap-4 border-t border-white/[0.06] pt-2">
+                {MODELS.map(([given, made, creature]) => (
+                  <li key={given} className="flex items-center justify-between gap-4 border-t border-white/[0.06] pt-2">
                     <span className="font-mono text-xs text-[#cdbf9f]/70">{given}</span>
-                    <span className="text-[#efe7d6]">{made}</span>
+                    <span className="flex items-center gap-2.5 text-[#efe7d6]">{made}<Mark name={creature} className="h-6" /></span>
                   </li>
                 ))}
               </ul>
@@ -289,8 +323,10 @@ export function AxonShowcase() {
         </div>
       </section>
 
+      <Rule />
+
       {/* ── The path a run takes ── */}
-      <section className="mt-24 md:mt-32">
+      <section>
         <Rise className="mb-10 max-w-2xl">
           <Eyebrow>How a run goes</Eyebrow>
           <h3 className="mt-5 font-garamond text-[clamp(2.2rem,4vw,3.5rem)] leading-[1.02]">From a description to a voice.</h3>
@@ -301,9 +337,10 @@ export function AxonShowcase() {
             {PATH.map((s, i) => (
               <li key={s.name} className="relative flex flex-col items-center text-center">
                 <span className="relative grid size-[4.5rem] place-items-center rounded-full bg-[#16120d] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_0_0_6px_rgba(255,255,255,0.03)] ring-1 ring-white/10">
-                  <span className="font-garamond text-xl text-[#f0d48c]">{["I", "II", "III", "IV", "V"][i]}</span>
+                  <Mark name={s.mark} className="h-9" />
                 </span>
-                <span className="mt-4 font-mono text-sm text-[#efe7d6]">{s.name}</span>
+                <span className="mt-4 font-garamond text-sm text-[#d4a94f]">{["I", "II", "III", "IV", "V"][i]}</span>
+                <span className="mt-1 font-mono text-sm text-[#efe7d6]">{s.name}</span>
                 <span className="mt-1 text-xs text-[#cdbf9f]/70">{s.note}</span>
               </li>
             ))}
@@ -332,20 +369,12 @@ export function AxonShowcase() {
         </Rise>
       </section>
 
+      <Rule />
+
       {/* ── The whitepaper ── */}
-      <Rise className="mt-24 md:mt-32">
+      <Rise>
         <Bezel core="grid items-center gap-8 p-8 md:grid-cols-[auto_minmax(0,1fr)_auto] md:p-12">
-          <svg viewBox="0 0 100 140" className="h-28 w-auto" aria-hidden>
-            <defs>
-              <linearGradient id="axon-paper-cross" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fbf1d6" />
-                <stop offset="0.5" stopColor={GILT} />
-                <stop offset="1" stopColor={RUBRIC} />
-              </linearGradient>
-            </defs>
-            <circle cx="50" cy="50" r="27" fill="none" stroke={GILT} strokeOpacity="0.5" strokeWidth="2.5" />
-            <path d="M43 6h14v36h30v14H57v78H43V56H13V42h30z" fill="url(#axon-paper-cross)" opacity="0.9" />
-          </svg>
+          <Mark name="cross-fleury" className="h-28" />
           <div>
             <Eyebrow>Forthcoming</Eyebrow>
             <h3 className="mt-4 font-garamond text-[clamp(2rem,3.4vw,3rem)] leading-tight">The whitepaper.</h3>

@@ -292,6 +292,14 @@ saver, nothing off screen, a flat drawn cross without WebGL 2. Never call
 `loseContext()` on unmount: strict mode remounts on the same canvas and gets
 the lost context back.
 
+The Axon page's other marks are the ordinary dithered ornaments (`Ornament`),
+inked in gilt by their text colour, so they read on its night stage in every
+scheme: `wheels`, `quill`, `lamp`, `winged-eye`, `tetragrammaton`, the four
+living creatures for the four kinds of model, `rule-foliate` between its
+parts and `cross-fleury` for the whitepaper. With ornaments off they fall
+back to icons. The loss curve's fill is an SVG ordered dither (Bayer 4x4
+bands), not a gradient.
+
 ## Dithering pipeline
 
 Offline, scripted, reproducible: `scripts/art/dither.py` (or a small Rust

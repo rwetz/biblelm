@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   fmtShortcut,
@@ -38,24 +38,17 @@ import { lab, listen } from "@/lib/backend";
 import { setSaverMode, watchPower } from "@/lib/power";
 import { HomeView } from "@/features/home/HomeView";
 import { ReadView, chapterStep, toggleVersePanel } from "@/features/read/ReadView";
-import { SearchView } from "@/features/search/SearchView";
-import { TopicsView } from "@/features/topics/TopicsView";
 import { STRUGGLES } from "@/lib/studies";
 import { CURIOS } from "@/lib/dossiers";
-import { AtlasView } from "@/features/atlas/AtlasView";
-import { GalleryView } from "@/features/gallery/GalleryView";
-import { DailyView } from "@/features/daily/DailyView";
 import { Look } from "@/features/look/Look";
 import { ViewBoundary } from "./ViewBoundary";
-import { NotebooksView } from "@/features/notebooks/NotebooksView";
-import { LabView, type LabPlace } from "@/features/lab/LabView";
+import type { LabPlace } from "@/features/lab/LabView";
 import { churchDay, loadLectionary, officeFor } from "@/lib/lectionary";
-import { SettingsView } from "@/features/settings/SettingsView";
 import { SETTINGS, SHELF_WORDS } from "@/features/settings/sections";
-import { CabinetView } from "@/features/cabinet/CabinetView";
 import { useNotebooks } from "@/store/notebooks";
 import { loadPaintings, loadRosePaintings, paintingForDay, paintingUrl, type Painting } from "@/lib/art";
 import { QuickActions } from "./QuickActions";
+import { lazyPage, PageLoading, preloadWhenIdle } from "./lazyPage";
 import { nextScheme, useScheme } from "@/app/scheme";
 import { useSubRosa, useSubRosaSync } from "@/app/subrosa";
 import { SCHEMES } from "@/app/theme";
@@ -90,18 +83,25 @@ const navFor = (showLab: boolean, subRosa: boolean) =>
 let paintingsCache: Painting[] = [];
 loadPaintings().then((p) => (paintingsCache = p));
 
+// Home and Read are in the first bundle: they are what opens, and the
+// commands use Read's helpers. Every other page is its own chunk, loaded when
+// first opened and fetched early once the window is idle (lazyPage.tsx).
+const LAZY = {
+  search: lazyPage(() => import("@/features/search/SearchView"), (m) => m.SearchView),
+  topics: lazyPage(() => import("@/features/topics/TopicsView"), (m) => m.TopicsView),
+  atlas: lazyPage(() => import("@/features/atlas/AtlasView"), (m) => m.AtlasView),
+  gallery: lazyPage(() => import("@/features/gallery/GalleryView"), (m) => m.GalleryView),
+  daily: lazyPage(() => import("@/features/daily/DailyView"), (m) => m.DailyView),
+  notebooks: lazyPage(() => import("@/features/notebooks/NotebooksView"), (m) => m.NotebooksView),
+  lab: lazyPage(() => import("@/features/lab/LabView"), (m) => m.LabView),
+  settings: lazyPage(() => import("@/features/settings/SettingsView"), (m) => m.SettingsView),
+  cabinet: lazyPage(() => import("@/features/cabinet/CabinetView"), (m) => m.CabinetView),
+};
+
 const VIEWS: Record<Page, () => React.ReactNode> = {
   home: () => <HomeView />,
   read: () => <ReadView />,
-  search: () => <SearchView />,
-  topics: () => <TopicsView />,
-  atlas: () => <AtlasView />,
-  gallery: () => <GalleryView />,
-  daily: () => <DailyView />,
-  notebooks: () => <NotebooksView />,
-  lab: () => <LabView />,
-  settings: () => <SettingsView />,
-  cabinet: () => <CabinetView />,
+  ...LAZY,
 };
 
 /**
@@ -198,6 +198,7 @@ export default function App() {
   const go = useStudy((s) => s.go);
   const subRosa = useStudy((s) => s.subRosa);
   const [palette, setPalette] = useState(false);
+  useEffect(() => preloadWhenIdle(Object.values(LAZY)), []);
   const narrow = useNarrow();
   const trafficLights = useTrafficLights();
   const nav = useMemo(() => navFor(showLab, subRosa), [showLab, subRosa]);
@@ -312,7 +313,7 @@ export default function App() {
             R6.10, R6.11; styles.css, data-study-pane). */}
         <main data-study-pane className="@container/study-pane relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
           <ViewEnter replayKey={page} className="flex min-h-0 flex-1 flex-col">
-            <ViewBoundary resetKey={page}>{VIEWS[page]()}</ViewBoundary>
+            <ViewBoundary resetKey={page}><Suspense fallback={<PageLoading />}>{VIEWS[page]()}</Suspense></ViewBoundary>
           </ViewEnter>
         </main>
       </div>

@@ -8,6 +8,15 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- Pages load when first opened: Search, Topics, the Atlas, the Gallery,
+  Daily, Notebooks, the Lab, Settings and the cabinet are each their own
+  chunk, fetched in the background once the window is idle so moving
+  between them stays instant. Home and Read stay in the first bundle.
+- The Axon page wears the app's engraving: its marks are the dithered
+  ornaments in gilt (Ezekiel's wheels for the GPU, the quill for the
+  events, the four living creatures for the four models, the lamp, the
+  winged eye), foliate rules part its sections, the whitepaper stands under
+  a cross fleury, and the loss curve's fill is an ordered dither.
 - The Lab opens on a front page and nothing else: the plate filling the
   window, the rose and title over it, and the rooms in the margin. The
   translations to train on head the Training room.
