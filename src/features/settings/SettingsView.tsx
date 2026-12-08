@@ -492,6 +492,27 @@ function You() {
 
 // ── VII. About ─────────────────────────────────────────────────────────────
 
+/**
+ * Children mounted after the opening frames, one idle moment per turn. About
+ * holds a model's figures, a glass relic and a page of dithered marks; built
+ * all at once they stall the frame in which the tree opens. The space is held
+ * meanwhile so the page does not jump.
+ */
+function WhenIdle({ turn, minHeight, children }: { turn: number; minHeight: string; children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let left = turn;
+    let id = 0;
+    const idle = (fn: () => void) =>
+      typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(fn, { timeout: 800 }) : (globalThis.setTimeout(fn, 120) as unknown as number);
+    const cancel = (n: number) => (typeof window.cancelIdleCallback === "function" ? window.cancelIdleCallback(n) : globalThis.clearTimeout(n as never));
+    const step = () => (--left > 0 ? (id = idle(step)) : setReady(true));
+    id = idle(step);
+    return () => cancel(id);
+  }, [turn]);
+  return ready ? <>{children}</> : <div aria-hidden style={{ minHeight }} />;
+}
+
 function About() {
   const study = useStudy();
   return (
@@ -527,10 +548,14 @@ function About() {
       </div>
     </Group>
     <Group id="kjv-model" title="The KJV model">
-      <KjvModel />
+      <WhenIdle turn={1} minHeight="32rem">
+        <KjvModel />
+      </WhenIdle>
     </Group>
     <Group id="axon" title="Axon">
-      <AxonShowcase />
+      <WhenIdle turn={2} minHeight="60rem">
+        <AxonShowcase />
+      </WhenIdle>
     </Group>
     </>
   );

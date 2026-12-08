@@ -145,6 +145,25 @@ export async function corpusText(id: string, opts: { grouped?: boolean } = {}): 
 /** Sub Rosa's corpus (docs/SUBROSA.md): the Goetia's catalogue of spirits, for a model that invents new ones. */
 export const GOETIA_CORPUS = "goetia";
 
+export interface CorpusStats { sizeBytes: number; charCount: number; wordCount: number; tokenCount: number; vocabSize: number }
+
+// Measuring a text walks all four million letters of it a few times (about
+// 90 ms for a Bible), and the bundled texts never change, so each is
+// measured once. Settings, About, The KJV model asks for the KJV alone.
+const statsCache = new Map<string, Promise<CorpusStats>>();
+export function corpusStats(id: string): Promise<CorpusStats> {
+  let p = statsCache.get(id);
+  if (!p) {
+    p = corpusText(id).then(({ text }) => ({
+      sizeBytes: new TextEncoder().encode(text).length, charCount: text.length, wordCount: text.split(/\s+/).length,
+      tokenCount: text.length, vocabSize: new Set(text).size,
+    }));
+    p.catch(() => statsCache.delete(id));
+    statsCache.set(id, p);
+  }
+  return p;
+}
+
 export const bundledCorpus: Record<string, (args?: Record<string, unknown>) => Promise<unknown>> = {
   async corpus_list() {
     const { listTranslations } = await import("./bible");
@@ -152,23 +171,14 @@ export const bundledCorpus: Record<string, (args?: Record<string, unknown>) => P
     const sources = [...(await listTranslations()), goetia];
     return Promise.all(
       sources.map(async (m) => {
-        const text = await corpusText(m.id).then((c) => c.text, () => null);
-        if (text === null) return null;
-        return {
-          id: m.id, name: m.name, language: m.language, license: m.licence, verified: true, hasUrl: false, downloaded: true,
-          sizeBytes: new TextEncoder().encode(text).length, charCount: text.length, wordCount: text.split(/\s+/).length,
-          tokenCount: text.length, vocabSize: new Set(text).size,
-        };
+        const stats = await corpusStats(m.id).catch(() => null);
+        if (!stats) return null;
+        return { id: m.id, name: m.name, language: m.language, license: m.licence, verified: true, hasUrl: false, downloaded: true, ...stats };
       }),
     ).then((list) => list.filter(Boolean));
   },
   async corpus_status(args) {
-    const { text } = await corpusText(String(args?.version ?? "kjv"));
-    return {
-      downloaded: true, sizeBytes: new TextEncoder().encode(text).length,
-      charCount: [...text].length, wordCount: text.split(/\s+/).length,
-      tokenCount: [...text].length, vocabSize: new Set(text).size,
-    };
+    return { downloaded: true, ...(await corpusStats(String(args?.version ?? "kjv"))) };
   },
   async corpus_preview(args) {
     return (await corpusText(String(args?.version ?? "kjv"))).text.slice(0, 1600);

@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { Panel } from "@nexis/design";
-import { bundledCorpus } from "@/lib/backend";
+import { bundledCorpus, corpusStats } from "@/lib/backend";
 import { Reading, ScaleField, TypeCase } from "@/features/lab/corpus/Figures";
 
 interface Corpus {
@@ -29,8 +29,9 @@ export function KjvModel() {
   const [sample, setSample] = useState<string>();
   useEffect(() => {
     let live = true;
-    (bundledCorpus.corpus_list() as Promise<Corpus[]>).then(
-      (all) => live && setKjv(all.find((t) => t.id === "kjv") ?? null),
+    // The KJV alone, measured once and kept (corpusStats), not every shelf.
+    corpusStats("kjv").then(
+      (st) => live && setKjv({ id: "kjv", name: "King James Version", ...st }),
       () => live && setKjv(null),
     );
     (bundledCorpus.corpus_preview({ version: "kjv" }) as Promise<string>).then((s) => live && setSample(s), () => {});

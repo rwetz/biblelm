@@ -116,6 +116,7 @@ The first installer release with the 2.3 changes.
 
 ### Fixed
 
+- Opening Settings, About no longer stutters. The KJV model page measures the KJV alone instead of every shelf, each text is measured once and kept (`corpusStats`, also used by the Lab's corpus list), and the KJV model and Axon pages are built in idle moments after the tree opens, with their space held. Long tasks on open fell from about 1.9 s to under 0.4 s; the worst frame from about 1 s to under 0.2 s.
 - Release builds fetch the library and Moby-Dick from a second Gutenberg
   mirror when preparing offline study data.
 
