@@ -1,0 +1,6 @@
+/* The comparison page's stylesheet: the app's own, and the folders the
+   versions live in named outright, so a dev server started before they
+   existed still generates their classes. */
+@import "../styles.css";
+@source "./";
+@source "../glass";

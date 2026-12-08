@@ -146,7 +146,8 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
               )}
               {groups.map(([group, items], gi) => (
                 <section key={group || "_"} className="mb-1">
-                  <m.p
+                  {/* A div, not a p: the group's mark is a dithered canvas in a div. */}
+                  <m.div
                     className="flex items-center gap-2 px-2 pb-1 pt-2 text-micro font-semibold uppercase tracking-[0.18em] text-muted-foreground"
                     initial={reduced ? false : { opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -154,7 +155,7 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
                   >
                     {GROUP_ORNAMENT[group] && <Ornament name={GROUP_ORNAMENT[group]} className="h-4" reveal={false} />}
                     {group}
-                  </m.p>
+                  </m.div>
                   {items.map(({ c, indices }) => {
                     i++;
                     const k = i;

@@ -77,6 +77,31 @@ nexis-design `docs/APP-FINDINGS.md` (BibleLM findings 1, 7, 8).
    table like the one above: each glass component, where it goes, or why not.
    Add the rule and a template of the table to the kit's AGENTS.md.
 
+## Comparative versioning
+
+Each step from 2 on is built twice before it goes into its page: two real
+versions side by side, one marked as preferred, on one page
+(`pnpm dev`, then **/compare.html**; `src/compare`, never built into the
+app). The versions are the components in `src/glass`, so the one chosen goes
+in as it is. The tactic is the user's, named 2026-12-08, and is to become a
+nexis-design practice (to be discussed further).
+
+| # | Component | A | B | Preferred |
+|---|---|---|---|---|
+| 1 | Look | `LookCapsule` | `LookEdges` | A |
+| 2 | Home search | `SearchField` | `SearchPane` | A |
+| 3 | Gallery tiles | `GalleryCard` | `GalleryPlain` | A |
+| 4 | Gallery pages | `GalleryDots` | `GalleryPager` | B |
+| 5 | Where you are (Read) | `ReadCrumbs` | `ReadPill` | A |
+| 6 | Text size (Read) | `SizeStepper` | `SizeSlider` | A |
+| 7 | Atlas tools | `AtlasFloat` | `AtlasShelf` | B |
+| 8 | The palette | `SpotlightPalette` | today's `Palette` | B (keep today's) |
+| 9 | A run in progress | `RunCard` | `RunPill` | B |
+| 10 | Textured glass | `LeadedWindow` | `ReededWindow` | A |
+| 11 | The Office | `OfficeAccordion` | `OfficeList` | B |
+
+Waiting on the user's picks; then each goes into its page, one step at a time.
+
 ## Order
 
 One at a time, each checked in the app before the next:

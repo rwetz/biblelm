@@ -269,7 +269,7 @@ function MapFurniture({ milesPer100px }: { milesPer100px: number }) {
   );
 }
 
-function EngravedMap({ land, places, selected, onSelect }: { land: Land; places: Place[]; selected?: Place; onSelect: (p: Place) => void }) {
+export function EngravedMap({ land, places, selected, onSelect }: { land: Land; places: Place[]; selected?: Place; onSelect: (p: Place) => void }) {
   const W = 1000, H = 640;
   const at = useMemo(() => project(land, W, H), [land]);
   // Open on the Holy Land; zoom out for Egypt, Mesopotamia and Paul's journeys.

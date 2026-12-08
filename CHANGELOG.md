@@ -8,6 +8,7 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- Comparative versioning for glass: `/compare.html` under `pnpm dev` (never built into the app) shows every glass component the plan puts in, in two versions side by side over BibleLM's own art (paintings, dithered heroes, the engraved map, today's Office), one marked as preferred and why. The versions are real components in `src/glass` (Look, Home search, Gallery tiles and pages, Read's place and text size, Atlas tools, a Spotlight palette, a run in progress, textured glass, the Office), ready to go into their pages once chosen. `EngravedMap` is exported from the Atlas for it.
 - The Lab's rooms are a glass dock (`RoomDock`): each room's dithered mark on a glass tile that swells toward the pointer, the open room's mark lit (inked in the accent, with a glow of it), its tile like the others, the dock's corners concentric with the tiles', its name and gist on a glass label on hover. It stands upright in the right margin, on the front page and in the working rooms alike (the plate and the working column leave it 9rem), and lies under the title only on a narrow window. Glass over the picture whether window glass is on or not. Replaces the contents column (`Contents.tsx`, removed).
 - Pages load when first opened: Search, Topics, the Atlas, the Gallery,
   Daily, Notebooks, the Lab, Settings and the cabinet are each their own
@@ -117,6 +118,7 @@ The first installer release with the 2.3 changes.
 
 ### Fixed
 
+- The command palette's group headings were paragraphs holding a dithered mark (a div), which React reported as invalid nesting; they are divs now.
 - Developer mode's plate slider reaches the woodcuts. It walked plate numbers, so positions 242 to 259 matched nothing (the woodcuts are numbered from 1001); it now walks the list, and the sidebar is still pinned by the plate's own number.
 - Window glass shows more of the painting the clearer it is set. The page pane follows the glass level and the Glass slider (it was a fixed half-opaque sheet, which hid most of what Clear lets through), and the painting is blurred less on Clear (1.25rem) and more on Frosted (4rem) than on Regular and Tinted (3rem).
 - The Glass setting's swatch is striped in the page's own inks (accent, ink, muted) instead of the kit's terminal magenta, cyan and yellow.
