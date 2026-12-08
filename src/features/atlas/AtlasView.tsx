@@ -17,7 +17,8 @@ import { useIndex, useTranslation } from "@/lib/hooks";
 import { useStudy } from "@/store/study";
 import { DataMissing } from "@/features/read/ReadView";
 import { useAtlas } from "./VerseAtlas";
-import { Choice, SearchField } from "@/app/controls";
+import { SearchField } from "@/app/controls";
+import { AtlasShelf } from "@/glass/AtlasTools";
 import { PageMark } from "@/art/SidebarArt";
 import { Sections } from "@/app/Sections";
 import { useStill } from "@/lib/power";
@@ -181,16 +182,9 @@ function Places({ t, index, places, initial }: { t: Translation; index: VerseInd
           window keeps the cartouche and compass off the places they would cover. */}
       <div className="relative min-w-0 flex-1 [container-type:size]">
         {land ? <EngravedMap land={land} places={shown} selected={place} onSelect={(p) => setSel(p.id)} /> : <div className="grid h-full place-items-center"><Spinner /></div>}
-        <div className="absolute left-4 top-4 flex gap-2">
-          <SearchField size="sm" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a place" className="w-52 bg-card/90 backdrop-blur-sm" />
-          <Choice
-            size="sm"
-            label="Places named in a book"
-            value={bookFilter}
-            onChange={setBookFilter}
-            options={[{ value: "", label: "Every book" }, ...books.map((b) => ({ value: b.osis, label: b.name }))]}
-            className="w-40 bg-card/90 backdrop-blur-sm"
-          />
+        {/* Finding and filtering on one glass shelf in the corner: less glass over the engraving. */}
+        <div className="absolute left-4 top-4">
+          <AtlasShelf query={q} onQuery={setQ} book={bookFilter} onBook={setBookFilter} books={books} />
         </div>
         {land && <Ornament name="compass" className="pointer-events-none absolute bottom-10 right-6 w-[min(6rem,16cqmin)] text-muted-foreground opacity-80" />}
         <p className="pointer-events-none absolute bottom-3 left-4 text-caption text-muted-foreground">

@@ -24,11 +24,13 @@ export interface PlaceProps {
   book: string;
   chapter: number;
   onPick: (what: Part) => void;
+  className?: string;
 }
 
-export function ReadCrumbs({ translation, book, chapter, onPick }: PlaceProps) {
+export function ReadCrumbs({ translation, book, chapter, onPick, className }: PlaceProps) {
   return (
     <GlassBreadcrumb
+      className={className}
       label="Where you are"
       items={[
         { id: "translation", label: translation },

@@ -27,6 +27,7 @@ import {
 import { Heptagram } from "@/art/Art";
 import { useTrafficLights } from "./titleBar";
 import { Palette } from "./Palette";
+import { SpotlightPalette } from "@/glass/SpotlightPalette";
 import { Welcome } from "./Welcome";
 import { SidebarArt, SidebarOrnament } from "@/art/SidebarArt";
 import { formatRef, SHELVES } from "@/lib/canon";
@@ -198,6 +199,7 @@ export default function App() {
   const go = useStudy((s) => s.go);
   const subRosa = useStudy((s) => s.subRosa);
   const [palette, setPalette] = useState(false);
+  const { glassChrome } = useTheme();
   useEffect(() => preloadWhenIdle(Object.values(LAZY)), []);
   const narrow = useNarrow();
   const trafficLights = useTrafficLights();
@@ -319,7 +321,13 @@ export default function App() {
       </div>
       <Status />
       <Look />
-      <Palette open={palette} onOpenChange={setPalette} commands={commands} />
+      {/* Under window glass the palette is the kit's Spotlight, one pane of liquid glass;
+          without it, BibleLM's own (docs/GLASS-PLAN.md, comparative versioning 8). */}
+      {glassChrome === "off" ? (
+        <Palette open={palette} onOpenChange={setPalette} commands={commands} />
+      ) : (
+        <SpotlightPalette open={palette} onOpenChange={setPalette} commands={commands} />
+      )}
       <Welcome />
     </div>
     </QuickActions>

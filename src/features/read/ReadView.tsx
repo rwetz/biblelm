@@ -31,6 +31,11 @@ import { EVANGELIST, ORNAMENTS } from "@/art/ornaments";
 import { BookPicker } from "./BookPicker";
 import { TranslationPicker } from "./TranslationPicker";
 import { VersePanel } from "./VersePanel";
+import { ReadCrumbs } from "@/glass/ReadHeader";
+import { SizeHud, SizeStepper } from "@/glass/TextSize";
+
+/** Which of the toolbar's pickers is open; the crumbs over a frontispiece open them too. */
+type Picker = "book" | "translation" | null;
 
 
 /** Move a chapter forward or back, across books, within the enabled shelves. */
@@ -71,6 +76,8 @@ export function toggleVersePanel() {
 
 export function ReadView() {
   const { translation, parallel, location, shelves, face, textSize, columns, selected, selection, interlinear, read, select, pick, set } = useStudy();
+  // Which picker is open, held here so the crumbs over a frontispiece can open the toolbar's.
+  const [picker, setPicker] = useState<Picker>(null);
   const ids = useMemo(() => [translation, ...parallel.filter((p) => p !== translation)], [translation, parallel]);
   const [ts, error] = useTranslations(ids);
   const main = ts?.[0];
@@ -122,11 +129,11 @@ export function ReadView() {
   return (
     <div className="@container/reader relative flex min-h-0 flex-1" data-reading-face={face} style={{ ["--scripture-size" as string]: `${textSize / 16}rem` }}>
       <div className="@container flex min-w-0 flex-1 flex-col">
-        <ReaderToolbar t={main} bookId={bookId} />
+        <ReaderToolbar t={main} bookId={bookId} picker={picker} onPicker={setPicker} />
         {/* The text and what sits in it stay still; the toolbar above is glass (Nexis R6.17). */}
         <GlassScope glass={false}>
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
-          {chapterPaintings.length > 0 && <Frontispiece key={`${bookId}.${location.chapter}`} paintings={chapterPaintings} />}
+          {chapterPaintings.length > 0 && <Frontispiece key={`${bookId}.${location.chapter}`} paintings={chapterPaintings} place={{ translation: main.sourceOf(bookId).abbr, book: bookName(bookId), chapter: location.chapter }} onPicker={setPicker} />}
           <article
             className="mx-auto px-(--gutter) pb-24 pt-(--page-top)"
             style={{ maxWidth: columnsOf(ts!, bookId).length > 1 ? "none" : columns ? "68rem" : "42rem" }}
@@ -174,6 +181,8 @@ export function ReadView() {
         </div>
         </GlassScope>
       </div>
+      {/* The size, shown over the text for a moment as it changes. */}
+      <SizeHud value={textSize} className="pointer-events-none absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2" />
       {selected && selection.length > 0 && <VersePanel refSel={selected} verses={selection} translations={ts!} onClose={() => select(null)} shelves={shelves} onNavigate={(r) => read(r, { select: true })} onSetParallel={(p) => set({ parallel: p })} />}
     </div>
   );
@@ -200,7 +209,7 @@ function BookHead({ bookId, plates }: { bookId: string; plates: ReturnType<typeo
  * middle, dissolving into the page above the chapter title. Several (Matthew
  * 26 has three) take turns by the dots under the caption.
  */
-function Frontispiece({ paintings }: { paintings: Painting[] }) {
+function Frontispiece({ paintings, place, onPicker }: { paintings: Painting[]; place: { translation: string; book: string; chapter: number }; onPicker: (p: Picker) => void }) {
   const [i, setI] = useState(0);
   const openLook = useStudy((s) => s.openLook);
   const read = useStudy((s) => s.read);
@@ -208,6 +217,8 @@ function Frontispiece({ paintings }: { paintings: Painting[] }) {
   return (
     <div className="relative">
       <DitherHero hero={p} height="clamp(15rem, 54vh, 40rem)" width="72rem" fadeFrom={62} caption={false} />
+      {/* Where you are, on glass over the painting; a crumb opens its picker. */}
+      <ReadCrumbs {...place} onPick={(what) => what !== "chapter" && onPicker(what)} className="absolute left-(--gutter) top-3 z-10" />
       <div className="relative z-10 mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-(--gutter) text-center text-xs text-muted-foreground">
         <button type="button" className="font-garamond text-sm italic text-foreground hover:underline" onClick={() => openLook({ kind: "painting", id: p.id })}>
           {p.title}
@@ -451,14 +462,15 @@ function Parallel({ ts, bookId, chapter, picked, onPick }: { ts: Translation[]; 
   );
 }
 
-function ReaderToolbar({ t, bookId }: { t: Translation; bookId: string }) {
-  const { location, shelves, translation, parallel, columns, selected, interlinear, read, set } = useStudy();
+function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId: string; picker: Picker; onPicker: (p: Picker) => void }) {
+  const { location, shelves, translation, parallel, columns, selected, interlinear, textSize, read, set } = useStudy();
+  const opens = (which: Exclude<Picker, null>) => ({ open: picker === which, onOpenChange: (o: boolean) => onPicker(o ? which : null) });
   const [catalog] = useCatalog();
   const books = t.books().filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
 
   return (
     <Toolbar className="min-w-0 gap-1 overflow-hidden border-b border-border/60 px-3 @xl:gap-2">
-      <BookPicker t={t} books={books} bookId={bookId} chapter={location.chapter} onGo={(b, c) => read({ book: b, chapter: c, verse: 0 })} />
+      <BookPicker t={t} books={books} bookId={bookId} chapter={location.chapter} onGo={(b, c) => read({ book: b, chapter: c, verse: 0 })} {...opens("book")} />
       <Tooltip>
         <TooltipTrigger asChild>
           <Button variant="ghost" size="icon-sm" className="hidden @md:inline-flex" aria-label="Previous chapter" onClick={() => chapterStep(-1)}><Icon name="chevron-left" /></Button>
@@ -472,7 +484,10 @@ function ReaderToolbar({ t, bookId }: { t: Translation; bookId: string }) {
         <TooltipContent>Next chapter ( ] )</TooltipContent>
       </Tooltip>
       <ToolbarSpacer />
-      <TranslationPicker catalog={catalog ?? []} source={t.sourceOf(bookId)} value={translation} onChange={(id) => set({ translation: id })} />
+      <TranslationPicker catalog={catalog ?? []} source={t.sourceOf(bookId)} value={translation} onChange={(id) => set({ translation: id })} {...opens("translation")} />
+      <div className="hidden @3xl:flex">
+        <SizeStepper value={textSize} onChange={(px) => set({ textSize: px })} hud={false} />
+      </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant={parallel.length ? "secondary" : "ghost"} size="sm" aria-label="Parallel">

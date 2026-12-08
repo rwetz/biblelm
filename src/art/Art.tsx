@@ -557,6 +557,7 @@ export function DitherHero({
   minShown,
   foot = "0px",
   children,
+  inPlate,
 }: {
   hero?: HeroArt;
   className?: string;
@@ -583,6 +584,8 @@ export function DitherHero({
    */
   foot?: string;
   children?: React.ReactNode;
+  /** Laid over the picture's own window, wherever it sits: decoration only (never text), such as the Lab's leaded window. */
+  inPlate?: React.ReactNode;
 }) {
   const mode = useStudy((s) => s.illustrations);
   const show = hero && mode === "full";
@@ -636,6 +639,11 @@ export function DitherHero({
           className={cn("absolute inset-y-0 w-full", place)}
           style={box}
         />
+      )}
+      {show && art && inPlate && (
+        <div className={cn("absolute inset-y-0 w-full", place)} style={box}>
+          {inPlate}
+        </div>
       )}
       {show && art && caption && (
         // The credit hangs under the picture's own right edge, not the band's.

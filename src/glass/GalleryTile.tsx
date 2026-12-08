@@ -19,7 +19,9 @@
 import { cn, GlassBadge, GlassButton, GlassCard, GlassPageControl, GlassToolbar, GlassToolbarButton, LiquidGlass } from "@nexis/design";
 
 export interface TileProps {
-  src: string;
+  src?: string;
+  /** In place of src: a picture drawn some other way (an engraving). */
+  media?: React.ReactNode;
   title: string;
   byline: string;
   passage?: string;
@@ -33,15 +35,17 @@ const Picture = ({ src, focus = [50, 40] }: Pick<TileProps, "src" | "focus">) =>
   <img src={src} alt="" loading="lazy" className="size-full object-cover" style={{ objectPosition: `${focus[0]}% ${focus[1]}%` }} />
 );
 
-export function GalleryCard({ src, title, byline, passage, focus, onLook, className }: TileProps) {
+export function GalleryCard({ src, media, title, byline, passage, focus, onLook, className }: TileProps) {
   return (
     <GlassCard
       className={cn("h-72", className)}
-      media={<Picture src={src} focus={focus} />}
+      media={media ?? <Picture src={src!} focus={focus} />}
       title={<span className="font-garamond text-lg">{title}</span>}
       subtitle={<span className="font-garamond italic">{byline}</span>}
       action={<GlassButton size="sm" icon="expand" aria-label={`Look at ${title}`} onClick={onLook} />}
     >
+      {/* The whole picture opens it too, for the pointer; the button on the glass is the one you tab to. */}
+      <button type="button" tabIndex={-1} aria-hidden onClick={onLook} className="absolute inset-0 -z-[5] cursor-pointer" />
       {passage && <GlassBadge className="absolute left-3 top-3">{passage}</GlassBadge>}
     </GlassCard>
   );
@@ -50,7 +54,7 @@ export function GalleryCard({ src, title, byline, passage, focus, onLook, classN
 export function GalleryPlain({ src, title, byline, passage, focus, onLook, className }: TileProps) {
   return (
     <button type="button" onClick={onLook} aria-label={`Look at ${title}`} className={cn("group relative h-72 overflow-hidden rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
-      <Picture src={src} focus={focus} />
+      <Picture src={src!} focus={focus} />
       <LiquidGlass
         variant="clear"
         className="absolute inset-x-2 bottom-2 translate-y-2 rounded-xl px-3 py-2 opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"

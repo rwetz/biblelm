@@ -27,27 +27,40 @@ export interface SizeProps {
 /** Shown for a moment after each change. */
 export function useHudShown(value: number, ms = 1200) {
   const [shown, setShown] = useState(false);
-  const first = useRef(true);
+  // Only a change shows it: compared with the last value, not "skip the first
+  // run", which StrictMode's second run would defeat (it flashed on opening).
+  const last = useRef(value);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (last.current === value) return;
+    last.current = value;
     setShown(true);
+  }, [value]);
+  // Hidden a moment after the last change; each change starts the wait again.
+  useEffect(() => {
+    if (!shown) return;
     const t = setTimeout(() => setShown(false), ms);
     return () => clearTimeout(t);
-  }, [value, ms]);
+  }, [shown, value, ms]);
   return shown;
 }
 
 const percent = (px: number) => Math.round(((px - SIZES.min) / (SIZES.max - SIZES.min)) * 100);
 
-export function SizeStepper({ value, onChange, hudClassName }: SizeProps & { hudClassName?: string }) {
+/**
+ * The HUD alone, for a page that sets it over its own text (the stepper may
+ * sit in glass, whose backdrop filter would hold a fixed HUD inside it). It
+ * shows for any change, from the stepper, the palette or a key.
+ */
+export function SizeHud({ value, className }: { value: number; className?: string }) {
   const shown = useHudShown(value);
+  return <GlassHud visible={shown} icon="text" value={percent(value)} label="Text size" className={className} />;
+}
+
+export function SizeStepper({ value, onChange, hud = true, hudClassName, className }: SizeProps & { hud?: boolean; hudClassName?: string; className?: string }) {
   return (
     <>
-      <GlassStepper label="Text size" value={value} onValueChange={onChange} min={SIZES.min} max={SIZES.max} format={(n) => `${n} px`} />
-      <GlassHud visible={shown} icon="text" value={percent(value)} label="Text size" className={hudClassName} />
+      <GlassStepper label="Text size" value={value} onValueChange={onChange} min={SIZES.min} max={SIZES.max} format={(n) => `${n} px`} className={className} />
+      {hud && <SizeHud value={value} className={hudClassName} />}
     </>
   );
 }

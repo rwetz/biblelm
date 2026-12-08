@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { Button, Icon } from "@nexis/design";
+import { GlassChip } from "@nexis/design";
 import { DitherHero, heroArt, useHeroes } from "@/art/Art";
 import { roseHero, seasonalHero } from "@/lib/art";
 import { formatRef, parseOsis, type Ref } from "@/lib/canon";
 import { useCatalog } from "@/lib/hooks";
 import { useStudy } from "@/store/study";
-import { QueryReading } from "@/features/search/JevReading";
-import { SearchField } from "@/app/controls";
+import { useQueryReading } from "@/features/search/JevReading";
+import { SearchField } from "@/glass/HomeSearch";
 
 // A year of well-loved verses, one a day (the list is references only; the
 // words come from whichever translation you read). Home no longer shows it;
@@ -28,7 +28,8 @@ export function verseOfTheDay(date = new Date()): Ref {
 
 /**
  * Home is one screen: the season's plate whole, as large as the window allows,
- * and the search card set across its foot, half on the picture and half below.
+ * and the search set across its foot on glass (a field, and under it how the
+ * query reads and where you were, as chips), half on the picture and half below.
  * `FOOT` is the room kept under the picture for that lower half and the
  * picture's credit, which hangs under the card (a narrow plate is no wider
  * than the card, so the credit cannot sit at the picture's own edge).
@@ -46,38 +47,30 @@ export function HomeView() {
   const [catalog] = useCatalog();
   const [q, setQ] = useState("");
   const abbr = catalog?.find((c) => c.id === translation)?.abbr;
+  const sense = useQueryReading(q);
+  const r = sense.reading;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <DitherHero hero={hero} height="auto" width="100%" minShown={1} fadeFrom={90} foot={FOOT} caption={false} className="min-h-[26rem] flex-1">
         <div className="mt-auto flex flex-col items-center px-6 pb-2">
-          <form
-            className="w-full max-w-2xl"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (q.trim()) searchFor(q.trim());
-            }}
+          <SearchField
+            value={q}
+            onValueChange={setQ}
+            onSearch={searchFor}
+            readings={sense.on}
+            reading={r ? [r.choice, Math.max(0.1, r.probabilities[r.choice] ?? 0)] : undefined}
           >
-            <div className="rounded-2xl border border-border bg-card p-2 shadow-sm">
-              <SearchField size="lg" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the Scriptures, or type a reference" className="bg-transparent hover:bg-transparent focus-within:bg-transparent" />
-              <QueryReading query={q} className="px-2" />
-              <div className="flex items-center gap-2 px-2 pb-1 pt-1 text-xs text-muted-foreground">
-                <button type="button" onClick={() => go("settings")} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-muted">
-                  <Icon name="document" size="xs" /> {abbr ?? "…"}
-                </button>
-                {history[0] && (
-                  <button type="button" onClick={() => read(history[0])} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-muted">
-                    <Icon name="bookmark-add" size="xs" /> Continue {formatRef(history[0])}
-                  </button>
-                )}
-                <span className="flex-1" />
-                <Button type="submit" variant="brand" size="icon-sm" aria-label="Search" disabled={!q.trim()}>
-                  <Icon name="arrow-right" />
-                </Button>
-              </div>
-            </div>
-          </form>
-          <p className="mt-2 h-4 w-full max-w-2xl text-right font-garamond text-xs italic text-muted-foreground">{hero && heroArt(hero).credit}</p>
+            <GlassChip icon="document" onClick={() => go("settings")}>
+              {abbr ?? "…"}
+            </GlassChip>
+            {history[0] && (
+              <GlassChip icon="bookmark-add" onClick={() => read(history[0])}>
+                Continue {formatRef(history[0])}
+              </GlassChip>
+            )}
+          </SearchField>
+          <p className="mt-2 h-4 w-full max-w-xl text-right font-garamond text-xs italic text-muted-foreground">{hero && heroArt(hero).credit}</p>
         </div>
       </DitherHero>
     </div>

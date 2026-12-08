@@ -1,16 +1,18 @@
 // Look: one picture, the whole window, with the passage it shows beside it.
 // The old practice of praying with a picture (visio divina) asks only this:
 // look, read, look again. Paintings are kept as painted, dissolving into the
-// page only at their edges; Doré's plates stay engravings.
+// page only at their edges; Doré's plates stay engravings. The furniture sits
+// on glass at the picture's foot (LookCapsule), so its middle and edges stay
+// clear; the passage keeps its own column beside it.
 
 import { useEffect, useMemo } from "react";
-import { Button, Icon, Tooltip, TooltipContent, TooltipTrigger } from "@nexis/design";
 import { Engraving, Painting, paintingShadow, usePaintings, usePlates } from "@/art/Art";
 import { byBibleOrder, paintingCredit, paintingUrl, plateCredit, type Painting as PaintingData, type Plate } from "@/lib/art";
 import { formatRef, type Ref } from "@/lib/canon";
 import { useTranslation } from "@/lib/hooks";
 import { VerseText } from "@/features/read/ReadView";
 import { useStudy } from "@/store/study";
+import { LookCapsule } from "@/glass/LookChrome";
 
 /** Everything Look can step through, in Bible order: paintings first in a chapter, then plates. */
 export function useLookList(): { kind: "painting" | "plate"; item: PaintingData | Plate }[] {
@@ -54,10 +56,7 @@ export function Look() {
   const verses = t && ref ? t.range(ref) : [];
   const painting = cur.kind === "painting" ? (cur.item as PaintingData) : null;
   const plate = cur.kind === "plate" ? (cur.item as Plate) : null;
-  const go = (step: number) => {
-    const next = same[(pos + step + same.length) % same.length];
-    openLook({ kind: next.kind, id: next.item.id });
-  };
+  const byline = painting ? paintingCredit(painting) : plate ? plateCredit(plate) : "";
 
   return (
     <div role="dialog" aria-modal aria-label={`Look: ${cur.item.title}`} className="fixed inset-0 z-50 flex bg-background text-foreground">
@@ -86,33 +85,19 @@ export function Look() {
             </div>
           )
         )}
+        <LookCapsule
+          title={cur.item.title}
+          byline={byline}
+          passage={ref ? formatRef(ref) : undefined}
+          index={pos}
+          count={same.length}
+          onIndex={(i) => openLook({ kind: same[i].kind, id: same[i].item.id })}
+          onOpenPassage={ref ? () => { openLook(null); read(ref, { select: true }); } : undefined}
+          onClose={() => openLook(null)}
+        />
       </div>
       <aside className="flex w-[26rem] shrink-0 flex-col border-l border-border/60 bg-card/50">
-        <header className="flex items-center gap-1 px-4 pt-3">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Previous" onClick={() => go(-1)}>
-                <Icon name="chevron-left" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Previous ( ← )</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Next" onClick={() => go(1)}>
-                <Icon name="chevron-right" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Next ( → )</TooltipContent>
-          </Tooltip>
-          <span className="flex-1 text-center text-xs text-muted-foreground">
-            {pos + 1} of {same.length}
-          </span>
-          <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={() => openLook(null)}>
-            <Icon name="close" />
-          </Button>
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-(--gutter) pb-8 pt-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-(--gutter) pb-8 pt-8">
           <h2 className="font-garamond text-3xl leading-tight">{cur.item.title}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {painting ? (

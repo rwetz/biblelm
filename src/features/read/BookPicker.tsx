@@ -27,6 +27,8 @@ export function BookPicker({
   bookId,
   chapter,
   onGo,
+  open: openProp,
+  onOpenChange,
 }: {
   t: Translation;
   /** The books on the enabled shelves, in canonical order. */
@@ -34,8 +36,13 @@ export function BookPicker({
   bookId: string;
   chapter: number;
   onGo: (book: string, chapter: number) => void;
+  /** Open from elsewhere too (the crumbs over a frontispiece). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = openProp ?? own;
+  const setOpen = onOpenChange ?? setOwn;
   const [picked, setPicked] = useState<string | null>(null);
   const have = new Set(books);
   const extra = books.filter((b) => !LISTED.has(b));

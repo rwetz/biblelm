@@ -4,17 +4,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Icon, SectionLabel, Spinner, cn } from "@nexis/design";
-import { DitherHero, Ornament, usePaintings } from "@/art/Art";
+import { DitherHero, usePaintings } from "@/art/Art";
 import { paintingCredit, paintingForDay, paintingUrl } from "@/lib/art";
 import type { Translation } from "@/lib/bible";
 import { formatRef, parseOsis, type Ref } from "@/lib/canon";
 import { isDue, preview, type Card, type Grade } from "@/lib/fsrs";
 import { lessonRef, loadLectionary, officeFor, psalmRef, type Lectionary } from "@/lib/lectionary";
+import { OfficeList, type OfficePart } from "@/glass/OfficeParts";
 import { PLANS, planDay, planDays, portionLabel, todayISO } from "@/lib/plans";
 import { useTranslation } from "@/lib/hooks";
 import { useNotebooks } from "@/store/notebooks";
 import { useStudy } from "@/store/study";
-import { VerseText } from "@/features/read/ReadView";
+import { VerseText } from "@/features/read/ReadView";
 import { PageMark } from "@/art/SidebarArt";
 
 export function DailyView() {
@@ -34,18 +35,21 @@ export function DailyView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <DitherHero hero={band} height="clamp(11rem, 30vh, 17rem)" clearLeft fadeFrom={42} caption={false}>
-        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-end px-(--gutter) pb-5">
+      <DitherHero hero={band} height={lect ? "clamp(20rem, 46vh, 28rem)" : "clamp(11rem, 30vh, 17rem)"} clearLeft fadeFrom={42} caption={false}>
+        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-wrap items-end justify-between gap-x-8 gap-y-4 px-(--gutter) pb-5">
+          <div>
           <h1 className="flex items-center gap-3 font-blackletter text-5xl"><PageMark page="daily" />Daily</h1>
           <p className="mt-1 font-garamond text-lg italic text-muted-foreground">
             {date}
             {office?.label ? ` · ${office.label}` : ""}
           </p>
+          </div>
+          {/* The day's psalms and lessons on one pane of glass over the painting, a line each. */}
+          <Office lect={lect} />
         </div>
       </DitherHero>
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-(--gutter) pb-20 pt-6 md:grid-cols-[1fr_18rem]">
         <div className="space-y-10">
-          <Office lect={lect} />
           <Plans t={t} />
           <ByHeart t={t} />
         </div>
@@ -57,57 +61,42 @@ export function DailyView() {
   );
 }
 
-function RefButton({ label, r }: { label: string; r: Ref | null }) {
-  const read = useStudy((s) => s.read);
-  return (
-    <button type="button" disabled={!r} onClick={() => r && read(r, { select: !!r.verse })} className="rounded-md px-1.5 py-0.5 text-left font-garamond text-[1.0625rem] hover:bg-muted disabled:opacity-60">
-      {label}
-    </button>
-  );
-}
-
 function Office({ lect }: { lect: Lectionary | null | undefined }) {
+  const read = useStudy((s) => s.read);
   if (lect === undefined) return <Spinner />;
   if (lect === null) return <p className="text-sm text-muted-foreground">The lectionary is not built yet: run <code>node scripts/data/daily.mjs</code>.</p>;
   const { year, day, holy } = officeFor(lect);
   const e = holy ?? day;
   if (!e) return null;
   const NAMES: Record<string, string> = { first: "First lesson", second: "Second lesson", gospel: "Gospel" };
+  const refs = new Map<string, Ref | null>();
+  const psalms = (ps: readonly string[]) => ps.map((p) => (refs.set(`Psalm ${p}`, psalmRef(p)), `Psalm ${p}`));
+  const lesson = (v: string) => (refs.set(v, lessonRef(v)), v);
+  const parts: OfficePart[] = [
+    { id: "morning", name: "Morning psalms", passages: psalms(e.psalms.morning) },
+    { id: "evening", name: "Evening psalms", passages: psalms(e.psalms.evening) },
+    ...Object.entries(e.lessons).map(([k, v]) => ({ id: k, name: NAMES[k] ?? k, passages: [lesson(v)] })),
+    ...Object.entries(e.evening ?? {}).map(([k, v]) => ({ id: `e${k}`, name: "Evening", passages: [lesson(v)] })),
+  ];
   return (
-    <section>
-      <div className="flex items-baseline gap-3">
-        <h2 className="font-garamond text-3xl">The Daily Office</h2>
-        <span className="text-xs text-muted-foreground">Year {year === 1 ? "One" : "Two"}</span>
-      </div>
-      {e.title && <p className="mt-1 font-garamond text-lg italic">{e.title}</p>}
-      <div className="mt-4 grid gap-6 sm:grid-cols-2">
-        <div>
-          <SectionLabel className="flex items-center gap-2"><Ornament name="sun" className="h-5" /> Morning psalms</SectionLabel>
-          <div className="mt-1 flex flex-wrap gap-1">{e.psalms.morning.map((p) => <RefButton key={p} label={`Psalm ${p}`} r={psalmRef(p)} />)}</div>
-          <SectionLabel className="mt-4 flex items-center gap-2"><Ornament name="lamp" className="h-5" /> Evening psalms</SectionLabel>
-          <div className="mt-1 flex flex-wrap gap-1">{e.psalms.evening.map((p) => <RefButton key={p} label={`Psalm ${p}`} r={psalmRef(p)} />)}</div>
-        </div>
-        <div>
-          <SectionLabel>Lessons</SectionLabel>
-          <div className="mt-1 space-y-1">
-            {Object.entries(e.lessons).map(([k, v]) => (
-              <div key={k} className="flex items-baseline gap-2">
-                <span className="w-24 shrink-0 text-xs text-muted-foreground">{NAMES[k] ?? k}</span>
-                <RefButton label={v} r={lessonRef(v)} />
-              </div>
-            ))}
-            {e.evening &&
-              Object.entries(e.evening).map(([k, v]) => (
-                <div key={`e${k}`} className="flex items-baseline gap-2">
-                  <span className="w-24 shrink-0 text-xs text-muted-foreground">Evening</span>
-                  <RefButton label={v} r={lessonRef(v)} />
-                </div>
-              ))}
-          </div>
-        </div>
-      </div>
-      <p className="mt-3 text-xs text-muted-foreground">From the Daily Office Lectionary of the 1979 Book of Common Prayer.</p>
-    </section>
+    <OfficeList
+      className="w-[min(100%,24rem)]"
+      parts={parts}
+      onRead={(label) => {
+        const r = refs.get(label);
+        if (r) read(r, { select: !!r.verse });
+      }}
+      head={
+        <>
+          <p className="flex items-baseline gap-2">
+            <span className="font-garamond text-xl">The Daily Office</span>
+            <span className="text-caption text-foreground/70">Year {year === 1 ? "One" : "Two"}</span>
+          </p>
+          {e.title && <p className="font-garamond text-sm italic text-foreground/80">{e.title}</p>}
+        </>
+      }
+      foot="From the Daily Office Lectionary of the 1979 Book of Common Prayer."
+    />
   );
 }
 

@@ -24,12 +24,21 @@ import { INTENTS } from "@/features/search/JevReading";
 export interface SearchProps {
   /** Which way the query reads, and how sure: [intent id, 0..1]. */
   reading?: [string, number];
-  translation: string;
+  /** Show the four readings at all (only while Jev is on). Default true. */
+  readings?: boolean;
+  translation?: string;
   onSearch: (q: string) => void;
+  /** The query, when the page holds it (it reads it as it is typed). */
+  value?: string;
+  onValueChange?: (q: string) => void;
+  /** More glass chips after the readings: the translation, where you were. */
+  children?: React.ReactNode;
 }
 
-function useQuery(onSearch: (q: string) => void) {
-  const [q, setQ] = useState("");
+function useQuery(onSearch: (q: string) => void, value?: string, onValueChange?: (q: string) => void) {
+  const [own, setOwn] = useState("");
+  const q = value ?? own;
+  const setQ = (v: string) => (onValueChange ? onValueChange(v) : setOwn(v));
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (q.trim()) onSearch(q.trim());
@@ -37,8 +46,8 @@ function useQuery(onSearch: (q: string) => void) {
   return { q, setQ, submit };
 }
 
-export function SearchField({ reading, translation, onSearch }: SearchProps) {
-  const { q, setQ, submit } = useQuery(onSearch);
+export function SearchField({ reading, readings = true, translation, onSearch, value, onValueChange, children }: SearchProps) {
+  const { q, setQ, submit } = useQuery(onSearch, value, onValueChange);
   return (
     <form onSubmit={submit} className="flex w-full max-w-xl flex-col items-center gap-3">
       <GlassField
@@ -51,23 +60,26 @@ export function SearchField({ reading, translation, onSearch }: SearchProps) {
         end={<GlassToolbarButton type="submit" icon="arrow-right" aria-label="Search" className="-mr-3 h-8 min-w-8" disabled={!q.trim()} />}
       />
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {INTENTS.map(([id, label, sigil]) => {
-          const on = reading?.[0] === id;
-          return (
-            <GlassChip key={id} selected={on} className="gap-1.5">
-              <Sigil name={sigil} size={16} level={on ? reading![1] : 0.35} />
-              {label}
-            </GlassChip>
-          );
-        })}
-        <GlassBadge>{translation}</GlassBadge>
+        {readings &&
+          INTENTS.map(([id, label, sigil]) => {
+            const on = reading?.[0] === id;
+            // A reading, not a control: it shows how the query is taken.
+            return (
+              <GlassChip key={id} selected={on} tabIndex={-1} aria-pressed={undefined} className="pointer-events-none gap-1.5">
+                <Sigil name={sigil} size={16} level={on ? reading![1] : 0.35} />
+                {label}
+              </GlassChip>
+            );
+          })}
+        {translation && <GlassBadge>{translation}</GlassBadge>}
+        {children}
       </div>
     </form>
   );
 }
 
-export function SearchPane({ reading, translation, onSearch }: SearchProps) {
-  const { q, setQ, submit } = useQuery(onSearch);
+export function SearchPane({ reading, translation, onSearch, value, onValueChange }: SearchProps) {
+  const { q, setQ, submit } = useQuery(onSearch, value, onValueChange);
   return (
     <form onSubmit={submit} className="w-full max-w-xl">
       <LiquidGlass variant="regular" className="flex flex-col gap-2 rounded-2xl p-3">

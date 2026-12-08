@@ -14,7 +14,7 @@
 // B, OfficeList: every part at once on one regular glass pane, a line each,
 // the whole day readable at a glance.
 
-import { GlassAccordion, GlassButton, LiquidGlass } from "@nexis/design";
+import { cn, GlassAccordion, GlassButton, LiquidGlass } from "@nexis/design";
 
 export interface OfficePart {
   id: string;
@@ -46,9 +46,24 @@ export function OfficeAccordion({ parts, onRead }: { parts: readonly OfficePart[
   );
 }
 
-export function OfficeList({ parts, onRead }: { parts: readonly OfficePart[]; onRead: (passage: string) => void }) {
+export function OfficeList({
+  parts,
+  onRead,
+  head,
+  foot,
+  className,
+}: {
+  parts: readonly OfficePart[];
+  onRead: (passage: string) => void;
+  /** Above the parts, on the same glass: the day's name. */
+  head?: React.ReactNode;
+  /** Under them: where the readings come from. */
+  foot?: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <LiquidGlass variant="regular" className="w-80 rounded-2xl p-2">
+    <LiquidGlass variant="regular" className={cn("w-80 rounded-2xl p-2", className)}>
+      {head && <div className="px-2 pb-1 pt-1">{head}</div>}
       <ul className="divide-y divide-(--glass-edge)">
         {parts.map((p) => (
           <li key={p.id} className="flex items-baseline justify-between gap-3 px-2 py-2">
@@ -63,6 +78,7 @@ export function OfficeList({ parts, onRead }: { parts: readonly OfficePart[]; on
           </li>
         ))}
       </ul>
+      {foot && <div className="px-2 pb-1 pt-1 text-caption text-foreground/70">{foot}</div>}
     </LiquidGlass>
   );
 }

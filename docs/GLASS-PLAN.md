@@ -86,31 +86,33 @@ app). The versions are the components in `src/glass`, so the one chosen goes
 in as it is. The tactic is the user's, named 2026-12-08, and is to become a
 nexis-design practice (to be discussed further).
 
-| # | Component | A | B | Preferred |
-|---|---|---|---|---|
-| 1 | Look | `LookCapsule` | `LookEdges` | A |
-| 2 | Home search | `SearchField` | `SearchPane` | A |
-| 3 | Gallery tiles | `GalleryCard` | `GalleryPlain` | A |
-| 4 | Gallery pages | `GalleryDots` | `GalleryPager` | B |
-| 5 | Where you are (Read) | `ReadCrumbs` | `ReadPill` | A |
-| 6 | Text size (Read) | `SizeStepper` | `SizeSlider` | A |
-| 7 | Atlas tools | `AtlasFloat` | `AtlasShelf` | B |
-| 8 | The palette | `SpotlightPalette` | today's `Palette` | B (keep today's) |
-| 9 | A run in progress | `RunCard` | `RunPill` | B |
-| 10 | Textured glass | `LeadedWindow` | `ReededWindow` | A |
-| 11 | The Office | `OfficeAccordion` | `OfficeList` | B |
+| # | Component | A | B | Preferred | Chosen |
+|---|---|---|---|---|---|
+| 1 | Look | `LookCapsule` | `LookEdges` | A | A |
+| 2 | Home search | `SearchField` | `SearchPane` | A | A |
+| 3 | Gallery tiles | `GalleryCard` | `GalleryPlain` | A | A |
+| 4 | Gallery pages | `GalleryDots` | `GalleryPager` | B | B |
+| 5 | Where you are (Read) | `ReadCrumbs` | `ReadPill` | A | A |
+| 6 | Text size (Read) | `SizeStepper` | `SizeSlider` | A | A |
+| 7 | Atlas tools | `AtlasFloat` | `AtlasShelf` | B | B |
+| 8 | The palette | `SpotlightPalette` | today's `Palette` | B (keep today's) | **A** |
+| 9 | A run in progress | `RunCard` | `RunPill` | B | B |
+| 10 | Textured glass | `LeadedWindow` | `ReededWindow` | A | A |
+| 11 | The Office | `OfficeAccordion` | `OfficeList` | B | B |
 
-Waiting on the user's picks; then each goes into its page, one step at a time.
+Chosen 2026-12-08: the preferred version throughout, except the palette,
+where the user chose the Spotlight. All are in their pages (Order, 2 to 7).
+The versions not chosen stay in `src/glass` for the comparison page.
 
 ## Order
 
 One at a time, each checked in the app before the next:
 
 1. [x] The Lab's rooms as a `GlassDock`. As built: `RoomDock` (src/app/RoomDock.tsx), the kit's dock in BibleLM's hand, because `GlassDock` takes stock icons only, has no current item and lies flat only (APP-FINDINGS BibleLM 9). It stands upright in the right margin (on the front page and in the working rooms), lying flat only on a narrow window; the open room's mark is lit (not its tile, not a dot), and the dock's corners are concentric with the tiles'.
-2. [ ] Look: `GlassToolbar`, `GlassSidebar`, `GlassPageControl`.
-3. [ ] Home: `GlassField` and `GlassChip` over the hero.
-4. [ ] Gallery: `GlassCard`, `GlassBadge`, `GlassPageControl`.
-5. [ ] Read: `GlassBreadcrumb` over the frontispiece, `GlassStepper` and `GlassHud` for text size.
-6. [ ] Atlas: `GlassToolbar` and `GlassSegmented` over the map.
-7. [ ] The palette as `GlassSpotlight` under glass; `GlassProgress` on the Lab plate; one `GlassBlock`.
+2. [x] Look: `GlassToolbar`, `GlassSidebar`, `GlassPageControl`. As built: `LookCapsule`, the caption on a glass pane at the picture's foot and one glass toolbar (previous, open the passage, next, close) under the place in the set, dots up to a dozen and "5 of 36" past it. The passage keeps its own column beside the picture (not a `GlassSidebar`: it is reading, and stays solid); its old header is gone.
+3. [x] Home: `GlassField` and `GlassChip` over the hero. As built: `SearchField`, held by the page; the four readings show as glass chips only while Jev is on, and the translation and "Continue" are chips after them.
+4. [x] Gallery: `GlassCard`, `GlassBadge`, `GlassPageControl`. As built: `GalleryCard` for paintings and engravings alike (a print tinted as an engraving is), the whole picture opening Look; the pages as `GalleryPager` ("Page 1 of 3"), not dots.
+5. [x] Read: `GlassBreadcrumb` over the frontispiece, `GlassStepper` and `GlassHud` for text size. As built: `ReadCrumbs` over a chapter's painting, a crumb opening the toolbar's own picker (the pickers can now be opened from outside); `SizeStepper` in the toolbar on a wide reader; `SizeHud` over the text, shown for any change (stepper, palette, keys), set apart from the stepper because a glass toolbar's backdrop filter would hold a fixed HUD inside it.
+6. [x] Atlas: `GlassToolbar` and `GlassSegmented` over the map. As built: `AtlasShelf`, the finder and the book menu (a glass dropdown) on one shelf in the map's corner. No segmented control: the map has nothing to switch.
+7. [x] The palette as `GlassSpotlight` under glass; `GlassProgress` on the Lab plate; one `GlassBlock`. As built: `SpotlightPalette` while window glass is on, BibleLM's own palette otherwise; `RunPill` at the head of the Lab's plate while a run is going (the pass, a bar, nothing more); `LeadedWindow` set in the plate's upper left, through `DitherHero`'s new `inPlate` slot so it sits on the picture wherever the picture is. Also the Office as `OfficeList` on glass over Daily's painting (the "maybe" row), the day's name above it and the lectionary's source under it.
 8. [ ] Nexis: the Glass setting (presets, Custom, tint colour, texture and where), tokens, the coverage rule. Then BibleLM takes the new setting.

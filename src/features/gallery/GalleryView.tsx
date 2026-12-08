@@ -1,9 +1,10 @@
 // The Gallery: every picture in the app, in Bible order, each opening in Look
 // beside the passage it shows. Paintings appear as painted (thumbnails, no
-// dots); Doré's plates as engravings.
+// dots); Doré's plates as engravings. Each sits in a glass card, its title on
+// the glass at its foot; the pages turn on a glass toolbar that says where you
+// are in words.
 
 import { useMemo, useRef, useState } from "react";
-import { Button, Icon, cn } from "@nexis/design";
 import { DitherHero, Engraving, usePaintings, usePlates } from "@/art/Art";
 import { byBibleOrder, pagePainting, paintingCredit, paintingUrl, plateCredit, type Painting, type Plate } from "@/lib/art";
 import { bookName, formatRef } from "@/lib/canon";
@@ -11,6 +12,7 @@ import { useStudy } from "@/store/study";
 import { PageMark } from "@/art/SidebarArt";
 import { Sections } from "@/app/Sections";
 import { Choice, SearchField } from "@/app/controls";
+import { GalleryCard, GalleryPager } from "@/glass/GalleryTile";
 
 type Show = "paintings" | "plates";
 const PAGE_SIZE = 12;
@@ -93,37 +95,32 @@ function GalleryCollection({ items, label }: { items: (Painting | Plate)[]; labe
             {filtered.length ? `${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length} ${filtered.length === 1 ? label.slice(0, -1) : label}` : `No ${label} found`}
           </p>
           {pages > 1 && (
-            <nav aria-label="Gallery pages" className="flex items-center gap-2 text-ui tabular-nums">
-              <Button size="icon-sm" variant="ghost" aria-label="Previous gallery page" disabled={current === 1} onClick={() => step(current - 1)}><Icon name="chevron-left" /></Button>
-              <span>{current} / {pages}</span>
-              <Button size="icon-sm" variant="ghost" aria-label="Next gallery page" disabled={current === pages} onClick={() => step(current + 1)}><Icon name="chevron-right" /></Button>
-            </nav>
+            <GalleryPager page={current - 1} pages={pages} onPage={(p) => step(p + 1)} />
           )}
         </div>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-x-4 gap-y-5 pt-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-4 pt-4">
         {filtered.slice(start, start + PAGE_SIZE).map((it) => {
           const painting = "medium" in it ? it : null;
           return (
-            <button
+            <GalleryCard
               key={it.id}
-              type="button"
-              onClick={() => openLook({ kind: painting ? "painting" : "plate", id: it.id })}
-              className="gallery-card group min-w-0 self-start rounded-md text-left focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <span className="grid aspect-[4/3] place-items-center overflow-hidden rounded-md bg-muted/50">
-                {painting ? (
-                  <img src={paintingUrl(painting.thumb)} alt="" loading="lazy" decoding="async" className={cn("gallery-picture size-full object-contain", !painting.colour && "engraving")} />
-                ) : (
-                  <Engraving plate={it as Plate} size="thumb" className="size-full object-contain" />
-                )}
-              </span>
-              <span className="mt-2 block font-garamond text-base leading-tight group-hover:underline">{it.title}</span>
-              <span className="mt-0.5 block text-caption text-muted-foreground">
-                {painting ? paintingCredit(painting) : plateCredit(it as Plate)}
-                {it.ref && <> · {formatRef(it.ref)}</>}
-              </span>
-            </button>
+              className="h-64"
+              src={painting ? paintingUrl(painting.thumb) : undefined}
+              focus={painting ? [painting.focusX, painting.focusY] : undefined}
+              media={
+                !painting ? (
+                  <Engraving plate={it as Plate} size="thumb" className="size-full object-cover" />
+                ) : painting.colour ? undefined : (
+                  // A print among the paintings is tinted with the theme, as an engraving is.
+                  <img src={paintingUrl(painting.thumb)} alt="" loading="lazy" decoding="async" className="engraving size-full object-cover" style={{ objectPosition: `${painting.focusX}% ${painting.focusY}%` }} />
+                )
+              }
+              title={it.title}
+              byline={painting ? paintingCredit(painting) : plateCredit(it as Plate)}
+              passage={it.ref ? formatRef(it.ref) : undefined}
+              onLook={() => openLook({ kind: painting ? "painting" : "plate", id: it.id })}
+            />
           );
         })}
       </div>

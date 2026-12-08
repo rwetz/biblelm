@@ -5,8 +5,25 @@ import { useState } from "react";
 import { Button, Icon, Popover, PopoverContent, PopoverTrigger, cn } from "@nexis/design";
 import type { TranslationMeta } from "@/lib/bible";
 
-export function TranslationPicker({ catalog, value, source, onChange }: { catalog: TranslationMeta[]; value: string; source?: TranslationMeta; onChange: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
+export function TranslationPicker({
+  catalog,
+  value,
+  source,
+  onChange,
+  open: openProp,
+  onOpenChange,
+}: {
+  catalog: TranslationMeta[];
+  value: string;
+  source?: TranslationMeta;
+  onChange: (id: string) => void;
+  /** Open from elsewhere too (the crumbs over a frontispiece). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [own, setOwn] = useState(false);
+  const open = openProp ?? own;
+  const setOpen = onOpenChange ?? setOwn;
   const current = source ?? catalog.find((t) => t.id === value);
   const languages = [...new Set(catalog.map((t) => t.language))];
   return (
