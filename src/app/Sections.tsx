@@ -2,8 +2,8 @@
 // what is there, and a dithered ornament in place of an icon. The open one is
 // inked: its numeral in the accent, its ornament fully resolved, a line of
 // drifting dots under it. Used wherever a page switches between views (the
-// Topics, the Atlas, the Gallery). Contents.tsx is the column form, for a
-// picture's margin (the Lab's rooms).
+// Topics, the Atlas, the Gallery). RoomDock.tsx is the glass dock form,
+// over a picture (the Lab's rooms).
 
 import { cn } from "@nexis/design";
 import { Ornament } from "@/art/Art";

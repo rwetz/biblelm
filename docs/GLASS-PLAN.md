@@ -81,7 +81,7 @@ nexis-design `docs/APP-FINDINGS.md` (BibleLM findings 1, 7, 8).
 
 One at a time, each checked in the app before the next:
 
-1. [ ] The Lab's rooms as a `GlassDock`.
+1. [x] The Lab's rooms as a `GlassDock`. As built: `RoomDock` (src/app/RoomDock.tsx), the kit's dock in BibleLM's hand, because `GlassDock` takes stock icons only, has no current item and lies flat only (APP-FINDINGS BibleLM 9). On the front page it lies on the plate's foot, centred as the plate is; in a working room it stands upright in the right margin.
 2. [ ] Look: `GlassToolbar`, `GlassSidebar`, `GlassPageControl`.
 3. [ ] Home: `GlassField` and `GlassChip` over the hero.
 4. [ ] Gallery: `GlassCard`, `GlassBadge`, `GlassPageControl`.
