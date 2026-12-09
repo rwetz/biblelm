@@ -40,6 +40,7 @@ import { StudySheetsView } from "./StudySheetsView";
 import { NoteBody } from "./NoteBody";
 import { SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
+import { onPageRequest } from "@/lib/pageEvents";
 
 const label = (osis: string) => {
   const r = parseOsis(osis);
@@ -56,11 +57,7 @@ function NotebookWorkspace() {
   const { notebooks, active, setActive, loaded, error } = useNotebooks();
   const [creating, setCreating] = useState(false);
   const plate = usePagePlate(PAGE_PLATES.notebooks);
-  useEffect(() => {
-    const open = () => setCreating(true);
-    window.addEventListener("biblelm:new-notebook", open);
-    return () => window.removeEventListener("biblelm:new-notebook", open);
-  }, []);
+  useEffect(() => onPageRequest("biblelm:new-notebook", () => setCreating(true)), []);
   const nb = notebooks.find((b) => b.id === active);
 
   return (

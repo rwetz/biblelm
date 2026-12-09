@@ -2,7 +2,11 @@
 
 > **After 2.3:** [Axon and BibleLM ML milestones](AXON-ML-PLAN.md)
 > records the Axon-first Lab, model showcase, checkpoint comparisons and
-> passage connections. Managed provisioning awaits compatible release assets.
+> passage connections.
+>
+> **2.4:** the Lab's GPT was removed (training, generation, inspection,
+> Python, Axon). The Lab is its three lessons; see the as-built note in
+> [ML.md](ML.md).
 
 **Complete.** Every milestone below has shipped (M12 was dropped), the last of
 them in v2.1.0, published 2026-10-25. New work starts from

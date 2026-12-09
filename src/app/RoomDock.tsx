@@ -104,10 +104,14 @@ export function RoomDock<Id extends string>({
             type="button"
             aria-label={s.name}
             aria-current={on ? "page" : undefined}
-            onClick={() => onChange(s.id)}
+            // Chosen, the room opens under the pointer: put the label away so it does not sit over the page.
+            onClick={() => {
+              setNamed(null);
+              onChange(s.id);
+            }}
             onKeyDown={(e) => step(e, i)}
-            onPointerEnter={() => setNamed(s.id)}
-            onFocus={() => setNamed(s.id)}
+            onPointerMove={() => named !== s.id && setNamed(s.id)}
+            onFocus={(e) => e.currentTarget.matches(":focus-visible") && setNamed(s.id)}
             onBlur={() => setNamed(null)}
             className="group/dock relative grid place-items-center outline-none"
           >

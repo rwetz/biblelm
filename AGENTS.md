@@ -30,8 +30,10 @@ touching:
    drops fields (`migrate` in `src/store/notebooks.ts`); a shape change bumps
    `VERSION` with a migration and a test.
 4. **Public domain (or CC-BY, credited) only**, provenance recorded.
-5. **Study features need no Python and no backend.** Python is for the Lab;
-   Rust only stores notes and makes the one opt-in network call (Jev).
+5. **No Python and no backend.** Rust only stores notes, keeps the window's
+   place and makes the one opt-in network call (Jev). The Lab's GPT, and
+   with it Python and Axon, was removed in 2.4; do not bring a generative
+   model back without asking.
 
 ## Layout
 
@@ -41,15 +43,14 @@ src/
   art/Art.tsx       Engraving, PlateFigure, CornerPlate, DitherHero, ornaments
   features/         home, read (+VersePanel), search, topics (+map, structure,
                     words, links, echoes), atlas, gallery, look, daily, notebooks,
-                    lab (corpus, training, inference, model, inside, lessons), settings,
+                    lab (lessons: Zipf, Bible codes, retrieval), settings,
                     cabinet (Sub Rosa's page and library reader)
   lib/              canon (shelves), bible (verse store, companion texts), search,
                     xrefs (graph), topics, studies, semantic (+ worker), suffix
                     (+ worker), words, els, atlas, interlinear, lectionary,
                     plans, fsrs, jev, art, library, companions, backend
   store/            study (prefs + place), notebooks (your notes)
-src-tauri/src/      lib.rs (Lab workers, paths), study.rs (notes, export, Jev)
-python/biblelm/     the Lab: GPT, training, generation, ONNX, inspect_model
+src-tauri/src/      lib.rs (window, power, menu), study.rs (notes, export, Jev)
 scripts/data|art/   offline builders (pnpm data); outputs are git-ignored
 ```
 
@@ -88,7 +89,6 @@ scripts/data|art/   offline builders (pnpm data); outputs are git-ignored
 pnpm data                 # once, to build the static data (see docs/DATA.md)
 pnpm typecheck && pnpm test
 pnpm dev                  # the whole study app runs in a browser
-python -m pytest python   # with PYTHONPATH unset; pytest.ini sets it
 cargo check -j 2          # in src-tauri, at low priority
 ```
 

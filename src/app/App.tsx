@@ -33,10 +33,8 @@ import { Welcome } from "./Welcome";
 import { SidebarArt, SidebarOrnament } from "@/art/SidebarArt";
 import { formatRef, SHELVES } from "@/lib/canon";
 import { useCatalog } from "@/lib/hooks";
-import { refreshGpuInfo } from "@/lib/gpu";
-import { toast } from "sonner";
-import { useAppStore, type TrainMetric } from "@/store/appStore";
-import { lab, listen } from "@/lib/backend";
+import { listen } from "@/lib/backend";
+import { sendToPage } from "@/lib/pageEvents";
 import { setSaverMode, watchPower } from "@/lib/power";
 import { HomeView } from "@/features/home/HomeView";
 import { ReadView, chapterStep, toggleVersePanel } from "@/features/read/ReadView";
@@ -222,7 +220,7 @@ export default function App() {
   useEffect(() => {
     const find = () => {
       go("search");
-      setTimeout(() => window.dispatchEvent(new CustomEvent("biblelm:focus-search")), 60);
+      sendToPage("biblelm:focus-search");
     };
     const run: Record<string, () => void> = {
       settings: () => go("settings"),
@@ -260,28 +258,8 @@ export default function App() {
 
   useEffect(() => {
     loadNotes();
-    void lab.engines().then(({ axonText }) => { if (!axonText) return refreshGpuInfo(); }, () => refreshGpuInfo());
   }, [loadNotes]);
 
-  useEffect(() => {
-    const events = [
-      listen<{ token: string }>("inference:token", ({ payload }) => useAppStore.getState().appendInferenceOutput(payload.token)),
-      listen("inference:complete", () => useAppStore.getState().setIsGenerating(false)),
-      listen<TrainMetric>("train:metric", ({ payload }) => useAppStore.getState().addTrainMetric(payload)),
-      listen("train:complete", () => useAppStore.getState().setTrainStatus("completed")),
-      listen("train:stopped", () => useAppStore.getState().setTrainStatus("idle")),
-      listen<{ message: string }>("train:error", ({ payload }) => {
-        useAppStore.getState().setTrainStatus("error");
-        toast.error("Training failed", { description: payload.message });
-      }),
-      listen<{ phase: string; device?: string }>("train:status", ({ payload }) => {
-        if (payload.phase === "start" && payload.device) useAppStore.getState().setTrainDevice(payload.device);
-        if (payload.phase === "paused") useAppStore.getState().setTrainStatus("paused");
-        if (payload.phase === "resumed") useAppStore.getState().setTrainStatus("running");
-      }),
-    ];
-    return () => events.forEach((event) => { void event.then((stop) => stop()); });
-  }, []);
 
   return (
     <QuickActions history={history} openPalette={() => setPalette(true)}>
@@ -454,9 +432,9 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       { id: "next-ch", label: "Next chapter", group: "Read", icon: "chevron-right", shortcut: "]", run: () => chapterStep(1) },
       { id: "prev-ch", label: "Previous chapter", group: "Read", icon: "chevron-left", shortcut: "[", run: () => chapterStep(-1) },
       { id: "verse-panel", label: study.selected ? "Hide the verse panel" : "Show the verse panel", group: "Read", icon: "info", shortcut: "P", keywords: ["notes", "cross references", "sidebar"], run: () => { if (study.page !== "read") study.go("read"); toggleVersePanel(); } },
-      { id: "motif-trail", label: "Follow a motif through Scripture", group: "Study", icon: "nodes", keywords: ["trail", "motif", "theme", "wilderness", "covenant", "thread"], run: () => { study.go("topics"); setTimeout(() => window.dispatchEvent(new CustomEvent("biblelm:topics-tab", { detail: "trails" })), 60); } },
+      { id: "motif-trail", label: "Follow a motif through Scripture", group: "Study", icon: "nodes", keywords: ["trail", "motif", "theme", "wilderness", "covenant", "thread"], run: () => { study.go("topics"); sendToPage("biblelm:topics-tab", "trails"); } },
       { id: "like-unlike", label: "Search like one verse, unlike another", group: "Study", icon: "sparkle", keywords: ["example", "counterexample", "meaning", "contrast", "semantic"], run: () => { study.openWalk(study.selected ?? study.location); setTimeout(() => document.getElementById("topics-contrast")?.scrollIntoView({ block: "center" }), 120); } },
-      ...(study.page === "read" && study.selected ? [{ id: "verse-connections", label: "Show passage connections", group: "Read", icon: "nodes" as const, run: () => setTimeout(() => window.dispatchEvent(new Event("biblelm:verse-connections")), 60) }] : []),
+      ...(study.page === "read" && study.selected ? [{ id: "verse-connections", label: "Show passage connections", group: "Read", icon: "nodes" as const, run: () => sendToPage("biblelm:verse-connections") }] : []),
       { id: "interlinear", label: study.interlinear ? "Read without the Hebrew and Greek" : "Read interlinear (Hebrew and Greek)", group: "Read", icon: "text", keywords: ["greek", "hebrew", "original", "strongs"], run: () => { study.set({ interlinear: !study.interlinear }); if (study.page !== "read") study.go("read"); } },
       { id: "look-today", label: "Look: today's painting", group: "Art", icon: "image", keywords: ["caravaggio", "rembrandt", "visio divina", "gallery"], run: async () => { const p = paintingForDay(study.subRosa ? [...paintingsCache, ...(await loadRosePaintings())] : paintingsCache); if (p) study.openLook({ kind: "painting", id: p.id }); } },
       { id: "columns", label: study.columns ? "Read in one column" : "Read in two columns", group: "Read", icon: "split-vertical", run: () => study.set({ columns: !study.columns }) },
@@ -521,7 +499,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
         id: "print-study-sheet", label: "Print or save study sheet as PDF", group: "Notebooks", icon: "document" as const,
         run: () => { window.dispatchEvent(new Event("biblelm:print-study-sheet")); },
       }] : []),
-      { id: "nb-new", label: "New notebook", group: "Notebooks", icon: "add", run: () => { study.go("notebooks"); window.dispatchEvent(new CustomEvent("biblelm:new-notebook")); } },
+      { id: "nb-new", label: "New notebook", group: "Notebooks", icon: "add", run: () => { study.go("notebooks"); sendToPage("biblelm:new-notebook"); } },
       ...notebooks.map((b) => ({ id: `nb-${b.id}`, label: `Open notebook: ${b.title}`, group: "Notebooks", icon: "note" as const, run: () => { setActive(b.id); study.go("notebooks"); } })),
     ];
     // Every setting, by its label on the Settings page: the palette opens the
@@ -534,7 +512,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       keywords,
       run: () => {
         study.go("settings");
-        setTimeout(() => window.dispatchEvent(new CustomEvent("biblelm:setting", { detail: label })), 120);
+        sendToPage("biblelm:setting", label);
       },
     });
     // From the settings tree (src/features/settings/sections.ts), all but
@@ -542,13 +520,13 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     const settings: PaletteCommand[] = SETTINGS.flatMap((c) =>
       c.groups.filter((g) => g.id !== "art").flatMap((g) => g.settings.map((x) => setting(x.label, [...(x.keywords ?? []), c.label.toLowerCase()]))),
     );
-    const lab: PaletteCommand[] = ([["home", "Front page"], ["corpus", "Translations to train on"], ["train", "Training"], ["model", "Model portrait (Axon)"], ["generate", "Generate from the model"], ["inside", "Inside the model"], ["lessons", "Lessons"], ["retrieval", "Retrieval workshop"]] as const satisfies readonly (readonly [LabPlace, string])[]).map(([t, name]) => ({
+    const lab: PaletteCommand[] = ([["home", "Front page"], ["zipf", "Zipf's law"], ["codes", "The Bible codes, honestly"], ["retrieval", "Retrieval workshop"]] as const satisfies readonly (readonly [LabPlace, string])[]).map(([t, name]) => ({
       id: `lab-${t}`,
       label: `Lab: ${name}`,
       group: "Lab",
       icon: "brain" as const,
-      keywords: t === "retrieval" ? ["search", "benchmark", "meaning", "topic", "compare", "recall"] : t === "model" ? ["axon", "showcase", "gpt", "checkpoint", "weights", "run"] : ["gpt", "model", "machine", "train"],
-      run: () => { study.go("lab"); setTimeout(() => window.dispatchEvent(new CustomEvent("biblelm:lab-tab", { detail: t })), 60); },
+      keywords: t === "retrieval" ? ["search", "benchmark", "meaning", "topic", "compare", "recall"] : t === "codes" ? ["els", "equidistant", "moby-dick", "chance"] : t === "zipf" ? ["word frequency", "rank", "statistics"] : ["lessons", "machine"],
+      run: () => { study.go("lab"); sendToPage("biblelm:lab-tab", t); },
     }));
     const layout: PaletteCommand[] = [
       { id: "back", label: "Back", group: "Navigate", icon: "chevron-left", shortcut: fmtShortcut(MOD_KEY, "["), run: history.back },
@@ -556,7 +534,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       { id: "sidebar", label: study.sidebarFolded ? "Unfold the sidebar" : "Fold the sidebar to icons", group: "Appearance", icon: "sidebar-left", shortcut: fmtShortcut(MOD_KEY, "\\"), keywords: ["collapse", "hide", "nav", "room"], run: () => study.set({ sidebarFolded: !study.sidebarFolded }) },
       { id: "compact", label: study.compact ? "Roomier spacing" : "Compact spacing", group: "Appearance", icon: "zoom-out", keywords: ["density", "small screen", "laptop", "margins", "tight"], run: () => study.set({ compact: !study.compact }) },
     ];
-    const labToggle: PaletteCommand = { id: "lab-toggle", label: study.showLab ? "Hide the Lab from the sidebar" : "Show the Lab in the sidebar", group: "Lab", icon: "brain", keywords: ["machine", "gpt", "simpler", "study only"], run: () => study.set({ showLab: !study.showLab }) };
+    const labToggle: PaletteCommand = { id: "lab-toggle", label: study.showLab ? "Hide the Lab from the sidebar" : "Show the Lab in the sidebar", group: "Lab", icon: "brain", keywords: ["machine", "lessons", "simpler", "study only"], run: () => study.set({ showLab: !study.showLab }) };
     const welcome: PaletteCommand = { id: "welcome", label: "Show the welcome again", group: "Settings", icon: "info", keywords: ["name", "first start", "intro"], run: () => study.set({ welcomed: false }) };
     const rose: PaletteCommand = subRosa
       ? { id: "subrosa-off", label: "Come out from under the rose", group: "Appearance", icon: "contrast", keywords: ["sub rosa", "leave", "normal", "light"], run: () => setSubRosa(false) }

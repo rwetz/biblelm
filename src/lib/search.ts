@@ -1,13 +1,14 @@
 // Deterministic search: references, counts and phrase finding over a loaded
-// translation. A port of python/biblelm/search.py (the Ask grammar) that works
+// translation. The Ask grammar (first written in Python for the old Lab); it works
 // on any translation and respects canon shelves. No model is involved: rules
 // and arithmetic stay in code.
 
 import { foldAccents, type Translation, type Verse } from "./bible";
-import { book, bookName, formatRef, parseRef, resolveBook, type Ref, type Shelf } from "./canon";
+import { book, bookName, formatRef, parseRef, parseRefs, resolveBook, type Ref, type Shelf } from "./canon";
 
 export type SearchResult =
   | { kind: "passage"; ref: Ref; verses: Verse[] }
+  | { kind: "passages"; passages: { ref: Ref; verses: Verse[] }[]; missing: string[] }
   | { kind: "count_verses"; word: string; count: number; sample: Verse[] }
   | { kind: "word_frequency"; word: string; count: number }
   | { kind: "book_verse_count"; book: string; count: number }
@@ -32,6 +33,11 @@ export function hasWord(word: string, text: string): boolean {
   return wordRe(word).test(text);
 }
 
+/** Whether a query has a word in it (two letters together), so there is a meaning to search: not "((((" or "0:0". */
+export function hasWords(query: string): boolean {
+  return /\p{L}{2,}/u.test(query);
+}
+
 /** Verses containing `word`, split into enabled shelves and the rest. */
 export function find(t: Translation, word: string, shelves: ReadonlySet<Shelf>, limit = 200) {
   const re = wordRe(foldAccents(word));
@@ -54,7 +60,17 @@ export function search(t: Translation, query: string, shelves: ReadonlySet<Shelf
   const verses = t.onShelves(shelves);
   if (!q) return { kind: "no_results", message: "Type a reference, a word or a question." };
 
-  // 1. A reference: "John 3:16", "Ps 23", "1 Cor 13:4-7"
+  // 1. Several references: "1 John 4:8; Rom 8:28"
+  const refs = parseRefs(q);
+  if (refs.length > 1) {
+    const found = refs.map((r) => ({ ref: r, verses: t.hasBook(r.book) ? t.range(r) : [] }));
+    const passages = found.filter((p) => p.verses.length);
+    const missing = found.filter((p) => !p.verses.length).map((p) => formatRef(p.ref));
+    if (passages.length) return { kind: "passages", passages, missing };
+    return { kind: "not_found", message: `None of ${missing.join(", ")} is in the ${t.meta.abbr}.` };
+  }
+
+  // 2. A reference: "John 3:16", "Ps 23", "1 Cor 13:4-7"
   const ref = parseRef(q);
   if (ref) {
     if (!t.hasBook(ref.book)) {

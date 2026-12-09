@@ -1,6 +1,8 @@
 # Axon and BibleLM ML milestones
 
-**Status: integrated in source. Managed provisioning awaits a released Axon build.** BibleLM is the proving ground for Axon's
+**Status: retired in 2.4.** The Lab's GPT was removed, and with it every Axon route; this plan is kept as history. Passage connections, motif trails and the retrieval workshop (A6 and the future-work passes) were study features and stay.
+
+**Former status: integrated in source. Managed provisioning awaits a released Axon build.** BibleLM is the proving ground for Axon's
 local text-model capabilities. Axon becomes the primary Lab engine, while
 study features remain usable offline without Axon, Python, or a backend. The
 machine finds real, referenced passages; generated text stays labelled in the

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markShared, sharedStems, stem } from "./parallels";
+import { markShared, phrases, sharedStems, stem } from "./parallels";
 
 describe("parallel passages", () => {
   it("stems plurals and the -eth ending, not double s", () => {
@@ -19,5 +19,16 @@ describe("parallel passages", () => {
     const runs = markShared(text, sharedStems(text, "Christ our passover lamb is sacrificed for the sins of the world"));
     expect(runs.map((r) => r.text).join("")).toBe(text);
     expect(runs.filter((r) => r.shared).map((r) => r.text)).toEqual(["Lamb", "sin", "world"]);
+  });
+});
+
+describe("phrases", () => {
+  it("keeps three-word runs with a meaningful word, and drops filler", () => {
+    const p = phrases("Jesus said unto her, I am the resurrection, and the life: he that believeth in me");
+    expect(p).toContain("believeth in me");
+    expect(p).toContain("the resurrection and");
+    expect(p).not.toContain("Jesus said unto");
+    expect(p).not.toContain("unto her I");
+    expect(p).not.toContain("I am the");
   });
 });

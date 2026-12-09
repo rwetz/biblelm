@@ -7,7 +7,7 @@
 // is reported apart. Small hand-labelled sets: a smoke check that the questions
 // read sensibly, not a full evaluation.
 
-import { answerQuestions, clauses, JUDGE_QUESTIONS, MODEL, ROUTE_QUESTIONS, VERSE_QUESTIONS, xrefQuestions } from "../../src/lib/jev-contracts.ts";
+import { answerQuestions, clauses, MODEL, ROUTE_QUESTIONS, VERSE_QUESTIONS, xrefQuestions } from "../../src/lib/jev-contracts.ts";
 import { NOTES } from "../../src/lib/notes.ts";
 
 const KEY = process.env.TYPESAFE_API_KEY?.trim();
@@ -72,11 +72,6 @@ const XREFS = [
   { ref: "John 1:14", text: "And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth." },
 ];
 
-const JUDGE: [string, string, "high" | "low"][] = [
-  ["kjv-like", "And it came to pass in those days, that the people went up unto the house of the LORD, and they offered burnt offerings before the altar, and they rejoiced with great joy.", "high"],
-  ["word salad", "And the hath unto saying wherefore the of LORD came, and thee ye be be wrath sheep the went to and.", "low"],
-];
-
 const pct = (xs: number[], p: number) => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(p * xs.length))];
 const row = (name: string, ms: number[], extra = "") =>
   console.log(`${name.padEnd(22)} n=${String(ms.length).padStart(3)}  p50 ${pct(ms, 0.5).toFixed(0).padStart(4)} ms  p95 ${pct(ms, 0.95).toFixed(0).padStart(4)} ms  max ${Math.max(...ms).toFixed(0).padStart(4)} ms  ${extra}`);
@@ -121,16 +116,6 @@ for (let run = 0; run < Math.max(3, RUNS); run++) {
 }
 row(`xref (${XREFS.length} in one call)`, xrefMs, "");
 console.log(`  order: ${order}`);
-
-const judgeMs: number[] = [];
-const judged: string[] = [];
-for (const [name, text, want] of JUDGE) {
-  const r = await ask({ generated: text }, JUDGE_QUESTIONS);
-  judgeMs.push(r.ms);
-  judged.push(`${name} (expect ${want}): style ${r.answers.style?.score?.toFixed(1)}, sense ${r.answers.sense?.score?.toFixed(1)}`);
-}
-row("judge generated", judgeMs, "");
-for (const j of judged) console.log(`  ${j}`);
 
 // Questions: the right note, or the right passage and words, out of a mixed set.
 const ANSWER_SET: { q: string; note?: string; best?: string; passages: [string, string][] }[] = [

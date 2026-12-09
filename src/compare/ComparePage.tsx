@@ -30,7 +30,6 @@ import { LeadedWindow, ReededWindow } from "@/glass/Leaded";
 import { LookCapsule, LookEdges } from "@/glass/LookChrome";
 import { OfficeAccordion, OfficeList, type OfficePart } from "@/glass/OfficeParts";
 import { ReadCrumbs, ReadPill } from "@/glass/ReadHeader";
-import { RunCard, RunPill } from "@/glass/RunProgress";
 import { SizeSlider, SizeStepper } from "@/glass/TextSize";
 import { SpotlightPalette } from "@/glass/SpotlightPalette";
 
@@ -156,7 +155,7 @@ export function ComparePage() {
         </header>
 
         <nav aria-label="Components" className="flex flex-wrap gap-x-5 gap-y-1 font-garamond text-lg">
-          {["Look", "Home search", "Gallery tiles", "Gallery pages", "Where you are", "Text size", "Atlas tools", "The palette", "A run in progress", "Textured glass", "The Office"].map((t, i) => (
+          {["Look", "Home search", "Gallery tiles", "Gallery pages", "Where you are", "Text size", "Atlas tools", "The palette", "Textured glass", "The Office"].map((t, i) => (
             <a key={t} href={`#c${i + 1}`} className="text-muted-foreground hover:text-foreground">
               {i + 1}. {t}
             </a>
@@ -171,7 +170,6 @@ export function ComparePage() {
         <SizePair painting={pick(11)} />
         <AtlasPair land={art.land} places={art.places} />
         <PalettePair hero={hero(2)} />
-        <RunPair hero={hero(4)} />
         <TexturePair hero={hero(1)} />
         <OfficePair painting={today} parts={art.office} />
 
@@ -421,30 +419,6 @@ function PalettePair({ hero }: { hero?: Hero }) {
   );
 }
 
-function RunPair({ hero }: { hero?: Hero }) {
-  const [said, say] = useSaid();
-  const run = { text: "the King James Version", epoch: 3, epochs: 10, percent: 42, onOpen: () => say("Opens the Training room") };
-  const stage = (node: React.ReactNode) => (
-    <>
-      <Stage hero={hero} className="flex h-72 items-end justify-center p-6">
-        {node}
-      </Stage>
-      <Said text={said} />
-    </>
-  );
-  return (
-    <Pair
-      n={9}
-      title="A run in progress"
-      where="on the Lab's front page, over the plate"
-      pick="b"
-      a={{ name: "RunCard", note: "A small regular pane: what it learns, which pass, a glass bar, the way to its room.", render: () => stage(<RunCard {...run} />) }}
-      b={{ name: "RunPill", note: "One glass pill with a thin bar along its foot; the whole pill opens the room.", render: () => stage(<RunPill {...run} />) }}
-      why="The front page is the plate. A run is something to glance at on the way past, and the Training room has the whole story; B says enough and covers the least."
-    />
-  );
-}
-
 function TexturePair({ hero }: { hero?: Hero }) {
   const stage = (node: React.ReactNode) => (
     <Stage hero={hero} className="h-[26rem]">
@@ -453,7 +427,7 @@ function TexturePair({ hero }: { hero?: Hero }) {
   );
   return (
     <Pair
-      n={10}
+      n={9}
       title="Textured glass"
       where="one window set in the side of a plate, decoration only"
       pick="a"
@@ -476,7 +450,7 @@ function OfficePair({ painting, parts }: { painting?: Painting; parts: OfficePar
   );
   return (
     <Pair
-      n={11}
+      n={10}
       title="The Office"
       where="today's psalms and lessons, over today's painting"
       pick="b"

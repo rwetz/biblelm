@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestions, clauses, decideAnswer, decideRerank, decideRoute, genreOf, JUDGE_QUESTIONS, rerankQuestions, routeQuery, VERSE_QUESTIONS, XREF_LEVELS, xrefQuestions } from "./jev";
+import { answerQuestions, clauses, decideAnswer, decideRerank, decideRoute, genreOf, rerankQuestions, routeQuery, VERSE_QUESTIONS, XREF_LEVELS, xrefQuestions } from "./jev";
 
 describe("Jev contracts (pure parts)", () => {
   it("routes only when confident", () => {
@@ -31,11 +31,6 @@ describe("Jev contracts (pure parts)", () => {
     expect(Object.keys(q)).toEqual(["x0", "x1"]);
     expect(q.x1.criteria).toBe(XREF_LEVELS);
     expect(q.x0.instructions).toContain("John 3:16");
-  });
-
-  it("judges generated text on style and sense, never as Scripture", () => {
-    expect(Object.keys(JUDGE_QUESTIONS)).toEqual(["style", "sense"]);
-    expect(JUDGE_QUESTIONS.style.instructions).toMatch(/language model/);
   });
 
   it("asks one bounded question per candidate", () => {

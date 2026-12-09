@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Badge,
   Button,
-  cn,
   GlassTintControl,
   Icon,
   IN_TAURI,
@@ -39,9 +38,8 @@ import { useScheme } from "@/app/scheme";
 import { SCHEMES } from "@/app/theme";
 import { PageMark } from "@/art/SidebarArt";
 import { SubRosaSettings } from "./SubRosaPanel";
-import { KjvModel } from "./KjvModel";
-import { AxonShowcase } from "./AxonShowcase";
 import { findSettings, locateSetting, SETTINGS, type ChapterId } from "./sections";
+import { onPageRequest } from "@/lib/pageEvents";
 
 /** The chapter last open, so Settings comes back where you left it. */
 let lastChapter: ChapterId = "reading";
@@ -130,14 +128,10 @@ export function SettingsView() {
   }, [chapter]);
 
   // The command palette opens a setting by its label (App's "Settings:" commands).
-  useEffect(() => {
-    const jump = (e: Event) => {
-      const at = locateSetting((e as CustomEvent<string>).detail);
-      if (at) open(at.chapter.id, { group: at.group?.id, setting: at.setting?.label });
-    };
-    window.addEventListener("biblelm:setting", jump);
-    return () => window.removeEventListener("biblelm:setting", jump);
-  }, []);
+  useEffect(() => onPageRequest<string>("biblelm:setting", (label) => {
+    const at = locateSetting(label);
+    if (at) open(at.chapter.id, { group: at.group?.id, setting: at.setting?.label });
+  }), []);
 
   const hits = useMemo(() => findSettings(query), [query]);
   const nodes: SettingsTreeNode[] = useMemo(() => {
@@ -167,8 +161,6 @@ export function SettingsView() {
     // Settings uses the full page width and reserves a margin for the corner plate.
     <PlatePage
       plate={plate}
-      // About carries its own art (the Axon stage) and needs the margin back.
-      hidePlate={chapter === "about"}
       corner="tr"
       column="100%"
       style={{ "--corner-plate-width": "clamp(0px, calc(100cqw - 51rem), min(20%, var(--corner-plate-limit)))" } as React.CSSProperties}
@@ -201,8 +193,7 @@ export function SettingsView() {
         <div ref={page} className="@container/settings min-w-0 flex-1 scroll-mt-6">
           <SettingsPage
             key={chapter}
-            // About is wider: its model pages carry figures and the Axon showcase.
-            className={cn("p-0", chapter === "about" ? "max-w-none" : "max-w-190")}
+            className="max-w-190 p-0"
             title={
               <span className="flex items-baseline gap-3 font-garamond text-4xl font-normal">
                 <span className="text-2xl text-muted-foreground">{ch.numeral}</span>
@@ -412,7 +403,7 @@ function Machine() {
   return (
     <>
       <Group id="lab" title="The Lab">
-        <Row id="Lab in the sidebar" description="Where you train and look inside a small model of your own. Off keeps the sidebar to study.">
+        <Row id="Lab in the sidebar" description="Lessons on how words, chance and the finders behave. Off keeps the sidebar to study.">
           <Switch aria-label="Lab in the sidebar" checked={study.showLab} onCheckedChange={(showLab) => study.set({ showLab })} />
         </Row>
       </Group>
@@ -492,27 +483,6 @@ function You() {
 
 // ── VII. About ─────────────────────────────────────────────────────────────
 
-/**
- * Children mounted after the opening frames, one idle moment per turn. About
- * holds a model's figures, a glass relic and a page of dithered marks; built
- * all at once they stall the frame in which the tree opens. The space is held
- * meanwhile so the page does not jump.
- */
-function WhenIdle({ turn, minHeight, children }: { turn: number; minHeight: string; children: React.ReactNode }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let left = turn;
-    let id = 0;
-    const idle = (fn: () => void) =>
-      typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(fn, { timeout: 800 }) : (globalThis.setTimeout(fn, 120) as unknown as number);
-    const cancel = (n: number) => (typeof window.cancelIdleCallback === "function" ? window.cancelIdleCallback(n) : globalThis.clearTimeout(n as never));
-    const step = () => (--left > 0 ? (id = idle(step)) : setReady(true));
-    id = idle(step);
-    return () => cancel(id);
-  }, [turn]);
-  return ready ? <>{children}</> : <div aria-hidden style={{ minHeight }} />;
-}
-
 function About() {
   const study = useStudy();
   return (
@@ -546,16 +516,6 @@ function About() {
           <li>Embeddings: BAAI bge-small-en-v1.5 (MIT).</li>
         </ul>
       </div>
-    </Group>
-    <Group id="kjv-model" title="The KJV model">
-      <WhenIdle turn={1} minHeight="32rem">
-        <KjvModel />
-      </WhenIdle>
-    </Group>
-    <Group id="axon" title="Axon">
-      <WhenIdle turn={2} minHeight="60rem">
-        <AxonShowcase />
-      </WhenIdle>
     </Group>
     </>
   );
@@ -699,16 +659,12 @@ function JevUses() {
           plate beside them resolves.
         </li>
         <li>
-          <span className="text-foreground">The Lab's Generate tab.</span> When the model finishes writing, Jev scores the generated text for sounding like
-          the King James Version and for making sense: the machine judging the machine.
-        </li>
-        <li>
           <span className="text-foreground">Search, Rank with Jev.</span> Only when you press it: the top 20 meaning results are sent with your query, and Jev
           rates how directly each verse speaks to it. The list is reordered; every result is still a real verse.
         </li>
       </ul>
       <p className="mt-3 text-xs text-muted-foreground">
-        Nothing else calls it: not the reader's text, notes, topics, training or the Lab's other tabs. Bypass turns it off for this session.
+        Nothing else calls it: not the reader's text, notes, topics or the Lab. Bypass turns it off for this session.
       </p>
     </div>
   );

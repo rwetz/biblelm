@@ -56,21 +56,7 @@ export function xrefQuestions(source: { ref: string; text: string }, refs: { ref
   );
 }
 
-// 5. What the Lab's model wrote (never Scripture).
-export const JUDGE_QUESTIONS = {
-  style: {
-    type: "score",
-    instructions: "This text was written by a tiny language model imitating the King James Bible. How much does it sound like the King James Version?",
-    criteria: ["Not at all", "A few phrases do", "Mostly, with odd words or grammar", "Could pass for the King James Version"],
-  },
-  sense: {
-    type: "score",
-    instructions: "Setting style aside, how much sense do the sentences of this generated text make?",
-    criteria: ["None: word salad", "Fragments make sense", "Most sentences make sense", "It reads as a coherent passage"],
-  },
-};
-
-// 6. A question typed into search: which passages answer it, which words in
+// 5. A question typed into search: which passages answer it, which words in
 // each, and whether one of the hand-written notes on the text does (src/lib/notes.ts).
 
 export const ANSWER_LEVELS = [

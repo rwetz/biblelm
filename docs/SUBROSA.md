@@ -249,6 +249,7 @@ to Sub Rosa while the mode is on.
   >   output "Invented by BibleLM's model: a spirit that never was. Not the
   >   Goetia, not Scripture."; the KJV judge is hidden. Nothing in Rust
   >   changed: the corpus list comes from Python.
+  >   **Removed in 2.4** with the rest of the Lab's GPT (docs/ML.md).
   > - Every new part is in the palette under the rose (the bestiary, numbers,
   >   the quiz, the map of hell).
 

@@ -5,7 +5,7 @@ import { PAGE_PLATES } from "@/lib/art";
 import type { Translation, Verse, VerseIndex } from "@/lib/bible";
 import { book, bookName, formatRef, type Ref } from "@/lib/canon";
 import { useIndex, useTopics, useTranslation } from "@/lib/hooks";
-import { search, type SearchResult } from "@/lib/search";
+import { hasWords, search, type SearchResult } from "@/lib/search";
 import { fuse, semanticSearch, type Hit } from "@/lib/semantic";
 import { findTopics, loadTopics, votedVerses } from "@/lib/topics";
 import { jevAvailable, rerank } from "@/lib/jev";
@@ -20,6 +20,7 @@ import { listTranslations, loadTranslation, type Translation as T2 } from "@/lib
 import { findEverywhere, type PhraseHits } from "@/lib/suffix";
 import { SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
+import { onPageRequest } from "@/lib/pageEvents";
 
 const EXAMPLES = [
   "John 3:16",
@@ -46,9 +47,8 @@ export function SearchView() {
 
   useEffect(() => {
     const focus = () => input.current?.focus();
-    window.addEventListener("biblelm:focus-search", focus);
     focus();
-    return () => window.removeEventListener("biblelm:focus-search", focus);
+    return onPageRequest("biblelm:focus-search", focus);
   }, []);
   useEffect(() => {
     setQ(query);
@@ -58,11 +58,12 @@ export function SearchView() {
   const shelfs = useMemo(() => shelfSet(shelves), [shelves]);
   const exact = useMemo<SearchResult | null>(() => (t && submitted ? search(t, submitted, shelfs) : null), [t, submitted, shelfs]);
   const topicHits = useMemo(() => (topics && submitted ? findTopics(topics, submitted.replace(/^(verses?|find|search)\s+(about|on|for)?\s*/i, ""), 8) : []), [topics, submitted]);
-  const wantsMeaning = exact?.kind === "search" || exact?.kind === "no_results";
+  // Meaning needs words: punctuation or bare numbers would still come back with "nearest" verses, none of them near.
+  const wantsMeaning = (exact?.kind === "search" || exact?.kind === "no_results") && hasWords(submitted);
   // A sentence ("when I feel anxious about tomorrow") is asked by meaning: an
   // exact miss is expected, so it is a line at the end, not the empty state.
   const words = submitted.trim().split(/\s+/).length;
-  const sentenceMiss = exact?.kind === "no_results" && words >= 3;
+  const sentenceMiss = exact?.kind === "no_results" && words >= 3 && hasWords(submitted);
   const typing = q.trim().length > 0 && q.trim() !== submitted.trim() && !parseCode(q.trim());
 
   if (error) return <DataMissing message={error} />;
@@ -122,7 +123,7 @@ export function SearchView() {
           <ResultArrival replayKey={submitted} className="mt-8 space-y-8">
             {wantsMeaning && <Answer query={submitted} t={t} index={index} shelves={shelfs} onOpen={(r) => read(r, { select: true })} />}
             {sentenceMiss ? <Meaning query={submitted} t={t} index={index} onOpen={(r) => read(r, { select: true })} /> : <Exact r={exact} t={t} onOpen={(r) => read(r, { select: true })} />}
-            {(exact.kind === "search" || exact.kind === "no_results") && words <= 4 && <EveryTranslation phrase={submitted} onOpen={(r) => read(r, { select: true })} />}
+            {(exact.kind === "search" || exact.kind === "no_results") && words <= 4 && hasWords(submitted) && <EveryTranslation phrase={submitted} onOpen={(r) => read(r, { select: true })} />}
             {topicHits.length > 0 && (
               <section>
                 <SectionLabel>Topics</SectionLabel>
@@ -208,24 +209,35 @@ function VerseRow({ v, onOpen, label }: { v: Verse; onOpen: (r: Ref) => void; la
   );
 }
 
+function Passage({ reference, verses, onOpen }: { reference: Ref; verses: Verse[]; onOpen: (r: Ref) => void }) {
+  return (
+    <section className="rounded-xl bg-card p-6 ring-1 ring-foreground/6">
+      <h2 className="font-garamond text-2xl">{formatRef(reference)}</h2>
+      <div className="scripture mt-3">
+        {verses.map((v) => (
+          <span key={v.verse}>
+            <sup className="vnum">{v.verse}</sup>
+            <VerseText raw={v.raw} />{" "}
+          </span>
+        ))}
+      </div>
+      <Button variant="ghost" size="sm" className="-ml-2 mt-3" onClick={() => onOpen({ ...reference, verse: reference.verse || 1 })}>
+        Read in context <Icon name="arrow-right" />
+      </Button>
+    </section>
+  );
+}
+
 function Exact({ r, t, onOpen }: { r: SearchResult; t: Translation; onOpen: (r: Ref) => void }) {
   switch (r.kind) {
     case "passage":
+      return <Passage reference={r.ref} verses={r.verses} onOpen={onOpen} />;
+    case "passages":
       return (
-        <section className="rounded-xl bg-card p-6 ring-1 ring-foreground/6">
-          <h2 className="font-garamond text-2xl">{formatRef(r.ref)}</h2>
-          <div className="scripture mt-3">
-            {r.verses.map((v) => (
-              <span key={v.verse}>
-                <sup className="vnum">{v.verse}</sup>
-                <VerseText raw={v.raw} />{" "}
-              </span>
-            ))}
-          </div>
-          <Button variant="ghost" size="sm" className="-ml-2 mt-3" onClick={() => onOpen({ ...r.ref, verse: r.ref.verse || 1 })}>
-            Read in context <Icon name="arrow-right" />
-          </Button>
-        </section>
+        <div className="grid gap-4">
+          {r.passages.map((p) => <Passage key={formatRef(p.ref)} reference={p.ref} verses={p.verses} onOpen={onOpen} />)}
+          {r.missing.length > 0 && <p className="text-sm text-muted-foreground">Not in the {t.meta.abbr}: {r.missing.join(", ")}.</p>}
+        </div>
       );
     case "superlative":
       return (

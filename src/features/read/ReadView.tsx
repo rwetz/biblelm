@@ -396,8 +396,9 @@ export function VerseText({ raw, dropcap = false, capArt, number }: { raw: strin
           {capArt && <Dither inline src={capArt} dot={1} reveal={false} focusY={35} className="absolute inset-x-[-0.05em] inset-y-[0.02em] -z-10 text-muted-foreground opacity-35" />}
           {head.text[0]}
         </span>
-        <span className="sr-only">{head.text[0]}</span>
         {number !== undefined && <sup className="vnum">{number}</sup>}
+        {/* After the number, so a screen reader hears "1 Now", not "N 1 ow"; the cap above is hidden from it. */}
+        <span className="sr-only">{head.text[0]}</span>
         <RunText r={{ ...head, text: head.text.slice(1) }} />
         {rest.map((r, i) => <RunText key={i} r={r} />)}
       </>

@@ -40,11 +40,47 @@ export function findTopics(all: Topic[], query: string, limit = 30): Topic[] {
 const QUIET = new Set("a an and are about after again also am any be been being but by can could do does for from had has have how i if in into is it its just me more most my not of on or our over should so some than that the their them then there these they this those to too very was we were what when where which while who why will with would you your feel feeling feels verse verses bible scripture scriptures".split(" "));
 const words = (s: string) => s.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3 && !QUIET.has(w));
 
-/** Two words share a stem: "anxious" and "anxiety", "forgive" and "forgiveness". */
+/** Words whose family no suffix rule can find. */
+const FAMILY: Record<string, string> = Object.fromEntries(
+  ([
+    ["die", "die dies died dying dead death deaths deadly"],
+    ["child", "child children"],
+    ["man", "man men"],
+    ["woman", "woman women"],
+    ["give", "give gave given gives giving"],
+    ["fall", "fall fell fallen"],
+    ["see", "see saw seen sight"],
+  ] as const).flatMap(([root, all]) => all.split(" ").map((w) => [w, root])),
+);
+
+/** Endings taken off, longest first. A trailing "i" left behind becomes "y" ("happiness", "happy"). */
+const SUFFIXES = ["iety", "ious", "ness", "ment", "ful", "ing", "ies", "ied", "ity", "ous", "age", "est", "ed", "er", "es", "ly", "s", "y", "e"];
+
+/** A word's root for matching topics: irregular families looked up, then up to three endings taken off. */
+export function root(word: string): string {
+  let w = word.toLowerCase();
+  if (FAMILY[w]) return FAMILY[w];
+  for (let pass = 0; pass < 3; pass++) {
+    const end = SUFFIXES.find((x) => w.endsWith(x) && w.length - x.length >= 3);
+    if (!end) break;
+    w = w.slice(0, -end.length);
+    if (w.endsWith("i")) w = w.slice(0, -1) + "y";
+  }
+  return w;
+}
+
+/**
+ * Two words share a stem: "anxious" and "anxiety", "forgive" and
+ * "forgiveness", "die" and "death". Roots must be the same, or differ by a
+ * letter or two at the end of a long one ("forgive", "forgiven"); a shared opening
+ * alone is not enough ("happens" is not "happy", "bread" is not "breath").
+ */
 export function sameStem(a: string, b: string): boolean {
-  let n = 0;
-  while (n < a.length && n < b.length && a[n] === b[n]) n++;
-  return n >= Math.max(4, Math.ceil(0.55 * Math.min(a.length, b.length))) || (a === b);
+  if (a === b) return true;
+  const x = root(a), y = root(b);
+  if (x === y) return true;
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  return short.length >= 5 && long.length - short.length <= (short.length >= 6 ? 2 : 1) && long.startsWith(short);
 }
 
 /**

@@ -129,7 +129,7 @@ describe.skipIf(!HAVE)("the walk, over the built data", () => {
     await go("Lab");
     // The Lab opens on its front page: the title over the plate, and its rooms.
     expect(await screen.findByRole("heading", { name: "The Lab" }, WAIT)).toBeTruthy();
-    expect((await screen.findAllByRole("button", { name: /Training/ }, WAIT)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole("button", { name: /Retrieval/ }, WAIT)).length).toBeGreaterThan(0);
 
     await go("Settings");
     expect(await screen.findByText("Pseudepigrapha", undefined, WAIT)).toBeTruthy();

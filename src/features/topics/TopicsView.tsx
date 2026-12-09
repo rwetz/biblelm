@@ -21,6 +21,7 @@ import { Studies } from "./Studies";
 import { SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
 import { Sections } from "@/app/Sections";
+import { onPageRequest } from "@/lib/pageEvents";
 
 type Tab = "topics" | "studies" | "walk" | "trails" | "map" | "structure" | "words" | "links" | "echoes";
 
@@ -39,11 +40,7 @@ export function TopicsView() {
     else if (topic) setTab("topics");
   }, [walk, topic, studies]);
   // The palette opens a section by name (Motif trails).
-  useEffect(() => {
-    const open = (e: Event) => setTab((e as CustomEvent<Tab>).detail);
-    window.addEventListener("biblelm:topics-tab", open);
-    return () => window.removeEventListener("biblelm:topics-tab", open);
-  }, []);
+  useEffect(() => onPageRequest<Tab>("biblelm:topics-tab", setTab), []);
 
   if (error) return <DataMissing message={error} />;
   return (

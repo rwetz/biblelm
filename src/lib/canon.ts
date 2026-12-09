@@ -67,7 +67,11 @@ export interface Ref {
   verseEnd?: number;
 }
 
-const REF_RE = /^\s*((?:[123]\s*)?[a-z][a-z .]*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?\s*$/i;
+// A dangling dash ("Gen 1:1-", half typed) reads as the verse alone.
+const REF_RE = /^\s*((?:[123]\s*)?[a-z][a-z .]*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–]\s*(\d+)?)?)?\s*$/i;
+
+/** Books of one chapter, where "Jude 3" means verse 3, as it is usually cited. */
+const ONE_CHAPTER = new Set(["Obad", "Phlm", "2John", "3John", "Jude", "EpJer", "PrAzar", "Sus", "Bel", "PrMan", "AddPs"]);
 
 /** "John 3:16", "ps 23", "1 cor 13:4-7" -> Ref, or undefined. */
 export function parseRef(input: string): Ref | undefined {
@@ -77,7 +81,15 @@ export function parseRef(input: string): Ref | undefined {
   if (!osis) return undefined;
   const ref: Ref = { book: osis, chapter: +m[2], verse: m[3] ? +m[3] : 0 };
   if (m[4] && +m[4] > ref.verse) ref.verseEnd = +m[4];
+  if (!m[3] && ref.chapter > 1 && ONE_CHAPTER.has(osis)) return { book: osis, chapter: 1, verse: ref.chapter };
   return ref;
+}
+
+/** References separated by semicolons ("1 John 4:8; Rom 8:28"): all of them, or none if any part is not one. */
+export function parseRefs(input: string): Ref[] {
+  const parts = input.split(";").map((p) => p.trim()).filter(Boolean);
+  const refs = parts.map(parseRef);
+  return refs.length && refs.every(Boolean) ? (refs as Ref[]) : [];
 }
 
 /** "Gen.1.1" or "Gen.1.1-Gen.1.3" (OSIS) -> Ref. */

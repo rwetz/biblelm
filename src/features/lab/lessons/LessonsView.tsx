@@ -5,7 +5,7 @@
 //                  Moby-Dick side by side, against what chance predicts.
 //   Retrieval      one question, the passages each finder returns side by
 //                  side (../retrieval/RetrievalView.tsx).
-// All run in the app from the text itself; no model and no Python.
+// All run in the app from the text itself. Each is a room of the Lab.
 
 import { useEffect, useMemo, useState } from "react";
 import { Button, Input, Panel, SectionLabel, Spinner, cn } from "@nexis/design";
@@ -16,28 +16,28 @@ import { useStudy } from "@/store/study";
 import { LabSection } from "../LabSection";
 import { RetrievalView } from "../retrieval/RetrievalView";
 
-export function LessonsView() {
+export type Lesson = "zipf" | "codes" | "retrieval";
+
+/** One lesson, each a room of the Lab. */
+export function LessonsView({ lesson }: { lesson: Lesson }) {
   const translation = useStudy((s) => s.translation);
   const [t] = useTranslation(translation);
+  if (lesson === "retrieval") return <RetrievalView />;
   if (!t) return <div className="grid place-items-center py-16"><Spinner /></div>;
-  return (
-    <>
-      <LabSection
-        title="Zipf's law"
-        lede={`Count every word in the ${t.meta.abbr}, rank them from commonest down, and plot both on logarithmic axes: a nearly straight line, falling about one decade for each decade of rank. The same law holds in every language, and in Moby-Dick too.`}
-      >
-        <Zipf words={t} />
-      </LabSection>
-      <LabSection
-        title="The Bible codes, honestly"
-        lede="Take every n-th letter and words appear: in 1994 a paper found names hidden this way in Genesis. Then McKay and colleagues found just as many in Moby-Dick. Search both here, with the count that chance alone predicts."
-      >
-        <Codes t={t} />
-      </LabSection>
-      <div id="lab-retrieval" className="scroll-mt-28">
-        <RetrievalView />
-      </div>
-    </>
+  return lesson === "zipf" ? (
+    <LabSection
+      title="Zipf's law"
+      lede={`Count every word in the ${t.meta.abbr}, rank them from commonest down, and plot both on logarithmic axes: a nearly straight line, falling about one decade for each decade of rank. The same law holds in every language, and in Moby-Dick too.`}
+    >
+      <Zipf words={t} />
+    </LabSection>
+  ) : (
+    <LabSection
+      title="The Bible codes, honestly"
+      lede="Take every n-th letter and words appear: in 1994 a paper found names hidden this way in Genesis. Then McKay and colleagues found just as many in Moby-Dick. Search both here, with the count that chance alone predicts."
+    >
+      <Codes t={t} />
+    </LabSection>
   );
 }
 

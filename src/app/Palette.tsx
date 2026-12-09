@@ -53,6 +53,25 @@ function Highlight({ text, indices }: { text: string; indices: readonly number[]
   return <>{Array.from(text, (ch, i) => (on.has(i) ? <span key={i} className="font-semibold text-foreground">{ch}</span> : ch))}</>;
 }
 
+type Ranked = ReturnType<typeof rankCommands>;
+
+/**
+ * The kit matches letters anywhere in order, so "inside" also finds "Dating,
+ * singleness and marriage". When something holds the typed text whole (in
+ * its name or keywords), the scattered matches are dropped; when nothing
+ * does, they stay, so a near spelling still finds its command.
+ */
+export function tidy(groups: Ranked, query: string): Ranked {
+  const q = query.trim().toLowerCase();
+  if (q.length < 3) return groups;
+  const whole = (c: PaletteCommand) => c.label.toLowerCase().includes(q) || !!c.keywords?.some((k) => k.toLowerCase().includes(q));
+  const tight = (at: readonly number[]) => at.length > 0 && at[at.length - 1] - at[0] < q.length + 2;
+  if (!groups.some(([, items]) => items.some((x) => whole(x.c)))) return groups;
+  return groups
+    .map(([group, items]) => [group, items.filter((x) => whole(x.c) || tight(x.indices))] as Ranked[number])
+    .filter(([, items]) => items.length);
+}
+
 export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpenChange: (o: boolean) => void; commands: readonly PaletteCommand[] }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -68,7 +87,7 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
   const list = useRef<HTMLDivElement>(null);
   const reduced = !!useReducedMotion();
   const hint = useTypedHint(open && !query, reduced);
-  const groups = useMemo(() => rankCommands(commands, query), [commands, query]);
+  const groups = useMemo(() => tidy(rankCommands(commands, query), query), [commands, query]);
   const flat = useMemo(() => groups.flatMap(([, items]) => items.map((x) => x.c)), [groups]);
   // The compass resolves as the list narrows: faint at rest, whole on one match.
   const level = !query ? 0.3 : flat.length === 0 ? 0.08 : Math.min(1, 0.45 + 0.55 * (1 - Math.min(1, flat.length / 24)));

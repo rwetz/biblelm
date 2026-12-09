@@ -2,11 +2,18 @@ import { readFileSync, existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Translation, type TranslationMeta } from "./bible";
 import { formatRef, parseOsis, parseRef } from "./canon";
-import { search } from "./search";
+import { hasWords, search } from "./search";
 import type { Shelf } from "./canon";
 
 const PROT = new Set<Shelf>(["protestant"]);
 const ALL = new Set<Shelf>(["protestant", "deuterocanon", "apocrypha"]);
+
+describe("hasWords", () => {
+  it("finds a meaning to search only where there are words", () => {
+    expect(hasWords("what happens when we die")).toBe(true);
+    for (const q of ["((((", "\\", "0:0", "   ", "1 2 3"]) expect(hasWords(q), q).toBe(false);
+  });
+});
 
 describe("parseRef", () => {
   it.each([
@@ -62,6 +69,19 @@ describe.skipIf(!have && !process.env.BIBLELM_REQUIRE_DATA)("KJV search", () => 
     expect(search(t, "Gen 1:1", PROT)).toMatchObject({ kind: "passage" });
     expect(search(t, "Ps 23", PROT)).toMatchObject({ kind: "passage" });
     expect(search(t, "Rev 99:1", PROT).kind).toBe("not_found");
+  });
+
+  it("reads a one-chapter book's number as a verse, and a dangling dash as nothing", () => {
+    expect(search(t, "Jude 2", PROT)).toMatchObject({ kind: "passage", ref: { book: "Jude", chapter: 1, verse: 2 } });
+    expect(search(t, "Phlm 1", PROT)).toMatchObject({ kind: "passage", ref: { book: "Phlm", chapter: 1, verse: 0 } });
+    expect(search(t, "Gen 1:1-", PROT)).toMatchObject({ kind: "passage", ref: { book: "Gen", chapter: 1, verse: 1 } });
+  });
+
+  it("looks up several references at once", () => {
+    const r = search(t, "1 John 4:8; Rom 8:28", PROT);
+    expect(r.kind).toBe("passages");
+    if (r.kind === "passages") expect(r.passages.map((p) => `${p.ref.book}.${p.ref.chapter}.${p.ref.verse}`)).toEqual(["1John.4.8", "Rom.8.28"]);
+    expect(search(t, "John 3:16; Rev 99:1", PROT)).toMatchObject({ kind: "passages", missing: ["Revelation 99:1"] });
   });
 
   it("answers the Ask questions", () => {

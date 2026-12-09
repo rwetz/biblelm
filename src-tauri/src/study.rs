@@ -236,7 +236,7 @@ pub fn jev_available() -> bool {
 #[tauri::command]
 pub async fn jev(task: String, input: serde_json::Value) -> Result<serde_json::Value, String> {
     let key = api_key().ok_or_else(|| "No TypeSafe key is saved".to_string())?;
-    if !matches!(task.as_str(), "route" | "rerank" | "verse" | "xref" | "judge" | "answer") {
+    if !matches!(task.as_str(), "route" | "rerank" | "verse" | "xref" | "answer") {
         return Err(format!("unknown Jev task {task}"));
     }
     tauri::async_runtime::spawn_blocking(move || {

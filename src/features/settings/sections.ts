@@ -114,7 +114,7 @@ export const SETTINGS: SettingsChapter[] = [
     label: "Machine help",
     description: "Small models only, always citing real verses.",
     groups: [
-      { id: "lab", label: "The Lab", settings: [{ label: "Lab in the sidebar", keywords: ["machine", "gpt", "train", "hide", "simpler", "study only"] }] },
+      { id: "lab", label: "The Lab", settings: [{ label: "Lab in the sidebar", keywords: ["machine", "lessons", "zipf", "bible codes", "retrieval", "hide", "simpler", "study only"] }] },
       { id: "meaning", label: "Search by meaning", settings: [{ label: "Semantic search", keywords: ["meaning", "embedding", "machine"] }] },
       { id: "jev", label: "Jev", settings: [{ label: "Jev", keywords: ["typesafe", "rerank", "machine help", "bypass"] }] },
       { id: "keys", label: "Keys", settings: [{ label: "TypeSafe key for Jev", keywords: ["api key", "keychain", "typesafe", "token"] }] },
@@ -160,8 +160,6 @@ export const SETTINGS: SettingsChapter[] = [
     description: "What BibleLM is, and where everything in it comes from.",
     groups: [
       { id: "credits", label: "Credits", settings: [{ label: "About", keywords: ["credits", "licence", "version", "sources"] }] },
-      { id: "kjv-model", label: "The KJV model", settings: [{ label: "The KJV model", keywords: ["gpt", "corpus", "alphabet", "vocabulary", "tokens", "gpt-3", "scale", "king james"] }] },
-      { id: "axon", label: "Axon", settings: [{ label: "Axon", keywords: ["engine", "rust", "whitepaper", "training", "gpu", "wgpu"] }] },
     ],
   },
 ];

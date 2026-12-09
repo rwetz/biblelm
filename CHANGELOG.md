@@ -6,6 +6,20 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Removed
+
+- The Lab's GPT: training, generation, the model card, the look inside, the corpus room, the Python package, the Axon integration, the Rust workers that ran them, Settings' model groups and Jev's `judge` task. The Lab is now its three lessons (Zipf's law, the Bible codes, the retrieval workshop), each a room in the dock.
+
+### Fixed
+
+- A palette jump to a page that had not loaded yet (a Lab room, Trails, a verse's connections, a new notebook, a setting) now lands where it pointed, not on the page's first tab.
+- Topic matching no longer joins words that only share letters ("happens" and "happiness", "bread" and "breath", "die" and "diet"), and does join a word's family ("die" and "death", "child" and "children").
+- Search reads several references at once ("1 John 4:8; Rom 8:28"), a verse in a one-chapter book ("Jude 2"), and a dangling range ("Gen 1:1-"); input with no words ("((((") no longer runs a search by meaning.
+- Passage connections no longer count filler as shared wording ("unto her I", "I am the").
+- A screen reader hears a drop-capped verse as "1 Now", not "N 1 ow".
+- The palette drops letters scattered across a long title when another command holds the typed words whole.
+- The Lab's dock label no longer sticks after a click.
+
 ### Added
 
 - Glass in the pages, the versions chosen on the comparison page: Look's furniture on glass at the picture's foot (caption, place in the set, one toolbar); Home's search a glass field, how a query reads and where you were as glass chips; the Gallery's pictures in glass cards, its pages turned on a glass toolbar; Read's place as glass crumbs over a chapter's painting (each opening its picker), text size on a glass stepper in the toolbar with a glass HUD over the text as it changes; the Atlas's finder and book menu on one glass shelf; the palette as a glass Spotlight while window glass is on; a run in progress as a glass pill on the Lab's plate, and a leaded glass window set in it; the Daily Office on glass over the day's painting.

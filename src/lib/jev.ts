@@ -8,8 +8,8 @@
 
 import { backend } from "./backend";
 
-export { MODEL, ROUTE_QUESTIONS, VERSE_QUESTIONS, XREF_LEVELS, xrefQuestions, JUDGE_QUESTIONS, ANSWER_LEVELS, answerQuestions, clauses, rerankQuestions, decideRerank } from "./jev-contracts";
-import { MODEL, ROUTE_QUESTIONS, VERSE_QUESTIONS, xrefQuestions, JUDGE_QUESTIONS, answerQuestions, rerankQuestions, decideRerank } from "./jev-contracts";
+export { MODEL, ROUTE_QUESTIONS, VERSE_QUESTIONS, XREF_LEVELS, xrefQuestions, ANSWER_LEVELS, answerQuestions, clauses, rerankQuestions, decideRerank } from "./jev-contracts";
+import { MODEL, ROUTE_QUESTIONS, VERSE_QUESTIONS, xrefQuestions, answerQuestions, rerankQuestions, decideRerank } from "./jev-contracts";
 
 type Choice = { choice: string; confidence: number; probabilities?: Record<string, number> };
 type Score = { score: number; confidence: number; legend: string[] };
@@ -141,25 +141,7 @@ export function rankXrefs(key: string, source: { ref: string; text: string }, re
   return p;
 }
 
-// ── contract 5: judge what the Lab's model wrote (never Scripture) ───────
-
-export type Judgment = { style: number; sense: number; ms: number };
-
-/** Two scores (0 to 3) for a generated passage. Null without Jev. */
-export async function judgeGenerated(text: string): Promise<Judgment | null> {
-  if (bypass || !(await jevAvailable()) || text.trim().length < 20) return null;
-  const t0 = performance.now();
-  try {
-    const r = (await backend.jev({ task: "judge", input: { model: MODEL, state: { generated: text.slice(0, 2000) }, questions: JUDGE_QUESTIONS } })) as JevResponse;
-    const style = r.answers.style as Score | undefined, sense = r.answers.sense as Score | undefined;
-    if (!style || !sense) return null;
-    return { style: style.score, sense: sense.score, ms: performance.now() - t0 };
-  } catch {
-    return null;
-  }
-}
-
-// ── contract 6: answer a question by choosing, never by writing ──────────
+// ── contract 5: answer a question by choosing, never by writing ──────────
 
 export type AnswerPick = {
   /** A hand-written note on the text, when the question is about the book. */

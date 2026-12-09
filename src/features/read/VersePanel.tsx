@@ -6,7 +6,7 @@ import { useCatalog, useGraph, useIndex } from "@/lib/hooks";
 import { useFlip } from "@/lib/flip";
 import { rankXrefs, XREF_LEVELS, type XrefRanking } from "@/lib/jev";
 import { moreLikeThis } from "@/lib/semantic";
-import { markShared, sharedStems } from "@/lib/parallels";
+import { markShared, phrases, sharedStems } from "@/lib/parallels";
 import { rediscover, type Kinship, type Recalled } from "@/lib/rediscover";
 import { loadGraph } from "@/lib/xrefs";
 import { topicsForVerse, type Topic } from "@/lib/topics";
@@ -22,6 +22,7 @@ import { PlacesAndPeople } from "@/features/atlas/VerseAtlas";
 import { NoteBody } from "@/features/notebooks/NoteBody";
 import { companionLinks } from "@/lib/companions";
 import { copyText } from "@/lib/clipboard";
+import { onPageRequest } from "@/lib/pageEvents";
 
 // Beside the text while the reader is wide enough to hold both; on a narrower
 // one (a small laptop, a half-screen window) it floats over the text instead
@@ -594,11 +595,6 @@ function Topics({ vi, onOpen }: { vi: number; onOpen: (t: Topic) => void }) {
   );
 }
 
-const phrases = (text: string) => {
-  const words = text.match(/[\p{L}\p{N}]+/gu) ?? [];
-  return words.slice(2).map((_, i) => words.slice(i, i + 3).join(" "));
-};
-
 type Connection = { ref: Ref; text: string; wording?: string; meaning?: boolean; crossReference?: boolean };
 
 function Similar({ vi, index, main, shelves, onNavigate }: { vi: number; index: VerseIndex; main: Translation; shelves: Shelf[]; onNavigate: (r: Ref) => void }) {
@@ -639,11 +635,7 @@ function Similar({ vi, index, main, shelves, onNavigate }: { vi: number; index: 
     setStatus(unavailable.length ? `${unavailable.join(" and ")} could not be loaded.` : "");
     setBusy(false);
   };
-  useEffect(() => {
-    const show = () => document.getElementById("verse-connections")?.focus();
-    window.addEventListener("biblelm:verse-connections", show);
-    return () => window.removeEventListener("biblelm:verse-connections", show);
-  }, []);
+  useEffect(() => onPageRequest("biblelm:verse-connections", () => document.getElementById("verse-connections")?.focus()), []);
   return (
     <section className="space-y-2" aria-label="Passage connections">
       <SectionLabel>Passage connections</SectionLabel>

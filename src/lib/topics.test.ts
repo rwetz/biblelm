@@ -25,6 +25,18 @@ describe("votedVerses", () => {
     expect(sameStem("fear", "feast")).toBe(false);
   });
 
+  it("does not take a shared opening for a shared stem", () => {
+    expect(sameStem("happens", "happy")).toBe(false);
+    expect(sameStem("happens", "happiness")).toBe(false);
+    expect(sameStem("bread", "breath")).toBe(false);
+    expect(sameStem("die", "diet")).toBe(false);
+  });
+
+  it("finds a word's family through its endings and the irregular ones", () => {
+    for (const [a, b] of [["happy", "happiness"], ["die", "death"], ["dying", "death"], ["worry", "worried"], ["love", "loving"], ["pray", "prayer"], ["grace", "gracious"], ["marry", "marriage"], ["forgive", "forgiven"], ["children", "child"]])
+      expect(sameStem(a, b), `${a} ${b}`).toBe(true);
+  });
+
   it("takes a topic only when every word of its name is in the question", () => {
     const t = (name: string, start: number, score = 5): Topic => ({ name, p: [start, start, score] });
     const all = [t("anxiety", 1, 4), t("being anxious", 2, 3), t("worry and anxiety", 3, 9), t("tomorrow", 4, 2)];
@@ -39,5 +51,12 @@ describe("votedVerses", () => {
     const top = votedVerses(all, "when I feel anxious about tomorrow", 5).map((i) => refs[i]);
     expect(top).toContain("Phil.4.6");
     expect(top).toContain("1Pet.5.7");
+  });
+
+  it.skipIf(!existsSync(DATA))("reads a question about dying as one about death, not happiness", () => {
+    const all = JSON.parse(readFileSync(DATA, "utf8")) as Topic[];
+    const named = all.filter((t) => votedVerses([t], "what happens when we die").length).map((t) => t.name.toLowerCase());
+    expect(named).toContain("death");
+    expect(named.some((n) => n.startsWith("happ"))).toBe(false);
   });
 });

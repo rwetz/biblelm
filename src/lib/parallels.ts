@@ -22,6 +22,21 @@ export function stem(word: string): string {
   return w;
 }
 
+/** Words too common in Scripture to make a phrase worth noticing on their own. */
+const COMMON = new Set("lord god jesus israel people house land day days man men son sons children things thing king one two now".split(" "));
+
+/** A word that can carry a shared phrase: not a stop word, not one of Scripture's commonest, at least four letters. */
+export function meaningful(word: string): boolean {
+  const w = word.toLowerCase().replace(/[^\p{L}]/gu, "");
+  return w.length > 3 && !STOP.has(w) && !COMMON.has(w);
+}
+
+/** A verse's three-word runs that hold at least one meaningful word: "believeth in me", not "unto her I" or "I am the". */
+export function phrases(text: string): string[] {
+  const all = text.match(/[\p{L}\p{N}]+/gu) ?? [];
+  return all.slice(2).map((_, i) => all.slice(i, i + 3)).filter((run) => run.some(meaningful)).map((run) => run.join(" "));
+}
+
 const words = (text: string) => text.match(/[\p{L}']+/gu) ?? [];
 const counts = (w: string) => w.length > 2 && !STOP.has(w.toLowerCase().replace(/[^\p{L}]/gu, ""));
 

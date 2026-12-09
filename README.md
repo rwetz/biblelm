@@ -5,10 +5,10 @@
 <h1 align="center">BibleLM</h1>
 
 <p align="center">
-  An illustrated Bible study tool, with a language model trained from scratch inside it.
+  An illustrated Bible study tool, with a small machine that finds verses and never writes them.
 </p>
 
-<p align="center"><sub>Tauri 2 · React 19 · @nexis/design · transformers.js · PyTorch or Axon</sub></p>
+<p align="center"><sub>Tauri 2 · React 19 · @nexis/design · transformers.js</sub></p>
 
 <p align="center">
   <a href="https://github.com/rwetz/biblelm/actions/workflows/ci.yml"><img src="https://github.com/rwetz/biblelm/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -23,8 +23,8 @@ translations and 1 Enoch, all 241 of Gustave Doré's 1866 Bible engravings
 set beside the verses they depict, with woodcuts by Dürer, Blake and others,
 and paintings by Caravaggio and his followers. It also has cross references,
 a topical index, search by meaning, an atlas, the Daily Office, the Hebrew and
-Greek interlinear, and notebooks for your own studies. And a **lab**: a small
-GPT you train from scratch on Scripture and can look inside, layer by layer.
+Greek interlinear, and notebooks for your own studies. And a **lab**: short
+lessons in what numbers can and cannot find in a text.
 
 The rule throughout: **the machine finds, Scripture speaks.** Every ML feature
 returns real verses with their references. Anything generated is labelled, and
@@ -62,13 +62,12 @@ away, always marked, never mixed into your results.
 
 ## Lab
 
-Train a 10.8M-parameter character-level GPT on any Bible translation and watch
-the loss fall live; generate KJV-sounding text (clearly labelled); export to
-ONNX; and look inside: every attention head, the logit lens (the model's guess
-after each layer), and which real verses surprise it most. Lessons cover
-Zipf's law and why "Bible codes" turn up in Moby-Dick too. The Lab trains with
-Python and PyTorch, or with [Axon](https://github.com/rwetz/axon) 0.11 (no
-Python) when it is installed; nothing else in the app needs either.
+Three lessons, each a room: Zipf's law over the whole text; the "Bible codes"
+searched in Genesis and in Moby-Dick side by side, against what chance
+predicts; and a retrieval workshop that runs search's own finders (exact
+words, meaning, topic votes and their fusion) on one question and shows
+which passages each one reaches. Everything runs in the app; nothing needs
+Python. (The GPT that used to live here was taken out in 2.4.)
 
 ## Optional machine help
 
@@ -91,12 +90,10 @@ The 2.x roadmap is complete; see [docs/ROADMAP.md](docs/ROADMAP.md) and the
 pnpm install
 pnpm data          # builds texts, plates and the semantic index (a few minutes, once)
 pnpm dev           # the study app, in a browser
-pnpm tauri dev     # the desktop app, with the Lab
+pnpm tauri dev     # the desktop app
 ```
 
-For the Lab, add a Python 3.13 venv at `.venv` with `python/requirements.txt`
-and a PyTorch build (CUDA recommended). See [docs/DATA.md](docs/DATA.md) and
-[AGENTS.md](AGENTS.md).
+See [docs/DATA.md](docs/DATA.md) and [AGENTS.md](AGENTS.md).
 
 ## Credits
 

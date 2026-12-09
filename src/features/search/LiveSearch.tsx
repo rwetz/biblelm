@@ -11,8 +11,8 @@ import { useFlip } from "@/lib/flip";
 import { Dither, usePlates } from "@/art/Art";
 import { plateUrl, type Plate } from "@/lib/art";
 import type { Translation, Verse, VerseIndex } from "@/lib/bible";
-import { formatRef, parseRef, type Ref, type Shelf } from "@/lib/canon";
-import { find } from "@/lib/search";
+import { formatRef, parseRef, parseRefs, type Ref, type Shelf } from "@/lib/canon";
+import { find, hasWords } from "@/lib/search";
 import { semanticSearch, type Hit } from "@/lib/semantic";
 import { findTopics, type Topic } from "@/lib/topics";
 import { VerseText } from "@/features/read/ReadView";
@@ -66,7 +66,8 @@ export function LiveSearch({
 }) {
   const q = query.trim();
   const plates = usePlates();
-  const ref = parseRef(q);
+  // Several references preview the first; the search page shows them all.
+  const ref = parseRefs(q)[0] ?? parseRef(q);
 
   const words = useMemo(() => {
     if (ref && t.hasBook(ref.book)) {
@@ -96,7 +97,7 @@ export function LiveSearch({
   // By meaning, from the local embedding model, a moment after typing stops.
   const [meaning, setMeaning] = useState<Hit[] | null>(null);
   useEffect(() => {
-    if (q.length < 4 || ref) {
+    if (q.length < 4 || ref || !hasWords(q)) {
       setMeaning(null);
       return;
     }
@@ -199,7 +200,7 @@ export function LiveSearch({
                     })
                   ) : (
                     <button type="button" onClick={onSubmit} className="text-sm text-muted-foreground hover:text-foreground">
-                      {q.length < 4 ? "Keep typing, or press Enter to search by meaning." : "Finding passages by meaning…"}
+                      {q.length < 4 || !hasWords(q) ? "Keep typing, or press Enter to search by meaning." : "Finding passages by meaning…"}
                     </button>
                   ))}
               </div>

@@ -1,8 +1,14 @@
 # ML strategy
 
-> **Current Lab:** a capability-compatible Axon is the default. See
-> [the Axon plan](AXON-ML-PLAN.md) for setup, the showcase and remaining
-> release work. The original 2.0 decisions below document the baseline.
+> **As built (2.4): the GPT is gone.** An audit in December 2026 found the
+> Lab's model wrote convincing King James pastiche that ignored its prompt
+> and looped, could not run in a browser, and needed Python or an unpublished
+> Axon on the desktop. Training, generation, inspection, the Python package,
+> the Axon integration, the Rust workers and Jev's `judge` task were removed.
+> The Lab keeps its lessons (Zipf, the Bible codes, the retrieval workshop).
+> What stays of the machine: the local embedding model and Jev's bounded
+> judgments (`route`, `rerank`, `verse`, `xref`, `answer`). Sections 4 and
+> the Lab notes below are history.
 
 **Principle: the machine finds, Scripture speaks.** Every ML feature returns
 real verses with references. Nothing generated is ever shown as, or mixed into,
