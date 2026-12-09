@@ -6,6 +6,8 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+## [2.4.1] — 2026-12-09
+
 ### Fixed
 
 The 2.4.0 review's fifteen bugs (docs/REVIEW-2.4.0.md).
