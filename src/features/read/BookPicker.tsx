@@ -20,6 +20,9 @@ const SECTIONS: { testament: "OT" | "NT"; title: string; books: string[] }[] = [
   { testament: "NT", title: "Prophecy", books: ["Rev"] },
 ];
 const LISTED = new Set(SECTIONS.flatMap((s) => s.books));
+// A text that has only the Greek Esther or Daniel (the Septuagint) lists it
+// in that book's place: in that text it is Esther, or Daniel.
+const GREEK: Record<string, string> = { Esth: "AddEsth", Dan: "DanGr" };
 
 export function BookPicker({
   t,
@@ -45,7 +48,12 @@ export function BookPicker({
   const setOpen = onOpenChange ?? setOwn;
   const [picked, setPicked] = useState<string | null>(null);
   const have = new Set(books);
-  const extra = books.filter((b) => !LISTED.has(b));
+  const slot = (b: string) => (have.has(b) ? b : GREEK[b] && t.hasBook(GREEK[b]) ? GREEK[b] : null);
+  const sections = SECTIONS.map((s) => ({ ...s, books: s.books.map(slot).filter((b): b is string => !!b) }));
+  const placed = new Set(sections.flatMap((s) => s.books));
+  const extra = books.filter((b) => !LISTED.has(b) && !placed.has(b));
+  // A testament the text does not have (the Septuagint has no New) is left out, not shown empty.
+  const testaments = (["OT", "NT"] as const).filter((tm) => sections.some((s) => s.testament === tm && s.books.length));
   const extraSections = SHELVES.filter((s) => s.id !== "protestant")
     .map((s) => ({ title: s.label, books: extra.filter((b) => bookOf(b)?.shelf === s.id) }))
     .filter((s) => s.books.length);
@@ -58,11 +66,12 @@ export function BookPicker({
     } else setPicked(b);
   };
 
+  const alone = testaments.length === 1;
   const column = (testament: "OT" | "NT") => (
-    <div className="min-w-0 space-y-3">
+    <div key={testament} className="min-w-0 space-y-3">
       <p className="font-garamond text-lg text-foreground">{testament === "OT" ? "Old Testament" : "New Testament"}</p>
-      {SECTIONS.filter((s) => s.testament === testament).map((s) => (
-        <Section key={s.title} title={s.title} books={s.books.filter((b) => have.has(b))} current={bookId} onPick={choose} cols={testament === "OT" ? 3 : 2} />
+      {sections.filter((s) => s.testament === testament).map((s) => (
+        <Section key={s.title} title={s.title} books={s.books} current={bookId} onPick={choose} cols={alone ? 4 : testament === "OT" ? 3 : 2} />
       ))}
     </div>
   );
@@ -118,10 +127,7 @@ export function BookPicker({
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="grid gap-6 sm:grid-cols-[3fr_2fr]">
-              {column("OT")}
-              {column("NT")}
-            </div>
+            <div className={cn("grid gap-6", !alone && "sm:grid-cols-[3fr_2fr]")}>{testaments.map(column)}</div>
             {extraSections.length > 0 && (
               <div className="grid gap-6 border-t border-border/60 pt-4 sm:grid-cols-2">
                 {extraSections.map((s) => (
@@ -136,12 +142,12 @@ export function BookPicker({
   );
 }
 
-function Section({ title, books, current, onPick, cols = 2 }: { title: string; books: string[]; current: string; onPick: (b: string) => void; cols?: 2 | 3 }) {
+function Section({ title, books, current, onPick, cols = 2 }: { title: string; books: string[]; current: string; onPick: (b: string) => void; cols?: 2 | 3 | 4 }) {
   if (!books.length) return null;
   return (
     <section>
       <p className="mb-1 text-caption font-medium uppercase tracking-wider text-muted-foreground">{title}</p>
-      <div className={cn("grid gap-x-1", cols === 3 ? "grid-cols-3" : "grid-cols-2")}>
+      <div className={cn("grid gap-x-1", cols === 4 ? "grid-cols-2 sm:grid-cols-4" : cols === 3 ? "grid-cols-3" : "grid-cols-2")}>
         {books.map((b) => (
           <button
             key={b}

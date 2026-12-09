@@ -115,6 +115,9 @@ All notable changes to BibleLM. Format based on
 - Nexis design 0.7.1. The glass Spotlight palette ranks what you type (best
   match first, matched letters marked), lists every command before you type,
   and no longer jumps or smears its rim as the list changes.
+- The book picker leaves out a testament the text does not have (the
+  Septuagint showed an empty New Testament), and lists its Greek Esther and
+  Daniel in those books' places instead of at the end.
 - Nexis design 0.7.3: large glass panels (the book picker, sheets, long
   dialogs) frost instead of bending, and a page of glass cards is set up in
   one pass, so turning a Gallery page no longer stalls. Spotlight draws each
