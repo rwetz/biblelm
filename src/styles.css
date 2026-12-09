@@ -104,6 +104,13 @@ html[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] {
 html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
   opacity: 0.4;
 }
+/* Sub Rosa is smoked glass (theme.ts): its painting shows through dark, at a
+   third, over the green-black ground. At full strength a bright picture (its
+   own paintings join the day's pick) left the window pale grey on the Clear
+   level, and the ash-coloured text sank into it. */
+:root[data-subrosa][data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
+  opacity: 0.35;
+}
 
 [data-reading-face="crimson"] { --scripture-face: var(--font-crimson); }
 [data-reading-face="source-serif"] { --scripture-face: var(--font-source-serif); }

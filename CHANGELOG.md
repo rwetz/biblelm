@@ -115,6 +115,8 @@ All notable changes to BibleLM. Format based on
 - Nexis design 0.7.1. The glass Spotlight palette ranks what you type (best
   match first, matched letters marked), lists every command before you type,
   and no longer jumps or smears its rim as the list changes.
+- Sub Rosa under glass is smoked glass: its painting shows through at a
+  third, so a bright picture no longer washes the window pale.
 - The leaded glass window moves from the Lab's front page to Sub Rosa's
   cabinet, standing in its picture beside the title.
 - Under glass, the Gallery's filter bar (and a trail's tally) is clear in
