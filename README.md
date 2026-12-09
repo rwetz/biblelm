@@ -80,7 +80,7 @@ No large hosted model is used: everything else runs on your computer.
 ## Download
 
 Installers for Windows and macOS are on the
-[latest release](https://github.com/rwetz/biblelm/releases/latest) (v2.1.0).
+[latest release](https://github.com/rwetz/biblelm/releases/latest) (v2.4.0).
 The 2.x roadmap is complete; see [docs/ROADMAP.md](docs/ROADMAP.md) and the
 [CHANGELOG](CHANGELOG.md).
 

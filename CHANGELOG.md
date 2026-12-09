@@ -6,6 +6,8 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+## [2.4.0] — 2026-12-09
+
 ### Removed
 
 - The Lab's GPT: training, generation, the model card, the look inside, the corpus room, the Python package, the Axon integration, the Rust workers that ran them, Settings' model groups and Jev's `judge` task. The Lab is now its three lessons (Zipf's law, the Bible codes, the retrieval workshop), each a room in the dock.
@@ -22,30 +24,15 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
-- Glass in the pages, the versions chosen on the comparison page: Look's furniture on glass at the picture's foot (caption, place in the set, one toolbar); Home's search a glass field, how a query reads and where you were as glass chips; the Gallery's pictures in glass cards, its pages turned on a glass toolbar; Read's place as glass crumbs over a chapter's painting (each opening its picker), text size on a glass stepper in the toolbar with a glass HUD over the text as it changes; the Atlas's finder and book menu on one glass shelf; the palette as a glass Spotlight while window glass is on; a run in progress as a glass pill on the Lab's plate, and a leaded glass window set in it; the Daily Office on glass over the day's painting.
-- Comparative versioning for glass: `/compare.html` under `pnpm dev` (never built into the app) shows every glass component the plan puts in, in two versions side by side over BibleLM's own art (paintings, dithered heroes, the engraved map, today's Office), one marked as preferred and why. The versions are real components in `src/glass` (Look, Home search, Gallery tiles and pages, Read's place and text size, Atlas tools, a Spotlight palette, a run in progress, textured glass, the Office), ready to go into their pages once chosen. `EngravedMap` is exported from the Atlas for it.
+- Glass in the pages, the versions chosen on the comparison page: Look's furniture on glass at the picture's foot (caption, place in the set, one toolbar); Home's search a glass field, how a query reads and where you were as glass chips; the Gallery's pictures in glass cards, its pages turned on a glass toolbar; Read's place as glass crumbs over a chapter's painting (each opening its picker), text size on a glass stepper in the toolbar with a glass HUD over the text as it changes; the Atlas's finder and book menu on one glass shelf; the palette as a glass Spotlight while window glass is on; the Daily Office on glass over the day's painting.
+- Comparative versioning for glass: `/compare.html` under `pnpm dev` (never built into the app) shows every glass component the plan puts in, in two versions side by side over BibleLM's own art (paintings, dithered heroes, the engraved map, today's Office), one marked as preferred and why. The versions are real components in `src/glass` (Look, Home search, Gallery tiles and pages, Read's place and text size, Atlas tools, a Spotlight palette, textured glass, the Office), ready to go into their pages once chosen. `EngravedMap` is exported from the Atlas for it.
 - The Lab's rooms are a glass dock (`RoomDock`): each room's dithered mark on a glass tile that swells toward the pointer, the open room's mark lit (inked in the accent, with a glow of it), its tile like the others, the dock's corners concentric with the tiles', its name and gist on a glass label on hover. It stands upright in the right margin, on the front page and in the working rooms alike (the plate and the working column leave it 9rem), and lies under the title only on a narrow window. Glass over the picture whether window glass is on or not. Replaces the contents column (`Contents.tsx`, removed).
 - Pages load when first opened: Search, Topics, the Atlas, the Gallery,
   Daily, Notebooks, the Lab, Settings and the cabinet are each their own
   chunk, fetched in the background once the window is idle so moving
   between them stays instant. Home and Read stay in the first bundle.
-- The Axon page wears the app's engraving: its marks are the dithered
-  ornaments in gilt (Ezekiel's wheels for the GPU, the quill for the
-  events, the four living creatures for the four models, the lamp, the
-  winged eye), foliate rules part its sections, the whitepaper stands under
-  a cross fleury, and the loss curve's fill is an ordered dither.
 - The Lab opens on a front page and nothing else: the plate filling the
-  window, the rose and title over it, and the rooms in the margin. The
-  translations to train on head the Training room.
-- Settings, About, The KJV model: what BibleLM's own GPT is made of (its
-  whole alphabet, the hours to read the King James aloud, the text as the
-  model reads it, and the model beside GPT-3), moved from the Lab. Works in
-  the browser.
-- Settings, About, Axon: a showcase of the engine under the Lab, on a night
-  stage with a cross of glass that bends a rose window's light. Its figures,
-  what it does (a transformer from nothing, any GPU or none, JSON events,
-  books held out, checkpoints that remember, four models from one file), the
-  path a run takes, and a link to the forthcoming whitepaper.
+  window, the rose and title over it, and the rooms in the margin.
 - Right-click opens BibleLM's own quick actions in place of the webview's
   menu, in glass when glass is on: over a verse, copy it with its reference
   or open it in the verse panel; over selected text, copy, read (when it is a
@@ -55,34 +42,16 @@ All notable changes to BibleLM. Format based on
   (washed toward the page on Vellum), in place of the kit's six-hue mesh,
   and the page is a paler pane of it instead of solid, so the glass reaches
   past the chrome while text keeps a near-solid ground.
-- Training, Model and Lessons give the whole window to their tools: no
-  masthead, a wider column, and the rooms fixed in the middle of the right
-  margin while the page scrolls.
-- Every picker in the Lab (run, checkpoint, comparison, attention head,
-  device, benchmark question) is the themed dropdown, grouped where the
-  benchmark has groups, instead of the system's.
 - Home is one screen: the season's plate whole, as large as the window
   allows, with the search box set across its foot. The verse of the day (and
   the omen under the rose), continue reading, notebooks and the day's painting
   are gone from it; the search box still offers to continue reading.
 - John Martin's apocalyptic canvases turn with Doré's plates on the Lab,
   one after the other, in colour.
-- The Lab's rooms read like a contents page: a hairline rule with the open
-  room marked on it, its gloss in italic under its name, and arrow keys to
-  move between them.
-- The Lab opens on its plate whole, the rose and title over its foot, and
-  the four rooms as a short column of contents in the right margin (below
-  the wide breakpoint, under the title). The translations and the alphabet
-  moved into the Corpus room; the lede is gone. `Contents` is the new column
-  form of `Sections`, for a picture's margin.
 - The status bar's right corner names the day in the church year ("Monday
   in the second week of Advent") and opens Daily; the shelf count shows only
   when more than the Protestant canon is on.
-- The Lab is four rooms instead of eight: Corpus, Training, Model and
-  Lessons. Model holds the selected run, with its picker on top and the
-  portrait, Generate and Inside as views of it; Lessons gathers the studies
-  that need no model.
-- The Lab's Lessons end on a retrieval workshop: pick a benchmark question, or ask your own,
+- The Lab's retrieval workshop: pick a benchmark question, or ask your own,
   and see the passages the word search, meaning, the topic index and the
   fused list each return, ranked side by side, with the labelled answers
   marked and the ones no finder reached listed. The questions offered first
@@ -92,10 +61,6 @@ All notable changes to BibleLM. Format based on
   hand-drawn ones. Under the rose the fleuron grows thorns, and the library
   reader opens on a thorned headpiece and closes on a briar. Home's verse of
   the day ends on a scrolled rule, and Gallery's mark is the fleur-de-lis.
-- The Lab prefers a compatible local Axon and can train on bundled translations
-  without Python. Select a saved run and checkpoint for generation and inspection.
-- Explore Axon attention and predictions, compare saved checkpoints, follow
-  validation history, and share native checkpoint folders.
 - Find connected verses by shared wording, meaning, or sourced cross references
   and compare retrieval methods with an offline benchmark.
 - Create printable study sheets from Notebooks or a selection in the reader.
@@ -106,9 +71,6 @@ All notable changes to BibleLM. Format based on
   belong, and save them to a notebook.
 - From your notebooks: on request, the verse panel recalls your notes on
   passages related to the one you are reading.
-- The Lab can hold out whole books (on by default for new Axon runs) and
-  its held-out lesson counts the held-out lines that repeat or closely
-  parallel training text.
 - Search like one verse, unlike another (Topics, Walk): passages near the
   first verse's meaning and away from the second's.
 - Passage connections open side by side, with the words two verses share
