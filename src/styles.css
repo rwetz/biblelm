@@ -65,11 +65,16 @@ html[data-glass-chrome] main[data-study-pane] {
   background-color: color-mix(in oklab, var(--background) calc(var(--_gc-shell) * 50%), transparent);
 }
 /* A bar that sticks to the top of the page (the Gallery's filters, a trail's
-   tally) covers what scrolls under it. Painted the page's solid ground it was
-   a black slab on the glass; here it is a frosted strip of the page's own
-   glass, as opaque as the chrome's sheet. A blur only, no bend: cheap enough
-   to redraw as the page scrolls under it. */
+   tally; src/glass/PaneBar.tsx). Painted the page's solid ground it was a
+   dark slab across the glass. In place it is clear, part of the page; stuck,
+   it covers what scrolls under it, so only then is it a frosted strip of the
+   page's glass. A blur, no bend: cheap to redraw as the page scrolls. */
 html[data-glass-chrome] main[data-study-pane] [data-pane-bar] {
+  background-color: transparent;
+  border-color: transparent;
+}
+html[data-glass-chrome] main[data-study-pane] [data-pane-bar][data-stuck] {
+  border-color: var(--border);
   background-color: color-mix(in oklab, var(--background) calc(var(--_gc-shell) * 70%), transparent);
   backdrop-filter: blur(24px) saturate(1.4);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);

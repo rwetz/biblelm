@@ -115,6 +115,11 @@ All notable changes to BibleLM. Format based on
 - Nexis design 0.7.1. The glass Spotlight palette ranks what you type (best
   match first, matched letters marked), lists every command before you type,
   and no longer jumps or smears its rim as the list changes.
+- The leaded glass window moves from the Lab's front page to Sub Rosa's
+  cabinet, standing in its picture beside the title.
+- Under glass, the Gallery's filter bar (and a trail's tally) is clear in
+  place, part of the page, and frosts only once it sticks over what scrolls
+  under it.
 - The book picker leaves out a testament the text does not have (the
   Septuagint showed an empty New Testament), and lists its Greek Esther and
   Daniel in those books' places instead of at the end.

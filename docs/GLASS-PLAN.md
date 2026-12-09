@@ -44,7 +44,7 @@ nothing is to be done in BibleLM.
 | `GlassAccordion` | Maybe | **Daily**: the Office's parts over the day's painting. Decide when we get there: long readings over art may want a solid pane instead. |
 | `GlassSheetContent` | Maybe | **The verse panel** as a glass sheet from the side, its body ordinary (the kit already keeps a sheet's body still). Only if it reads better than today's panel. |
 | `GlassNotification` | Later | BibleLM shows no notices yet. When it does (a run finished, an export saved), they are these. |
-| `GlassBlock` | Yes | Decoration, one per screen, never under text. Leaded glass is the Scriptorium's own window: the **Lab front page** or **Sub Rosa's cabinet**. |
+| `GlassBlock` | Yes | Decoration, one per screen, never under text. Leaded glass is the Scriptorium's own window: the **Lab front page** or **Sub Rosa's cabinet**. As built: the cabinet, standing in its hero's picture beside the title (on the Lab it floated in the sky of a battle painting). |
 | `ReededGlass`, `FrostedGlass` | Through the setting | Chosen as the glass texture in Settings (Nexis work below), not placed by hand. |
 | `GlassCheckbox`, `GlassRadioGroup`, `GlassSlider`, `GlassSwitch` | Auto | The ordinary ones turn to these under window glass. BibleLM has no radio group. |
 | `GlassDialog`, `GlassPopover`, tooltips, `GlassDropdownMenu`, the context menu | Auto | Same swap. The right-click quick actions are the kit's context menu and become `GlassContextMenu`'s look. |

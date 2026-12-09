@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, cn, GlassScope, Icon, Spinner } from "@nexis/design";
 import { CornerPlate, DitherHero, Fleuron, Ornament, useHeroes, usePagePlate } from "@/art/Art";
+import { LeadedWindow } from "@/glass/Leaded";
 import { PageMark } from "@/art/SidebarArt";
 import { Sections } from "@/app/Sections";
 import { PAGE_PLATES } from "@/lib/art";
@@ -96,7 +97,17 @@ function Cabinet({
   const beside = BOOKS.filter((b) => b.shelf === "pseudepigrapha");
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <DitherHero hero={hero} height="clamp(9rem, 24vh, 13rem)" clearLeft fadeFrom={36} caption={false}>
+      <DitherHero
+        hero={hero}
+        height="clamp(9rem, 24vh, 13rem)"
+        clearLeft
+        fadeFrom={36}
+        caption={false}
+        // A leaded window, arched, standing in the plate's right side: the
+        // cabinet is a room, and this is its window (docs/GLASS-PLAN.md).
+        // Decoration only, the one pane of textured glass, clear of the title.
+        inPlate={<LeadedWindow className="absolute right-[10%] top-[8%] hidden h-[84%] w-auto aspect-[5/8] md:block" />}
+      >
         <div className="mx-auto flex w-full max-w-6xl flex-1 items-end gap-4 px-(--gutter) pb-4">
           <h1 className="flex items-center gap-3 font-blackletter text-5xl"><PageMark page="cabinet" />Sub Rosa</h1>
         </div>

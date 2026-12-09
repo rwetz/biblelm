@@ -17,7 +17,6 @@ import { AxonView } from "./AxonView";
 import type { Section } from "@/app/Sections";
 import { RoomDock } from "@/app/RoomDock";
 import { RunPill } from "@/glass/RunProgress";
-import { LeadedWindow } from "@/glass/Leaded";
 
 type Tab = "home" | "train" | "model" | "lessons";
 /** The Model room's views, all of the selected run. */
@@ -75,9 +74,6 @@ function Masthead({ hero, tab, onTab }: { hero?: HeroArt; tab: Tab; onTab: (t: T
       minShown={1}
       fadeFrom={68}
       className="min-h-[26rem] flex-1 [--plate-max:100%] md:[--plate-max:calc(100%-9rem)]"
-      // The Scriptorium's own window, leaded and arched, set in the plate's upper
-      // left: decoration only, the one pane of textured glass on the screen, never under text.
-      inPlate={<LeadedWindow className="absolute left-[16%] top-[9%] hidden h-[30%] w-auto aspect-[5/8] lg:block" />}
     >
       <div className={cn(LAB_COLUMN, "mt-auto flex flex-col items-start gap-4 pb-8 xl:max-w-none")}>
         <div className="flex min-w-0 items-center gap-3 md:gap-6">

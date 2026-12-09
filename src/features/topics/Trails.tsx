@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, Icon, Input, SectionLabel, Spinner, cn } from "@nexis/design";
+import { useStuck } from "@/glass/PaneBar";
 import type { Translation, VerseIndex } from "@/lib/bible";
 import { book as bookOf, formatRef, osisOf } from "@/lib/canon";
 import { useTopics } from "@/lib/hooks";
@@ -25,6 +26,7 @@ const EVIDENCE: Record<Evidence, string> = { word: "names it", meaning: "near in
 const SUGGESTED = ["wilderness", "covenant", "living water", "shepherd", "exile and return", "the stranger"];
 
 export function Trails({ t, index }: { t: Translation; index: VerseIndex }) {
+  const [mark, stuck] = useStuck();
   const study = useStudy();
   const [topics] = useTopics();
   const { notebooks, notes, createNotebook, addNote, setActive } = useNotebooks();
@@ -105,7 +107,8 @@ export function Trails({ t, index }: { t: Translation; index: VerseIndex }) {
               <p className="text-sm text-muted-foreground">Nothing found for “{shown}” on the enabled shelves.</p>
             ) : (
               <>
-                <div data-pane-bar className="sticky top-0 z-10 -mx-2 mb-2 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-2 py-2">
+                <div ref={mark} aria-hidden className="h-px" />
+                <div data-pane-bar data-stuck={stuck ? "" : undefined} className="sticky top-0 z-10 -mx-2 mb-2 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-2 py-2">
                   <span className="text-sm text-muted-foreground">{kept.size} of {stops.length} kept</span>
                   <span className="flex gap-2">
                     <Button variant="ghost" size="sm" onClick={() => setKept(kept.size === stops.length ? new Set() : new Set(stops.map((s) => s.verse)))}>
