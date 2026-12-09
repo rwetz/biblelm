@@ -115,6 +115,10 @@ All notable changes to BibleLM. Format based on
 - Nexis design 0.7.1. The glass Spotlight palette ranks what you type (best
   match first, matched letters marked), lists every command before you type,
   and no longer jumps or smears its rim as the list changes.
+- Nexis design 0.7.2: the Gallery's caption cards and the Spotlight
+  palette frost without bending (Spotlight held a page to 28 to 48 fps
+  while typing). Under glass, the Gallery's filter bar is a frosted strip
+  instead of a black slab.
 - The glass Spotlight palette marks each command with its group's dithered
   ornament, as the palette's headings do (the icon when ornaments are off).
 - Glass is lighter: the Gallery's caption cards frost without bending (they

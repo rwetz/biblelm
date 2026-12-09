@@ -439,16 +439,3 @@ html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
   .axon-wire { animation: none; }
 }
 :root[data-saver] .axon-wire { animation: none; }
-
-/* Until @nexis/design 0.7.2 (GlassCard's caption and GlassSpotlight's pane
-   stop bending themselves): both frost without the bend. Twelve bending
-   captions held the Gallery to about 31 fps at 1.5x density, and Spotlight's
-   pane held a page to about 30 while you typed. Remove with the bump. */
-[data-slot="glass-card"] > [data-slot="liquid-glass"] {
-  backdrop-filter: blur(3px) saturate(1.5) !important;
-  -webkit-backdrop-filter: blur(3px) saturate(1.5) !important;
-}
-[role="dialog"] > [data-slot="glass-panel"] {
-  backdrop-filter: blur(16px) saturate(1.5) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(1.5) !important;
-}
