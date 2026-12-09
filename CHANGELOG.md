@@ -115,6 +115,10 @@ All notable changes to BibleLM. Format based on
 - Nexis design 0.7.1. The glass Spotlight palette ranks what you type (best
   match first, matched letters marked), lists every command before you type,
   and no longer jumps or smears its rim as the list changes.
+- The app icon is the Nexis woven heptagram, dithered in the old icon's
+  gilt (assets/app-icon.png, made by scripts/art/app-icon.mjs).
+- Nexis design 0.7.4: the text size display lights one dot per size; its
+  fourth step used to jump two.
 - Sub Rosa under glass is smoked glass: its painting shows through at a
   third, so a bright picture no longer washes the window pale.
 - The leaded glass window moves from the Lab's front page to Sub Rosa's

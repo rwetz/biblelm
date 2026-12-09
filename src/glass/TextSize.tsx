@@ -53,7 +53,8 @@ const percent = (px: number) => Math.round(((px - SIZES.min) / (SIZES.max - SIZE
  */
 export function SizeHud({ value, className }: { value: number; className?: string }) {
   const shown = useHudShown(value);
-  return <GlassHud visible={shown} icon="text" value={percent(value)} label="Text size" className={className} />;
+  // One dot per size, so each step lights exactly one more (kit 0.7.4).
+  return <GlassHud visible={shown} icon="text" value={percent(value)} steps={SIZES.max - SIZES.min} label="Text size" className={className} />;
 }
 
 export function SizeStepper({ value, onChange, hud = true, hudClassName, className }: SizeProps & { hud?: boolean; hudClassName?: string; className?: string }) {
