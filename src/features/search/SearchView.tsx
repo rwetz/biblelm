@@ -18,7 +18,7 @@ import { Answer } from "./Answer";
 import { parseCode } from "@/lib/strongs";
 import { listTranslations, loadTranslation, type Translation as T2 } from "@/lib/bible";
 import { findEverywhere, type PhraseHits } from "@/lib/suffix";
-import { SearchField } from "@/app/controls";
+import { DevHint, SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
 import { onPageRequest } from "@/lib/pageEvents";
 
@@ -324,6 +324,8 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
   const [jev, setJev] = useState(false);
   const [levels, setLevels] = useState<Map<number, number | null> | null>(null);
   const [ranking, setRanking] = useState(false);
+  /** The order as found, kept while the closest-first order is shown, so it can be put back. */
+  const [asFound, setAsFound] = useState<typeof hits>(null);
   useEffect(() => {
     jevAvailable().then(setJev);
   }, []);
@@ -332,6 +334,7 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
     setHits(null);
     setError(null);
     setLevels(null);
+    setAsFound(null);
     // Meaning, fused with the verses readers vote for under the topics the
     // query names (reciprocal rank fusion): neither list's scores are compared.
     const on = new Set(shelves);
@@ -351,11 +354,17 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
     <section>
       <div className="flex items-center gap-2">
         <SectionLabel className="flex-1">By meaning</SectionLabel>
+        {jev && hits && levels && asFound && (
+          <Button variant="ghost" size="sm" onClick={() => { setHits(asFound); setLevels(null); setAsFound(null); }}>
+            <Icon name="undo" /> As found
+          </Button>
+        )}
         {jev && hits && !levels && (
           <Button
             variant="ghost"
             size="sm"
             disabled={ranking}
+            title="Weigh how directly each of the top 20 speaks to your search, and put the closest first"
             onClick={async () => {
               setRanking(true);
               const r = await rerank(query, hits.slice(0, 20), (h) => {
@@ -364,11 +373,12 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
               });
               setRanking(false);
               if (!r) return;
+              setAsFound(hits);
               setLevels(new Map(r.map((x) => [x.item.verse, x.level])));
               setHits([...r.map((x) => x.item), ...hits.slice(20)]);
             }}
           >
-            {ranking ? <Spinner /> : <Icon name="filter" />} Closest first
+            {ranking ? <Spinner /> : <Icon name="sort-desc" />} Put the closest first
           </Button>
         )}
       </div>
@@ -377,7 +387,7 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
           <Spinner /> Loading the embedding model (first search only)
         </div>
       )}
-      {error && <p className="mt-2 text-xs text-muted-foreground">The semantic index is not built yet ({error}). Run <code className="font-mono">pnpm data:embed</code>.</p>}
+      {error && <p className="mt-2 text-xs text-muted-foreground">Search by meaning is unavailable.<DevHint cmd="data:embed" /></p>}
       <div className="mt-2">
         {hits?.map((h) => {
           const r = index.ref(h.verse);

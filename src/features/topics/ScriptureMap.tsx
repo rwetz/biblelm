@@ -4,7 +4,7 @@ import { getBinary, type Translation, type VerseIndex } from "@/lib/bible";
 import { book, bookName, formatRef, parseRef } from "@/lib/canon";
 import { genreOf } from "@/lib/jev";
 import { useStudy } from "@/store/study";
-import { SearchField } from "@/app/controls";
+import { DevHint, SearchField } from "@/app/controls";
 
 // Every verse as a star, placed by meaning: the embedding vectors projected to
 // 2D with UMAP (scripts/data/embed.mjs). Verses that say similar things sit
@@ -48,7 +48,7 @@ export function ScriptureMap({ t, index }: { t: Translation; index: VerseIndex }
   const read = useStudy((s) => s.read);
 
   useEffect(() => {
-    getBinary("map.u16").then((b) => setPos(new Uint16Array(b)), (e) => setError(String(e.message ?? e)));
+    getBinary("map.bin").then((b) => setPos(new Uint16Array(b)), (e) => setError(String(e.message ?? e)));
   }, []);
 
   const books = useMemo(() => index.refs.map((r) => r.split(".")[0]), [index]);
@@ -277,7 +277,7 @@ export function ScriptureMap({ t, index }: { t: Translation; index: VerseIndex }
     setFocus(null);
   };
 
-  if (error) return <p className="p-8 text-sm text-muted-foreground">The map is built with the semantic index: run <code className="font-mono">pnpm data:embed</code>. ({error})</p>;
+  if (error) return <p className="p-8 text-sm text-muted-foreground">The map could not be opened.<DevHint cmd="data:embed" />{import.meta.env.DEV && ` ${error}`}</p>;
   if (!pos) return <div className="grid flex-1 place-items-center"><Spinner /></div>;
   const hv = hover !== null ? index.ref(hover) : null;
   const zoomButton = (icon: "zoom-in" | "zoom-out", label: string, factor: number) => (

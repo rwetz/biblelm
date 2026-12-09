@@ -18,7 +18,7 @@ import { Trails } from "./Trails";
 import { Links } from "./Links";
 import { Echoes } from "./Echoes";
 import { Studies } from "./Studies";
-import { SearchField } from "@/app/controls";
+import { DevHint, SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
 import { Sections } from "@/app/Sections";
 import { onPageRequest } from "@/lib/pageEvents";
@@ -332,8 +332,11 @@ function TopicDetail({ topic, t, index, kind, place }: { topic: Topic; t: Transl
 function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
   const seed = useStudy((s) => s.walk);
   const [g] = useGraph();
-  const [from, setFrom] = useState(seed ? formatRef(seed) : "John 3:16");
-  const [to, setTo] = useState("Genesis 22:8");
+  // The walk and the connection each keep their own verses; both start empty,
+  // with an example as the placeholder, so typing never appends to a default.
+  const [from, setFrom] = useState(seed ? formatRef(seed) : "");
+  const [start, setStart] = useState(seed ? formatRef(seed) : "");
+  const [to, setTo] = useState("");
   const [walkFrom, setWalkFrom] = useState<number | null>(null);
   /** What was typed when it could not be read as a verse. */
   const [unread, setUnread] = useState<string | null>(null);
@@ -346,6 +349,7 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
   useEffect(() => {
     if (seed) {
       setFrom(formatRef(seed));
+      setStart(formatRef(seed));
       setWalkFrom(index.of(`${seed.book}.${seed.chapter}.${seed.verse || 1}`) ?? null);
     }
   }, [seed, index]);
@@ -366,8 +370,8 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
             (personalised PageRank) ranks the passages most bound up with it.
           </p>
           <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); const i = resolve(from); setWalkFrom(i ?? null); setUnread(i === undefined ? from.trim() : null); }}>
-            <Input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="A verse, e.g. Isaiah 53:5" />
-            <Button type="submit" variant="brand" disabled={!g}>{g ? "Walk" : <Spinner />}</Button>
+            <Input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="A verse, e.g. Psalm 23:1" aria-label="Walk from" />
+            <Button type="submit" variant="brand" disabled={!g || !from.trim()}>{g ? "Walk" : <Spinner />}</Button>
           </form>
           <div className="mt-4">
             {results?.map((r, i) => (
@@ -376,7 +380,7 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
             {unread ? (
               <p className="text-xs text-muted-foreground">Could not read “{unread}” as a verse. Try a reference such as Isaiah 53:5 or ps 23:1.</p>
             ) : (
-              walkFrom === null && results === null && from && <p className="text-xs text-muted-foreground">Type a verse reference to begin.</p>
+              walkFrom === null && results === null && <p className="text-xs text-muted-foreground">Type a verse reference to begin.</p>
             )}
           </div>
         </section>
@@ -390,18 +394,18 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
             className="mt-3 space-y-2"
             onSubmit={(e) => {
               e.preventDefault();
-              const a = resolve(from), b = resolve(to);
-              const bad = a === undefined ? from.trim() : b === undefined ? to.trim() : null;
+              const a = resolve(start), b = resolve(to);
+              const bad = a === undefined ? start.trim() : b === undefined ? to.trim() : null;
               setConnectUnread(bad);
               setChain(bad !== null ? undefined : g && a !== undefined && b !== undefined ? connect(g, a, b) : null);
             }}
           >
             <div className="flex items-center gap-2">
-              <Input value={from} onChange={(e) => setFrom(e.target.value)} />
+              <Input value={start} onChange={(e) => setStart(e.target.value)} placeholder="From, e.g. John 3:16" aria-label="From" />
               <Icon name="arrow-right" className="shrink-0 text-muted-foreground" />
-              <Input value={to} onChange={(e) => setTo(e.target.value)} />
+              <Input value={to} onChange={(e) => setTo(e.target.value)} placeholder="To, e.g. Genesis 22:8" aria-label="To" />
             </div>
-            <Button type="submit" variant="outline" disabled={!g}>Connect</Button>
+            <Button type="submit" variant="outline" disabled={!g || !start.trim() || !to.trim()}>Connect</Button>
           </form>
           <div className="mt-4">
             {connectUnread !== null && <p className="text-xs text-muted-foreground">Could not read “{connectUnread}” as a verse. Try a reference such as Isaiah 53:5 or ps 23:1.</p>}
@@ -425,9 +429,9 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
           <Button
             variant="outline"
             className="mt-3"
-            disabled={idea === "loading"}
+            disabled={idea === "loading" || !start.trim() || !to.trim()}
             onClick={async () => {
-              const a = resolve(from), b = resolve(to);
+              const a = resolve(start), b = resolve(to);
               if (a === undefined || b === undefined) return setIdea("error");
               setIdea("loading");
               try {
@@ -440,7 +444,7 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
             {idea === "loading" ? <Spinner /> : <Icon name="sparkle" />} Walk between them
           </Button>
           <div className="mt-4">
-            {idea === "error" && <p className="text-sm text-muted-foreground">Meaning search needs the verse embeddings (pnpm data:embed) and two verse references.</p>}
+            {idea === "error" && <p className="text-sm text-muted-foreground">Meaning search needs two verse references it can find.<DevHint cmd="data:embed" /></p>}
             {Array.isArray(idea) && (
               <ol className="relative space-y-1 border-l border-dashed border-border pl-4">
                 {idea.map((v) => (
@@ -461,9 +465,9 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
             id="topics-contrast"
             variant="outline"
             className="mt-3"
-            disabled={unlike === "loading"}
+            disabled={unlike === "loading" || !start.trim() || !to.trim()}
             onClick={async () => {
-              const a = resolve(from), b = resolve(to);
+              const a = resolve(start), b = resolve(to);
               if (a === undefined || b === undefined) return setUnlike("error");
               setUnlike("loading");
               try {
@@ -476,7 +480,7 @@ function Walk({ t, index }: { t: Translation; index: VerseIndex }) {
             {unlike === "loading" ? <Spinner /> : <Icon name="sparkle" />} Search like the first, unlike the second
           </Button>
           <div className="mt-4">
-            {unlike === "error" && <p className="text-sm text-muted-foreground">Meaning search needs the verse embeddings (pnpm data:embed) and two verse references.</p>}
+            {unlike === "error" && <p className="text-sm text-muted-foreground">Meaning search needs two verse references it can find.<DevHint cmd="data:embed" /></p>}
             {Array.isArray(unlike) && unlike.length === 0 && <p className="text-sm text-muted-foreground">Nothing on the enabled shelves.</p>}
             {Array.isArray(unlike) && unlike.map((v) => <PassageRow key={v} t={t} index={index} start={v} end={v} />)}
           </div>

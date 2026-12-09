@@ -43,11 +43,19 @@ describe("study sheet passages", () => {
 
   it("rejects malformed ranges, missing verses within a range and unavailable chapters", () => {
     const edition = makeEdition();
-    for (const input of ["", "1,", "3-1", "0", "1-3", "1-10000000000"]) {
+    for (const input of ["", ",", "abc", "3-1", "0", "1-3", "1-10000000000", "9"]) {
       expect(sheetPassage(edition, "Rom", 8, input).error).toBeDefined();
     }
+    expect(sheetPassage(edition, "Rom", 8, "abc").error).toMatch(/“abc”/);
+    expect(sheetPassage(edition, "Rom", 8, "9").error).toMatch(/ends at verse 3/);
     expect(sheetPassage(edition, "Rom", 9, "1").error).toMatch(/chapter is unavailable/);
     expect(sheetPassage(edition, "Rom", 8, "1, 3").selected?.map((v) => v.text)).toEqual(["Verse one", "Verse three"]);
+  });
+
+  it("trims a range that runs past the chapter's end, and forgives a trailing comma", () => {
+    const edition = makeEdition();
+    expect(sheetPassage(edition, "John", 3, "20-999").reference).toBe("John 3:20–22");
+    expect(sheetPassage(edition, "John", 3, "1,").selected?.map((v) => v.verse)).toEqual([1]);
   });
 
   it("credits and quotes the edition that provides a companion book", () => {

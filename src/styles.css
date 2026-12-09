@@ -409,3 +409,12 @@ html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
     transform: scale(1.035);
   }
 }
+
+/* Home's search field sits on the foot of a dithered plate, where clear glass
+   over 1-bit dots is nearly invisible (and before the glass's first measure
+   it drew nothing at all). It keeps its glass rim, with paper under it. */
+[data-slot="glass-field"].home-search {
+  background-color: color-mix(in oklab, var(--background) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 28%, transparent), 0 2px 12px color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+[data-slot="glass-field"].home-search input::placeholder { color: var(--muted-foreground); opacity: 1; }

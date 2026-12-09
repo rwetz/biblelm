@@ -1,6 +1,7 @@
 // The app's own command palette (Mod+Shift+P, or the title bar): every page,
-// setting and action in BibleLM, and nothing from Scripture (Search is for
-// that). While it is empty the placeholder types out things to try; as you
+// setting and action in BibleLM. Scripture itself is Search's, but a typed
+// reference ("jn 11:25") offers to open it, and text that matches nothing
+// offers to search for it. While it is empty the placeholder types out things to try; as you
 // type, a dithered compass beside the box resolves as the matches narrow, and
 // each group carries its own ornament. Ranking is the design system's
 // (rankCommands), so it orders matches like every other palette in the family.
@@ -11,6 +12,8 @@ import { AnimatePresence, m } from "motion/react";
 import { Icon, cn, rankCommands, useReducedMotion, type PaletteCommand } from "@nexis/design";
 import { Ornament } from "@/art/Art";
 import type { OrnamentName } from "@/art/ornaments";
+import { formatRef, parseRef, type Ref } from "@/lib/canon";
+import { useStudy } from "@/store/study";
 
 /** Which ornament marks each group of commands. */
 export const GROUP_ORNAMENT: Record<string, OrnamentName> = {
@@ -24,6 +27,7 @@ export const GROUP_ORNAMENT: Record<string, OrnamentName> = {
   Canon: "ihs",
   Art: "fleuron",
   Lab: "ophan",
+  Scripture: "cross",
 };
 
 const TRY = ["dark mode", "learn by heart", "two columns", "red letter", "interlinear", "export notes", "studies for young men", "text size", "your name", "ornaments"];
@@ -72,6 +76,20 @@ export function tidy(groups: Ranked, query: string): Ranked {
     .filter(([, items]) => items.length);
 }
 
+/**
+ * The Scripture group, first in the list: "Read John 11:25" when the query is
+ * a reference, or "Search Scripture for ..." when no command matches it.
+ */
+export function scriptureCommands(query: string, matched: number, go: { read: (r: Ref) => void; searchFor: (q: string) => void }): Ranked {
+  const q = query.trim();
+  if (!q) return [];
+  const ref = /\d/.test(q) ? parseRef(q) : undefined;
+  const cs: PaletteCommand[] = [];
+  if (ref) cs.push({ id: "scripture:read", label: `Read ${formatRef(ref)}`, group: "Scripture", icon: "arrow-right", run: () => go.read(ref) });
+  if (ref || !matched) cs.push({ id: "scripture:search", label: `Search Scripture for “${q}”`, group: "Scripture", icon: "search", run: () => go.searchFor(q) });
+  return cs.length ? [["Scripture", cs.map((c) => ({ c, indices: [] as number[] }))]] as unknown as Ranked : [];
+}
+
 export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpenChange: (o: boolean) => void; commands: readonly PaletteCommand[] }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -87,7 +105,13 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
   const list = useRef<HTMLDivElement>(null);
   const reduced = !!useReducedMotion();
   const hint = useTypedHint(open && !query, reduced);
-  const groups = useMemo(() => tidy(rankCommands(commands, query), query), [commands, query]);
+  const read = useStudy((s) => s.read);
+  const searchFor = useStudy((s) => s.searchFor);
+  const groups = useMemo(() => {
+    const found = tidy(rankCommands(commands, query), query);
+    const matched = found.reduce((n, [, items]) => n + items.length, 0);
+    return [...scriptureCommands(query, matched, { read, searchFor }), ...found] as Ranked;
+  }, [commands, query, read, searchFor]);
   const flat = useMemo(() => groups.flatMap(([, items]) => items.map((x) => x.c)), [groups]);
   // The compass resolves as the list narrows: faint at rest, whole on one match.
   const level = !query ? 0.3 : flat.length === 0 ? 0.08 : Math.min(1, 0.45 + 0.55 * (1 - Math.min(1, flat.length / 24)));
@@ -160,7 +184,7 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
               {!flat.length && (
                 <div className="flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground">
                   <Ornament name="lamp" className="h-10" />
-                  Nothing in BibleLM matches “{query}”. To search Scripture, use Search.
+                  Nothing in BibleLM matches “{query}”.
                 </div>
               )}
               {groups.map(([group, items], gi) => (

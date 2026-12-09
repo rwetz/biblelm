@@ -30,7 +30,7 @@ node scripts/data/check-semantic.mjs "your query"   # spot-check the index
 | `data/topics.json` | build-bible | 6,712 OpenBible topics, passages as `[start, end, score]` triples |
 | `data/topic-kinds.json` | topic-kinds (needs `TYPESAFE_API_KEY`; optional) | Each topic's kind (person, place, virtue, sin...) as tagged by Jev from its name and top verse, with the probability; the Topics index filters by it and hides the chips when it is absent |
 | `data/embeddings.i8`, `.json` | embed | bge-small-en-v1.5 CLS vectors, int8 (scale 400), one per indexed verse (WEB text, KJV where the WEB lacks it, each companion's own text for its books) |
-| `data/map.u16` | embed | UMAP 2D position per verse, 0 to 65535 |
+| `data/map.bin` | embed | UMAP 2D position per verse, 0 to 65535 |
 | `art/dore/*.jpg`, `plates.json` | art/dore | Each plate at 1000 px and 400 px, single-channel JPEG, with its passage |
 | `art/heroes/*.png`, `heroes.json` | art/heroes | 1-bit dithered heroes (Atkinson, Bayer or blue noise), 720 px |
 | `art/heroes/literary.json` and its images | art/literary | The Lab's heroes: Doré's plates for Paradise Lost and the Ancient Mariner, grayscale, dithered live |

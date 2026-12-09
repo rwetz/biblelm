@@ -10,7 +10,7 @@
 // browser; the offline report (docs/evals/retrieval-offline.md) chose the
 // questions offered first, where the finders part ways.
 
-import { Choice } from "@/app/controls";
+import { Choice, DevHint } from "@/app/controls";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Input, Spinner, cn } from "@nexis/design";
 import { ALL_CASES, FEATURED, type BenchCase } from "@/lib/benchmark";
@@ -144,7 +144,7 @@ function Result({ out, filter, setFilter, onOpen }: { out: Outcome; filter: Filt
       <p className="text-sm text-muted-foreground">
         “{out.query}”, read in the {where}{out.set ? `; a ${out.set === "held-out" ? "held-out example" : "historical question"} with ${c.labelled} labelled ${c.labelled === 1 ? "verse" : "verses"}` : "; no labels, so only agreement shows"}.
       </p>
-      {out.meaningLost && <p role="status" className="text-xs text-muted-foreground">Meaning search is unavailable (pnpm data:embed); its column is empty and the fused list is topic votes alone.</p>}
+      {out.meaningLost && <p role="status" className="text-xs text-muted-foreground">Meaning search is unavailable<DevHint cmd="data:embed" />; its column is empty and the fused list is topic votes alone.</p>}
 
       <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
         {METHODS.map((m) => {

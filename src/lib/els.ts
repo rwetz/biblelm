@@ -28,11 +28,21 @@ export interface ElsHit {
   skip: number;
 }
 
-/** Every place `word` appears as an ELS with skip 2..maxSkip, either direction. */
-export function findEls(text: string, word: string, maxSkip = 300, limit = 200_000): ElsHit[] {
+/**
+ * The shortest word worth searching: one letter is every letter of its kind,
+ * and two letters turn up hundreds of thousands of times in any book.
+ */
+export const MIN_ELS_LETTERS = 3;
+
+/**
+ * Every place `word` appears as an ELS with skip 2..maxSkip, either direction:
+ * all of them counted, the first `keep` kept (only the first is drawn).
+ */
+export function findEls(text: string, word: string, maxSkip = 300, keep = 1000): { count: number; hits: ElsHit[] } {
   const w = lettersOf(word);
   const out: ElsHit[] = [];
-  if (w.length < 2) return out;
+  let count = 0;
+  if (w.length < MIN_ELS_LETTERS) return { count, hits: out };
   const n = text.length;
   const first = w.charCodeAt(0);
   for (let i = 0; i < n; i++) {
@@ -44,12 +54,12 @@ export function findEls(text: string, word: string, maxSkip = 300, limit = 200_0
         let k = 1;
         while (k < w.length && text.charCodeAt(i + s * k) === w.charCodeAt(k)) k++;
         if (k === w.length) {
-          out.push({ start: i, skip: s });
-          if (out.length >= limit) return out;
+          count++;
+          if (out.length < keep) out.push({ start: i, skip: s });
         }
       }
   }
-  return out;
+  return { count, hits: out };
 }
 
 /**
@@ -58,6 +68,7 @@ export function findEls(text: string, word: string, maxSkip = 300, limit = 200_0
  */
 export function expectedEls(text: string, word: string, maxSkip = 300): number {
   const w = lettersOf(word);
+  if (w.length < MIN_ELS_LETTERS) return 0;
   const freq = new Float64Array(26);
   for (let i = 0; i < text.length; i++) freq[text.charCodeAt(i) - 65]++;
   for (let i = 0; i < 26; i++) freq[i] /= text.length || 1;

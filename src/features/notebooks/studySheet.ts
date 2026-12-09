@@ -38,17 +38,21 @@ export function sheetPassage(translation: Translation, book: string, chapter: nu
   const chapterVerses = translation.chapter(book, chapter);
   if (!chapterVerses.length) return { error: "This chapter is unavailable in this edition." } as const;
 
+  // A range that runs past the chapter's end is trimmed to it ("40-999" in a
+  // chapter of 57 verses is 40-57); one that starts past the end is an error.
+  const end = chapterVerses[chapterVerses.length - 1].verse;
   const verses = new Set<number>();
-  for (const inputRange of input.split(",")) {
-    const match = inputRange.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
-    if (!match) return { error: "Enter verse numbers or ranges, such as 9-13, 16-21." } as const;
+  const parts = input.split(",").map((part) => part.trim()).filter(Boolean);
+  if (!parts.length) return { error: "Enter verse numbers or ranges, such as 9-13, 16-21." } as const;
+  for (const inputRange of parts) {
+    const match = inputRange.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
+    if (!match) return { error: `“${inputRange}” is not a verse or a range. Use numbers, such as 9-13, 16-21.` } as const;
     const first = Number(match[1]);
-    const last = Number(match[2] ?? match[1]);
-    if (!Number.isSafeInteger(last) || first < 1 || last < first) {
-      return { error: "Each range needs a valid starting and ending verse." } as const;
-    }
+    const last = Math.min(Number(match[2] ?? match[1]), end);
+    if (first < 1 || Number(match[2] ?? first) < first) return { error: "Each range needs a valid starting and ending verse." } as const;
+    if (first > end) return { error: `This chapter ends at verse ${end}.` } as const;
     const range = chapterVerses.filter((v) => v.verse >= first && v.verse <= last);
-    if (range.length !== last - first + 1) return { error: `Verses ${inputRange.trim()} are unavailable in this edition.` } as const;
+    if (range.length !== last - first + 1) return { error: `Verses ${inputRange} are unavailable in this edition.` } as const;
     range.forEach((v) => verses.add(v.verse));
   }
   const selected = chapterVerses.filter((v) => verses.has(v.verse));

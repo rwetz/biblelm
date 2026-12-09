@@ -120,3 +120,12 @@ function groups(options: readonly ChoiceOption[]): [string | undefined, ChoiceOp
   }
   return out;
 }
+
+/**
+ * A build command for a missing data file, shown only in development. A
+ * released copy ships its data; a reader there never sees `pnpm`.
+ */
+export function DevHint({ cmd }: { cmd: string }) {
+  if (!import.meta.env.DEV) return null;
+  return <> (<code className="font-mono">pnpm {cmd}</code>)</>;
+}

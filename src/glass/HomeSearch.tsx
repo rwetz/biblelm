@@ -56,8 +56,10 @@ export function SearchField({ reading, readings = true, translation, onSearch, v
         placeholder="Search the Scriptures, or type a reference"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        className="w-full"
-        end={<GlassToolbarButton type="submit" icon="arrow-right" aria-label="Search" className="-mr-3 h-8 min-w-8" disabled={!q.trim()} />}
+        // home-search (styles.css): a paper ground under the glass, so the field
+        // stands out from the dithered picture it sits on, glass on or off.
+        className="home-search h-12 w-full text-base"
+        end={<GlassToolbarButton type="submit" icon="arrow-right" aria-label="Search" className="-mr-2 h-9 min-w-9" disabled={!q.trim()} />}
       />
       <div className="flex flex-wrap items-center justify-center gap-2">
         {readings &&

@@ -468,6 +468,10 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
   const opens = (which: Exclude<Picker, null>) => ({ open: picker === which, onOpenChange: (o: boolean) => onPicker(o ? which : null) });
   const [catalog] = useCatalog();
   const books = t.books().filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
+  // Side by side shows every translation in its own column, so the interlinear
+  // and two columns (which lay out one translation) wait until it is closed.
+  const solo = parallel.length === 0;
+  const needsSolo = " (close Parallel first)";
 
   return (
     <Toolbar className="min-w-0 gap-1 overflow-hidden border-b border-border/60 px-3 @xl:gap-2">
@@ -519,19 +523,23 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
       </Tooltip>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant={interlinear ? "secondary" : "ghost"} size="icon-sm" className="hidden @xl:inline-flex" aria-label="Interlinear" aria-pressed={interlinear} onClick={() => set({ interlinear: !interlinear })}>
-            <Icon name="text" />
-          </Button>
+          <span tabIndex={solo ? -1 : 0} className="hidden @xl:inline-flex">
+            <Button variant={interlinear && solo ? "secondary" : "ghost"} size="icon-sm" aria-label="Interlinear" aria-pressed={interlinear && solo} disabled={!solo} onClick={() => set({ interlinear: !interlinear })}>
+              <Icon name="text" />
+            </Button>
+          </span>
         </TooltipTrigger>
-        <TooltipContent>Interlinear: the Hebrew and Greek under each verse</TooltipContent>
+        <TooltipContent>Interlinear: the Hebrew and Greek under each verse{solo ? "" : needsSolo}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant={columns ? "secondary" : "ghost"} size="icon-sm" className="hidden @xl:inline-flex" aria-label="Two columns" onClick={() => set({ columns: !columns })}>
-            <Icon name="layout-left" />
-          </Button>
+          <span tabIndex={solo ? -1 : 0} className="hidden @xl:inline-flex">
+            <Button variant={columns && solo ? "secondary" : "ghost"} size="icon-sm" aria-label="Two columns" aria-pressed={columns && solo} disabled={!solo} onClick={() => set({ columns: !columns })}>
+              <Icon name="layout-left" />
+            </Button>
+          </span>
         </TooltipTrigger>
-        <TooltipContent>Two columns, like a printed Bible</TooltipContent>
+        <TooltipContent>Two columns, like a printed Bible{solo ? "" : needsSolo}</TooltipContent>
       </Tooltip>
       {/* A narrow column (the verse panel open in a small window) folds the rest in here. */}
       <DropdownMenu>
@@ -547,10 +555,10 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
           <DropdownMenuItem onSelect={() => chapterStep(1)}>
             <Icon name="chevron-right" /> Next chapter
           </DropdownMenuItem>
-          <DropdownMenuCheckboxItem checked={interlinear} onCheckedChange={(on) => set({ interlinear: on })}>
+          <DropdownMenuCheckboxItem checked={interlinear && solo} disabled={!solo} onCheckedChange={(on) => set({ interlinear: on })}>
             Interlinear (Hebrew and Greek)
           </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem checked={columns} onCheckedChange={(on) => set({ columns: on })}>
+          <DropdownMenuCheckboxItem checked={columns && solo} disabled={!solo} onCheckedChange={(on) => set({ columns: on })}>
             Two columns
           </DropdownMenuCheckboxItem>
         </DropdownMenuContent>

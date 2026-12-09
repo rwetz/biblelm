@@ -491,9 +491,10 @@ function About() {
       <div data-setting="About" className="space-y-2 py-4 text-sm">
         <RoseMark label="BibleLM" className="float-right mb-2 ml-6 size-44" />
         <p>
-          <span className="font-blackletter text-lg">BibleLM</span> is a study tool and a programming project: a small language model trained from scratch on
-          Scripture, inside an illustrated Bible. The machine finds; Scripture speaks.
+          <span className="font-blackletter text-lg">BibleLM</span> is an illustrated Bible with a machine-learning lab inside it: search by meaning, a
+          map of Scripture, study walks and a few lessons in how the finding is done. The machine finds; Scripture speaks.
         </p>
+        <p className="text-xs text-muted-foreground">Version {__APP_VERSION__}</p>
         <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
           <li>Texts: public domain, from eBible.org. 1 Enoch: R. H. Charles's translation (SPCK, 1917), public domain, via Project Gutenberg.</li>
           <li>Cross references and topics: OpenBible.info, CC-BY.</li>
@@ -655,11 +656,16 @@ function JevUses() {
           its top twelve cross references are scored for how closely each speaks to it and reordered (reader votes are one click away).
         </li>
         <li>
+          <span className="text-foreground">Questions on Search.</span> When a search reads as a question, its top eight meaning results are sent with it, and
+          Jev picks the passages that answer it and the words in each that do ("Where Scripture speaks to this"). It chooses; it never writes. Each
+          question is asked once.
+        </li>
+        <li>
           <span className="text-foreground">Search lanes.</span> The reading of your query also orders the live result lanes and sets how clearly the
           plate beside them resolves.
         </li>
         <li>
-          <span className="text-foreground">Search, Rank with Jev.</span> Only when you press it: the top 20 meaning results are sent with your query, and Jev
+          <span className="text-foreground">Search, Put the closest first.</span> Only when you press it: the top 20 meaning results are sent with your query, and Jev
           rates how directly each verse speaks to it. The list is reordered; every result is still a real verse.
         </li>
       </ul>

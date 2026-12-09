@@ -86,7 +86,7 @@ export function Structure({ t, index }: { t: Translation; index: VerseIndex }) {
             />
             {hover && v(hover[0]) && v(hover[1]) && (
               <p className="mt-2 max-w-[560px] text-xs text-muted-foreground">
-                v{v(hover[0]).verse} and v{v(hover[1]).verse}: similarity {m[hover[0] * n + hover[1]].toFixed(2)}
+                Verses {v(hover[0]).verse} and {v(hover[1]).verse}: {likeness(m[hover[0] * n + hover[1]] - (scan?.mean ?? 0))}
               </p>
             )}
           </div>
@@ -98,7 +98,7 @@ export function Structure({ t, index }: { t: Translation; index: VerseIndex }) {
                 <div key={c.centre} className="rounded-lg bg-muted/40 p-3">
                   <p className="text-xs text-muted-foreground">
                     Centre at {Number.isInteger(c.centre) ? `verse ${v(c.centre)?.verse}` : `verses ${v(Math.floor(c.centre))?.verse} and ${v(Math.ceil(c.centre))?.verse}`},{" "}
-                    {c.arms} pairs, {Math.round(c.lift * 100)} points above the passage's average likeness
+                    {c.arms} pairs, {c.lift >= 0.15 ? "a strong mirror" : c.lift >= 0.08 ? "a clear mirror" : "a faint mirror"}
                   </p>
                   <ol className="mt-2 space-y-1 font-garamond text-sm">
                     {verses.slice(lo, hi + 1).map((x, i) => {
@@ -124,4 +124,12 @@ export function Structure({ t, index }: { t: Translation; index: VerseIndex }) {
       </div>
     </div>
   );
+}
+
+/** How alike two verses are, against the passage's own average, in words (never a number). */
+function likeness(aboveMean: number): string {
+  if (aboveMean >= 0.15) return "very alike";
+  if (aboveMean >= 0.05) return "alike";
+  if (aboveMean >= -0.05) return "about as alike as any two here";
+  return "unlike";
 }

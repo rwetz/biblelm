@@ -1,8 +1,10 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { appendFileSync, existsSync } from "fs";
+import { appendFileSync, existsSync, readFileSync } from "fs";
 import { resolve } from "path";
+
+const VERSION = (JSON.parse(readFileSync(resolve(__dirname, "package.json"), "utf8")) as { version: string }).version;
 
 // Dev only: prints the app's render timing (src/lib/perfDebug.ts) in this
 // terminal, one line a second while it is on, and appends it to
@@ -56,6 +58,8 @@ function perfLog(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), perfLog()],
+  // About shows it (SettingsView).
+  define: { __APP_VERSION__: JSON.stringify(VERSION) },
   clearScreen: false,
   server: {
     port: 1420,

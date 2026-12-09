@@ -93,7 +93,7 @@ async function main() {
     map[i * 2] = unit(x, x0, x1);
     map[i * 2 + 1] = unit(y, y0, y1);
   });
-  writeBin("map.u16", map);
+  writeBin("map.bin", map);
   console.log(`  done in ${Math.round((Date.now() - t0) / 1000)}s`);
 }
 

@@ -659,7 +659,7 @@ function Similar({ vi, index, main, shelves, onNavigate }: { vi: number; index: 
             <Button variant="ghost" size="sm" className="ml-0.5 h-7 px-1.5 text-xs" aria-expanded={open} onClick={() => setCompare(open ? null : key)}>
               <Icon name="split-vertical" /> {open ? "Close" : "Side by side"}
             </Button>
-            {open && source && <SideBySide a={{ ref: index.ref(vi), text: source }} b={{ ref, text }} />}
+            {open && source && <SideBySide a={{ ref: index.ref(vi), text: source }} b={{ ref, text }} phrase={wording} />}
           </div>
         );
       })}
@@ -672,7 +672,7 @@ function Similar({ vi, index, main, shelves, onNavigate }: { vi: number; index: 
  * can judge the parallel. A candidate, not a claim: the marks are the wording
  * itself, found by rule (src/lib/parallels.ts).
  */
-function SideBySide({ a, b }: { a: { ref: Ref; text: string }; b: { ref: Ref; text: string } }) {
+function SideBySide({ a, b, phrase }: { a: { ref: Ref; text: string }; b: { ref: Ref; text: string }; phrase?: string }) {
   const shared = useMemo(() => sharedStems(a.text, b.text), [a.text, b.text]);
   return (
     <figure className="mb-2 mt-1 rounded-md border border-border p-2.5">
@@ -681,13 +681,13 @@ function SideBySide({ a, b }: { a: { ref: Ref; text: string }; b: { ref: Ref; te
           <blockquote key={osisOf(v.ref)}>
             <span className="text-xs font-semibold text-brand">{formatRef(v.ref)}</span>
             <p className="mt-0.5 font-garamond text-sm leading-snug text-foreground">
-              {markShared(v.text, shared).map((run, i) => (run.shared ? <mark key={i} className="rounded-sm bg-brand/15 text-foreground">{run.text}</mark> : <span key={i}>{run.text}</span>))}
+              {markShared(v.text, shared, phrase).map((run, i) => (run.shared ? <mark key={i} className="rounded-sm bg-brand/15 text-foreground">{run.text}</mark> : <span key={i}>{run.text}</span>))}
             </p>
           </blockquote>
         ))}
       </div>
       <figcaption className="mt-2 text-xs text-muted-foreground">
-        {shared.size ? `${shared.size} shared ${shared.size === 1 ? "word" : "words"} marked. A possible parallel, not a proven one.` : "No words in common: any likeness is in the meaning. A possible parallel, not a proven one."}
+        {phrase ? `“${phrase}” and the other words they share are marked. A possible parallel, not a proven one.` : shared.size ? `${shared.size} shared ${shared.size === 1 ? "word" : "words"} marked. A possible parallel, not a proven one.` : "No words in common: any likeness is in the meaning. A possible parallel, not a proven one."}
       </figcaption>
     </figure>
   );

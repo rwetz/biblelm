@@ -9,6 +9,7 @@
 // verse, tagged with the motif). The finders propose; the reader decides.
 
 import { useState } from "react";
+import { DevHint } from "@/app/controls";
 import { toast } from "sonner";
 import { Button, Icon, Input, SectionLabel, Spinner, cn } from "@nexis/design";
 import { useStuck } from "@/glass/PaneBar";
@@ -102,7 +103,7 @@ export function Trails({ t, index }: { t: Translation; index: VerseIndex }) {
 
         {Array.isArray(stops) && (
           <div className="mt-6">
-            {meaningLost && <p role="status" className="mb-2 text-xs text-muted-foreground">Meaning search is unavailable (pnpm data:embed); this trail uses the word and the topic index.</p>}
+            {meaningLost && <p role="status" className="mb-2 text-xs text-muted-foreground">Meaning search is unavailable<DevHint cmd="data:embed" />; this trail uses the word and the topic index.</p>}
             {stops.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nothing found for “{shown}” on the enabled shelves.</p>
             ) : (

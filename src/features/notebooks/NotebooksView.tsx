@@ -393,11 +393,12 @@ function NotebookDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{editing ? "Edit notebook" : "New notebook"}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4">
+        {/* min-w-0: the cover plates scroll inside the dialog instead of widening it. */}
+        <div className="min-w-0 space-y-4">
           <Field label="Title">
             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Romans with Paul" autoFocus />
           </Field>
@@ -434,7 +435,7 @@ function NotebookDialog({
             </div>
           </Field>
           <Field label="Cover plate">
-            <div className="flex gap-2 overflow-x-auto pb-1">
+            <div className="flex w-full min-w-0 gap-2 overflow-x-auto pb-1">
               {suggestions.map((p) => (
                 <button key={p.id} type="button" title={p.title} onClick={() => setPlate(p.id === plate ? undefined : p.id)} className={cn("h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-md ring-2", p.id === plate ? "ring-brand" : "ring-transparent")}>
                   <Engraving plate={p} size="thumb" className="h-full w-full object-cover" />

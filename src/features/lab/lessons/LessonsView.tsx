@@ -9,12 +9,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button, Input, Panel, SectionLabel, Spinner, cn } from "@nexis/design";
-import { bookLetters, expectedEls, findEls, loadMoby, type ElsHit } from "@/lib/els";
+import { bookLetters, expectedEls, findEls, lettersOf, loadMoby, MIN_ELS_LETTERS, type ElsHit } from "@/lib/els";
 import { useTranslation } from "@/lib/hooks";
 import { zipf } from "@/lib/words";
 import { useStudy } from "@/store/study";
 import { LabSection } from "../LabSection";
 import { RetrievalView } from "../retrieval/RetrievalView";
+import { DevHint } from "@/app/controls";
 
 export type Lesson = "zipf" | "codes" | "retrieval";
 
@@ -43,27 +44,29 @@ export function LessonsView({ lesson }: { lesson: Lesson }) {
 
 function Zipf({ words }: { words: Parameters<typeof zipf>[0] }) {
   const z = useMemo(() => zipf(words), [words]);
-  const W = 640, H = 300, pad = 36;
+  // left: room for the counts and, turned along the axis, its name (outside the
+  // plot, where it cannot sit on the commonest words' points).
+  const W = 640, H = 300, pad = 36, left = 56;
   const maxR = Math.log10(z.ranks.length), maxF = Math.log10(z.ranks[0]);
-  const px = (r: number) => pad + (Math.log10(r) / maxR) * (W - pad - 8);
+  const px = (r: number) => left + (Math.log10(r) / maxR) * (W - left - 8);
   const py = (f: number) => H - pad - (Math.log10(f) / maxF) * (H - pad - 8);
   const all = z.ranks.map((f, i) => [i + 1, f] as const).filter(([r]) => r <= 50 || r % Math.ceil(z.ranks.length / 400) === 0);
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_16rem]">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full text-foreground" role="img" aria-label="Word frequency against rank, log-log">
-        <line x1={pad} y1={H - pad} x2={W - 8} y2={H - pad} stroke="currentColor" strokeOpacity="0.3" />
-        <line x1={pad} y1={8} x2={pad} y2={H - pad} stroke="currentColor" strokeOpacity="0.3" />
+        <line x1={left} y1={H - pad} x2={W - 8} y2={H - pad} stroke="currentColor" strokeOpacity="0.3" />
+        <line x1={left} y1={8} x2={left} y2={H - pad} stroke="currentColor" strokeOpacity="0.3" />
         {[1, 10, 100, 1000, 10000].filter((r) => r <= z.ranks.length).map((r) => (
           <text key={r} x={px(r)} y={H - pad + 14} fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.6">{r.toLocaleString()}</text>
         ))}
         {[1, 10, 100, 1000, 10000].filter((f) => f <= z.ranks[0]).map((f) => (
-          <text key={f} x={pad - 4} y={py(f) + 3} fontSize="10" textAnchor="end" fill="currentColor" opacity="0.6">{f.toLocaleString()}</text>
+          <text key={f} x={left - 4} y={py(f) + 3} fontSize="10" textAnchor="end" fill="currentColor" opacity="0.6">{f.toLocaleString()}</text>
         ))}
         {all.map(([r, f]) => (
           <circle key={r} cx={px(r)} cy={py(f)} r={1.6} fill="currentColor" opacity="0.75" />
         ))}
         <text x={W - 10} y={H - pad - 6} fontSize="10" textAnchor="end" fill="currentColor" opacity="0.6">rank</text>
-        <text x={pad + 14} y={16} fontSize="10" fill="currentColor" opacity="0.6">times used</text>
+        <text x={12} y={(H - pad) / 2} fontSize="10" textAnchor="middle" transform={`rotate(-90 12 ${(H - pad) / 2})`} fill="currentColor" opacity="0.6">times used</text>
       </svg>
       <div className="text-sm">
         <SectionLabel>The commonest</SectionLabel>
@@ -102,14 +105,14 @@ export function Codes({ t }: { t: NonNullable<ReturnType<typeof useTranslation>[
   }, [run, moby, genesis, n]);
 
   if (moby === undefined) return <Spinner />;
-  if (moby === null) return <p className="text-sm text-muted-foreground">The control text is not built yet: run node scripts/data/daily.mjs.</p>;
+  if (moby === null) return <p className="text-sm text-muted-foreground">The control text could not be opened.<DevHint cmd="data:study" /></p>;
   return (
     <div>
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
           e.preventDefault();
-          setRun({ word, skip });
+          if (lettersOf(word).length >= MIN_ELS_LETTERS) setRun({ word, skip });
         }}
       >
         <label className="text-xs text-muted-foreground">
@@ -120,8 +123,8 @@ export function Codes({ t }: { t: NonNullable<ReturnType<typeof useTranslation>[
           Largest skip
           <Input type="number" min={2} max={2000} value={skip} onChange={(e) => setSkip(Math.max(2, Math.min(2000, +e.target.value || 2)))} className="mt-1 h-8 w-28" />
         </label>
-        <Button type="submit" variant="brand" size="sm">Search both</Button>
-        <span className="text-xs text-muted-foreground">{n.toLocaleString()} letters of each: Genesis ({t.meta.abbr}) and the opening of Moby-Dick.</span>
+        <Button type="submit" variant="brand" size="sm" disabled={lettersOf(word).length < MIN_ELS_LETTERS}>Search both</Button>
+        <span className="text-xs text-muted-foreground">{lettersOf(word).length < MIN_ELS_LETTERS ? `A word of ${MIN_ELS_LETTERS} letters or more. ` : ""}{n.toLocaleString()} letters of each: Genesis ({t.meta.abbr}) and the opening of Moby-Dick.</span>
       </form>
       {result && run && (
         <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -137,14 +140,14 @@ export function Codes({ t }: { t: NonNullable<ReturnType<typeof useTranslation>[
   );
 }
 
-function ElsPanel({ title, text, hits, expected, word }: { title: string; text: string; hits: ElsHit[]; expected: number; word: string }) {
+function ElsPanel({ title, text, hits: { count, hits }, expected, word }: { title: string; text: string; hits: { count: number; hits: ElsHit[] }; expected: number; word: string }) {
   const h = hits[0];
   return (
     <Panel className="p-4">
       <div className="flex items-baseline gap-2">
         <p className="font-garamond text-xl">{title}</p>
         <span className="flex-1" />
-        <span className="font-mono text-sm">{hits.length.toLocaleString()}{hits.length >= 200_000 ? "+" : ""} found</span>
+        <span className="font-mono text-sm">{count.toLocaleString()} found</span>
       </div>
       <p className="text-xs text-muted-foreground">Chance predicts about {Math.round(expected).toLocaleString()}.</p>
       {h && <LetterGrid text={text} hit={h} len={word.replace(/[^A-Za-z]/g, "").length} />}

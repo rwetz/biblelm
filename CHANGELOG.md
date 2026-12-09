@@ -6,6 +6,26 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Fixed
+
+The 2.4.0 review's fifteen bugs (docs/REVIEW-2.4.0.md).
+
+- The Scripture map works in the desktop app. Its file is now `map.bin`; as `map.u16` the desktop app served it as a web page and the loader refused it. Missing-data messages no longer show `pnpm` commands outside development.
+- New notebook: the cover plates scroll inside the dialog instead of pushing the translations and the Create button off its right edge.
+- Home's search field has a paper ground and a firmer rim, so it stands out from the dithered picture with glass on or off, and is drawn on first launch.
+- About describes BibleLM as it is now (no language model) and shows the version.
+- Bible codes: words need three letters, and every find is counted (the count stopped at 200,000 before, so short words looked rarer than chance).
+- Read: Interlinear and Two columns are disabled while Parallel is on, and say why.
+- Passage connections: Side by side marks the whole shared phrase ("believeth in me"), phrases stay within a clause, and live, lives and liveth (believe, believest, believeth) match.
+- Zipf's law: the "times used" label runs along its axis, off the points.
+- Topics, Walk: the walk and Connect have their own boxes, empty with examples as placeholders.
+- Settings, Jev: "Where Jev is used" lists the answer to a question on Search.
+- Search: the reordering button reads "Put the closest first" and "As found" puts the order back.
+- Study sheets: a range past the chapter's end is trimmed to it, a trailing comma is forgiven, and anything else says what it could not read.
+- Structure speaks of strong, clear and faint mirrors, and of how alike two verses are, in words instead of numbers.
+- The Windows installer removes the `python` folder older versions left behind.
+- The command palette opens a typed reference ("jn 11:25") and offers to search Scripture for text that matches no command.
+
 ## [2.4.0] — 2026-12-09
 
 ### Removed

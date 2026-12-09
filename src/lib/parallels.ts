@@ -14,11 +14,16 @@ const STOP = new Set(
     "hath doth did do art also all which said saith say came come went go even").split(" "),
 );
 
-/** A word reduced for matching: lower case, letters only, a plural or possessive -s dropped. */
+/**
+ * A word reduced for matching: lower case, letters only, the KJV's -eth and
+ * -est and a plural or possessive -s dropped, then a final -e, so live, lives
+ * and liveth (and believe, believest, believeth) meet.
+ */
 export function stem(word: string): string {
-  const w = word.toLowerCase().replace(/[^\p{L}]/gu, "");
-  if (w.length > 4 && w.endsWith("eth")) return w.slice(0, -3);
-  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  let w = word.toLowerCase().replace(/[^\p{L}]/gu, "");
+  if (w.length > 5 && (w.endsWith("eth") || w.endsWith("est"))) w = w.slice(0, -3);
+  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+  if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
   return w;
 }
 
@@ -31,11 +36,19 @@ export function meaningful(word: string): boolean {
   return w.length > 3 && !STOP.has(w) && !COMMON.has(w);
 }
 
-/** A verse's three-word runs that hold at least one meaningful word: "believeth in me", not "unto her I" or "I am the". */
+/**
+ * A verse's three-word runs that hold at least one meaningful word: "believeth
+ * in me", not "unto her I" or "I am the". A run stays inside one clause: it
+ * never crosses a stop, comma, colon or bracket ("life: he that" is no phrase).
+ */
 export function phrases(text: string): string[] {
-  const all = text.match(/[\p{L}\p{N}]+/gu) ?? [];
-  return all.slice(2).map((_, i) => all.slice(i, i + 3)).filter((run) => run.some(meaningful)).map((run) => run.join(" "));
+  return text.split(CLAUSE).flatMap((clause) => {
+    const all = clause.match(/[\p{L}\p{N}]+/gu) ?? [];
+    return all.slice(2).map((_, i) => all.slice(i, i + 3)).filter((run) => run.some(meaningful)).map((run) => run.join(" "));
+  });
 }
+
+const CLAUSE = /[.,;:!?()[\]¶]+/u;
 
 const words = (text: string) => text.match(/[\p{L}']+/gu) ?? [];
 const counts = (w: string) => w.length > 2 && !STOP.has(w.toLowerCase().replace(/[^\p{L}]/gu, ""));
@@ -46,12 +59,28 @@ export function sharedStems(a: string, b: string): Set<string> {
   return new Set(words(a).filter(counts).map(stem).filter((s) => inB.has(s)));
 }
 
-/** A verse cut into runs of plain text and shared words, for drawing the marks. */
-export function markShared(text: string, shared: ReadonlySet<string>): { text: string; shared: boolean }[] {
+/**
+ * A verse cut into runs of plain text and shared words, for drawing the marks.
+ * With `phrase` (the shared wording that linked the two verses), its words are
+ * marked whole, small words and all: "believeth in me", not "believeth".
+ */
+export function markShared(text: string, shared: ReadonlySet<string>, phrase?: string): { text: string; shared: boolean }[] {
   const out: { text: string; shared: boolean }[] = [];
+  const inPhrase = new Set<number>();
+  const said = phrase?.toLowerCase().match(/[\p{L}\p{N}]+/gu);
+  if (said?.length) {
+    // The phrase's words in a row; punctuation is a token too, so a match
+    // stays within one clause (as phrases() found it).
+    const found = [...text.matchAll(/[\p{L}\p{N}]+|[.,;:!?()[\]¶]/gu)];
+    for (let i = 0; i + said.length <= found.length; i++) {
+      if (!said.every((w, k) => found[i + k][0].toLowerCase() === w)) continue;
+      for (let k = 0; k < said.length; k++) inPhrase.add(found[i + k].index!);
+      break;
+    }
+  }
   let last = 0;
   for (const m of text.matchAll(/[\p{L}']+/gu)) {
-    const hit = counts(m[0]) && shared.has(stem(m[0]));
+    const hit = inPhrase.has(m.index!) || (counts(m[0]) && shared.has(stem(m[0])));
     if (!hit) continue;
     if (m.index! > last) out.push({ text: text.slice(last, m.index), shared: false });
     out.push({ text: m[0], shared: true });
