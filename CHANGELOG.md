@@ -115,6 +115,15 @@ All notable changes to BibleLM. Format based on
 - Nexis design 0.7.1. The glass Spotlight palette ranks what you type (best
   match first, matched letters marked), lists every command before you type,
   and no longer jumps or smears its rim as the list changes.
+- The glass Spotlight palette marks each command with its group's dithered
+  ornament, as the palette's headings do (the icon when ornaments are off).
+- Glass is lighter: the Gallery's caption cards frost without bending (they
+  held it to about 31 fps at 1.5x density), and the current section's
+  underline holds still instead of looping (a loop keeps every glass bend on
+  the page redrawing).
+- Developer: "Print render timing in the terminal" (dev builds only) prints a
+  line a second in the `pnpm dev` terminal: frame rate and slow frames, React
+  render time and the slowest part, glass bends, and any endless animation.
 
 ## [2.3.1] — 2026-11-30
 

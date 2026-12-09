@@ -282,6 +282,9 @@ html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
   opacity: 0.9;
   animation: seek-dots 0.9s linear infinite;
 }
+.palette-seek.is-current {
+  opacity: 0.9;
+}
 @keyframes seek-dots {
   to { background-position: 10px 0; }
 }
@@ -426,3 +429,11 @@ html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
   .axon-wire { animation: none; }
 }
 :root[data-saver] .axon-wire { animation: none; }
+
+/* Until @nexis/design 0.7.2 (GlassCard's caption stops bending itself): a
+   card's caption frosts without the bend. Twelve bending captions held the
+   Gallery to about 31 fps at 1.5x density. Remove with the bump. */
+[data-slot="glass-card"] > [data-slot="liquid-glass"] {
+  backdrop-filter: blur(3px) saturate(1.5) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.5) !important;
+}

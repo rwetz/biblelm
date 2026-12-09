@@ -11,10 +11,11 @@ import "@fontsource-variable/source-serif-4/wght-italic.css";
 import "./styles.css";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { domAnimation, LazyMotion } from "motion/react";
-import { StrictMode } from "react";
+import { Profiler, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { IN_TAURI, ThemeProvider, Toaster, TooltipProvider, USE_CUSTOM_WINDOW_CONTROLS } from "@nexis/design";
 import App from "./app/App";
+import { perfRender } from "./lib/perfDebug";
 import { SCRIPTORIUM_ID, scriptorium, subRosa, tenebrae } from "./app/theme";
 
 // Windows/Linux: the OS hands us a transparent, undecorated window and the
@@ -26,7 +27,9 @@ createRoot(document.getElementById("root")!).render(
     <LazyMotion features={domAnimation} strict>
       <ThemeProvider storageKey="biblelm" defaultThemeId={SCRIPTORIUM_ID} customThemes={[scriptorium, tenebrae, subRosa]}>
         <TooltipProvider delayDuration={300}>
-          <App />
+          <Profiler id="app" onRender={perfRender}>
+            <App />
+          </Profiler>
           <Toaster position="bottom-right" />
         </TooltipProvider>
       </ThemeProvider>

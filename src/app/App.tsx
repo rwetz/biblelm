@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Profiler, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   fmtShortcut,
@@ -28,6 +28,7 @@ import { Heptagram } from "@/art/Art";
 import { useTrafficLights } from "./titleBar";
 import { Palette } from "./Palette";
 import { SpotlightPalette } from "@/glass/SpotlightPalette";
+import { perfAvailable, perfOn, perfRender, setPerf } from "@/lib/perfDebug";
 import { Welcome } from "./Welcome";
 import { SidebarArt, SidebarOrnament } from "@/art/SidebarArt";
 import { formatRef, SHELVES } from "@/lib/canon";
@@ -315,7 +316,7 @@ export default function App() {
             R6.10, R6.11; styles.css, data-study-pane). */}
         <main data-study-pane className="@container/study-pane relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
           <ViewEnter replayKey={page} className="flex min-h-0 flex-1 flex-col">
-            <ViewBoundary resetKey={page}><Suspense fallback={<PageLoading />}>{VIEWS[page]()}</Suspense></ViewBoundary>
+            <ViewBoundary resetKey={page}><Suspense fallback={<PageLoading />}><Profiler id={page} onRender={perfRender}>{VIEWS[page]()}</Profiler></Suspense></ViewBoundary>
           </ViewEnter>
         </main>
       </div>
@@ -506,6 +507,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
         id: `glass-${id}`, label: `Glass: ${id[0].toUpperCase()}${id.slice(1)}`, group: "Appearance",
         icon: "layers", run: () => setGlassChrome(id),
       })),
+      ...(perfAvailable ? [{ id: "perf", label: perfOn() ? "Stop printing render timing" : "Print render timing in the terminal", group: "Appearance", icon: "code" as const, keywords: ["debug", "performance", "fps", "lag", "frames", "profile"], run: () => setPerf(!perfOn()) }] : []),
       { id: "dev", label: study.devMode ? "Turn developer mode off" : "Turn developer mode on", group: "Appearance", icon: "code", keywords: ["debug", "art", "hero", "plates"], run: () => { study.set({ devMode: !study.devMode }); if (!study.devMode) study.go("settings"); } },
       ...(subRosa ? [] : SCHEMES).map((sc) => ({ id: `scheme-${sc.id}`, label: `Scheme: ${sc.label}`, group: "Appearance", icon: "contrast" as const, keywords: ["theme", sc.id === "vellum" ? "light mode" : "dark mode", sc.blurb], run: () => setScheme(sc.id) })),
     ];

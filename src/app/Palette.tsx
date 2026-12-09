@@ -13,7 +13,7 @@ import { Ornament } from "@/art/Art";
 import type { OrnamentName } from "@/art/ornaments";
 
 /** Which ornament marks each group of commands. */
-const GROUP_ORNAMENT: Record<string, OrnamentName> = {
+export const GROUP_ORNAMENT: Record<string, OrnamentName> = {
   Navigate: "compass",
   Settings: "urn",
   Appearance: "sun",
