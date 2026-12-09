@@ -112,6 +112,9 @@ All notable changes to BibleLM. Format based on
   Lab and the library keep their own controls plain. A saved glass setting
   carries over: any coverage becomes window glass in the same style, Custom
   becomes Tinted. The old colour and opacity choices are gone.
+- Nexis design 0.7.1. The glass Spotlight palette ranks what you type (best
+  match first, matched letters marked), lists every command before you type,
+  and no longer jumps or smears its rim as the list changes.
 
 ## [2.3.1] — 2026-11-30
 
