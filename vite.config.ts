@@ -41,7 +41,9 @@ function perfLog(): Plugin {
                 `slow frames ${pad(r.slow, 2)} (${r.slowMs}ms: script ${r.slowScript}, layout ${r.slowLayout}) | ` +
                 `react ${pad(r.commits, 3)} commits ${pad(r.renderMs, 6)}ms, max ${r.renderMax}ms ${r.slowest} | ` +
                 `glass ${r.bends} bends ${r.bendKpx}k px @${r.dpr}x` +
-                (r.endless?.length ? ` | endless: ${r.endless.join(", ")}` : ""),
+                (r.endless?.length ? ` | endless: ${r.endless.join(", ")}` : "") +
+                (r.culprits?.length ? `
+    slow script: ${r.culprits.join("; ")}` : ""),
             );
           } catch {
             // Not a timing line.

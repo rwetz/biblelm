@@ -29,6 +29,8 @@ const ENDPOINT = "/__perf";
 type Sample = {
   frames: number[];
   slow: { duration: number; script: number; layout: number }[];
+  /** Script time behind slow frames, by who ran it. */
+  culprits: Map<string, number>;
   commits: number;
   renderMs: number;
   renderMax: number;
@@ -37,7 +39,7 @@ type Sample = {
   page: string;
 };
 
-const fresh = (): Sample => ({ frames: [], slow: [], commits: 0, renderMs: 0, renderMax: 0, pageMax: 0, page: "" });
+const fresh = (): Sample => ({ frames: [], slow: [], culprits: new Map(), commits: 0, renderMs: 0, renderMax: 0, pageMax: 0, page: "" });
 
 let on = false;
 let sample = fresh();
@@ -89,12 +91,22 @@ function start() {
   // Slow frames (over 50 ms), from the browser's own record: script, and
   // style and layout. It cannot see the GPU drawing glass; that shows only as
   // a low frame rate with no slow frames to explain it.
-  type Loaf = PerformanceEntry & { styleAndLayoutStart: number; scripts: { duration: number }[] };
+  type Script = { duration: number; invoker?: string; sourceFunctionName?: string; sourceURL?: string; sourceCharPosition?: number };
+  type Loaf = PerformanceEntry & { styleAndLayoutStart: number; scripts: Script[] };
+  // "Dither.tsx:paint (ResizeObserver)": the file, the function, and what called it.
+  const nameOf = (s: Script) => {
+    const file = (s.sourceURL ?? "").split("?")[0]!.split("/").pop() || "?";
+    return `${file}:${s.sourceFunctionName || "anonymous"} (${s.invoker ?? "?"})`;
+  };
   try {
     const observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         const e = entry as Loaf;
         const end = e.startTime + e.duration;
+        for (const script of e.scripts) {
+          const name = nameOf(script);
+          sample.culprits.set(name, (sample.culprits.get(name) ?? 0) + script.duration);
+        }
         sample.slow.push({
           duration: e.duration,
           script: e.scripts.reduce((sum, s) => sum + s.duration, 0),
@@ -141,6 +153,8 @@ function start() {
       bends: glass.length,
       bendKpx: Math.round(area / 1000),
       endless: [...new Set(endless)],
+      // The three scripts that took longest in slow frames this second.
+      culprits: [...s.culprits].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, ms]) => `${Math.round(ms)}ms ${name}`),
     };
     // Nothing happened: nothing to print.
     if (!line.frames && !line.slow && !line.commits) return;

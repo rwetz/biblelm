@@ -64,6 +64,16 @@ body {
 html[data-glass-chrome] main[data-study-pane] {
   background-color: color-mix(in oklab, var(--background) calc(var(--_gc-shell) * 50%), transparent);
 }
+/* A bar that sticks to the top of the page (the Gallery's filters, a trail's
+   tally) covers what scrolls under it. Painted the page's solid ground it was
+   a black slab on the glass; here it is a frosted strip of the page's own
+   glass, as opaque as the chrome's sheet. A blur only, no bend: cheap enough
+   to redraw as the page scrolls under it. */
+html[data-glass-chrome] main[data-study-pane] [data-pane-bar] {
+  background-color: color-mix(in oklab, var(--background) calc(var(--_gc-shell) * 70%), transparent);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+}
 /* The painting is blurred until only its colour is left, less so through
    clearer glass, so Clear shows the shapes of the picture and Frosted only
    its light. */
@@ -430,10 +440,15 @@ html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
 }
 :root[data-saver] .axon-wire { animation: none; }
 
-/* Until @nexis/design 0.7.2 (GlassCard's caption stops bending itself): a
-   card's caption frosts without the bend. Twelve bending captions held the
-   Gallery to about 31 fps at 1.5x density. Remove with the bump. */
+/* Until @nexis/design 0.7.2 (GlassCard's caption and GlassSpotlight's pane
+   stop bending themselves): both frost without the bend. Twelve bending
+   captions held the Gallery to about 31 fps at 1.5x density, and Spotlight's
+   pane held a page to about 30 while you typed. Remove with the bump. */
 [data-slot="glass-card"] > [data-slot="liquid-glass"] {
   backdrop-filter: blur(3px) saturate(1.5) !important;
   -webkit-backdrop-filter: blur(3px) saturate(1.5) !important;
+}
+[role="dialog"] > [data-slot="glass-panel"] {
+  backdrop-filter: blur(16px) saturate(1.5) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5) !important;
 }

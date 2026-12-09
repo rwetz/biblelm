@@ -105,7 +105,7 @@ export function Trails({ t, index }: { t: Translation; index: VerseIndex }) {
               <p className="text-sm text-muted-foreground">Nothing found for “{shown}” on the enabled shelves.</p>
             ) : (
               <>
-                <div className="sticky top-0 z-10 -mx-2 mb-2 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-2 py-2">
+                <div data-pane-bar className="sticky top-0 z-10 -mx-2 mb-2 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-2 py-2">
                   <span className="text-sm text-muted-foreground">{kept.size} of {stops.length} kept</span>
                   <span className="flex gap-2">
                     <Button variant="ghost" size="sm" onClick={() => setKept(kept.size === stops.length ? new Set() : new Set(stops.map((s) => s.verse)))}>
