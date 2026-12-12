@@ -93,6 +93,20 @@ illustrated study Bibles.
 > bands. Tissot's watercolours were left out: the Brooklyn Museum's rights for
 > its scans could not be confirmed.
 
+> **As built (William Hole, tall frontispieces):** two book illustrations by
+> William Hole (1846-1917) joined the paintings: Ruth in the field of Boaz
+> (Ruth 2) and Samuel and Eli (1 Samuel 3). They come from Rev. Peter Sharpe's
+> scans at publicdomainbibleart.com, which carry no per-image record, so each
+> was taken on its signature alone; `paintings.mjs` fetches them by `url`.
+> Two others tried with them were left out: an unsigned lithograph card
+> (Elijah and the ravens) whose flat colour sat badly beside the canvases, and
+> a Daniel signed by Alan Wright and Vernon Stokes, who died in the 1950s
+> (public domain in the US only, with no printing date). The DBS Bible Art
+> Gallery was not used: it is CC BY-NC. A tall painting (taller than wide)
+> now opens its chapter whole, in a taller band, only its foot dissolving:
+> windowed on its light and faded from the middle down, as a wide canvas is,
+> a book illustration lost the figures standing at its foot.
+
 > **As built (heroes, revisited):** Doré heroes went back to being dithered
 > whole (`Dither`, Atkinson unless the hero names Bayer or blue noise), at a
 > finer 1.5 px dot: the full one-bit look reads better on the engravings than

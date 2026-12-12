@@ -214,9 +214,18 @@ function Frontispiece({ paintings, place, onPicker }: { paintings: Painting[]; p
   const openLook = useStudy((s) => s.openLook);
   const read = useStudy((s) => s.read);
   const p = paintings[Math.min(i, paintings.length - 1)];
+  // A wide canvas is windowed on its light and dissolves from below its
+  // middle. A tall one (a book illustration, its figures often at the foot)
+  // would lose its subject that way, so it is shown whole, in a taller band,
+  // only its lowest edge dissolving into the page.
+  const tall = p.full.height > p.full.width * 1.05;
   return (
     <div className="relative">
-      <DitherHero hero={p} height="clamp(15rem, 54vh, 40rem)" width="72rem" fadeFrom={62} caption={false} />
+      {tall ? (
+        <DitherHero key={p.id} hero={p} height="clamp(20rem, 74vh, 52rem)" width="72rem" minShown={1} fadeFrom={86} caption={false} />
+      ) : (
+        <DitherHero key={p.id} hero={p} height="clamp(15rem, 54vh, 40rem)" width="72rem" fadeFrom={62} caption={false} />
+      )}
       {/* Where you are, on glass over the painting; a crumb opens its picker. */}
       <ReadCrumbs {...place} onPick={(what) => what !== "chapter" && onPicker(what)} className="absolute left-(--gutter) top-3 z-10" />
       <div className="relative z-10 mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-(--gutter) text-center text-xs text-muted-foreground">

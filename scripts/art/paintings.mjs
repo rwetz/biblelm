@@ -74,6 +74,12 @@ export const PAINTINGS = [
   { id: "martin-great-day-of-his-wrath", title: "The Great Day of His Wrath", artist: MARTIN, year: "1851-53", ref: "Rev.6.16-17", place: "Tate Britain, London", file: "John Martin - The Great Day of His Wrath - Google Art Project.jpg" },
   { id: "martin-last-judgement", title: "The Last Judgement", artist: MARTIN, year: "1853", ref: "Rev.20.12", place: "Tate Britain, London", file: "John Martin - The Last Judgement - Google Art Project.jpg" },
   { id: "martin-plains-of-heaven", title: "The Plains of Heaven", artist: MARTIN, year: "1851-53", ref: "Rev.21.1", place: "Tate Britain, London", file: "John Martin - The Plains of Heaven - Google Art Project.jpg" },
+  // William Hole (1846-1917), the Scottish painter of the life of Jesus: book
+  // illustrations in watercolour, scanned from print and shared by Rev. Peter
+  // Sharpe (publicdomainbibleart.com). Not on Commons, so fetched from his
+  // folder by `url`; the signature on each confirms the painter.
+  { id: "hole-ruth-boaz", title: "Ruth in the Field of Boaz", artist: "William Hole", year: "before 1917", ref: "Ruth.2.5", place: "Book illustration", medium: "watercolour", licence: "Public domain", url: "https://drive.usercontent.google.com/download?id=1PFc7rSy5Fk_zuS4mtGvhHMvuZh61IKrH&export=download", source: "https://publicdomainbibleart.com/" },
+  { id: "hole-samuel-eli", title: "Samuel and Eli", artist: "William Hole", year: "before 1917", ref: "1Sam.3.8", place: "Book illustration", medium: "watercolour", licence: "Public domain", url: "https://drive.usercontent.google.com/download?id=1Kq4PTx3G9SRAXi-oL1ac4mVLJcWDcLMJ&export=download", source: "https://publicdomainbibleart.com/" },
 ];
 
 const WIDTH = 2000; // long side of the shown painting: a 2x hero up to 1000 css px tall
@@ -104,7 +110,8 @@ async function download(p) {
   const img = join(SRC, `${p.id}.img`);
   const metaFile = join(SRC, `${p.id}.json`);
   if (existsSync(img) && existsSync(metaFile)) return JSON.parse(readFileSync(metaFile, "utf8"));
-  const i = await info(p.file);
+  // A work not on Commons names its own file (`url`) and the page it came from.
+  const i = p.url ? { url: p.url, page: p.source, licence: p.licence } : await info(p.file);
   console.log(`  fetch ${p.id}`);
   const res = await fetchRetry(i.url, { headers: UA });
   if (!res.ok) throw new Error(`${p.id}: HTTP ${res.status}`);
@@ -206,13 +213,13 @@ async function main() {
       full: { file, width: shown.info.width, height: shown.info.height },
       thumb: { file: thumbFile, width: thumb.info.width, height: thumb.info.height },
     });
-    credits.push(`| ${p.title} | ${p.artist}, ${p.year} | ${p.ref ?? "-"} | ${p.place} | ${licence} | [Commons](${src.page}) |`);
+    credits.push(`| ${p.title} | ${p.artist}, ${p.year} | ${p.ref ?? "-"} | ${p.place} | ${licence} | [${p.url ? new URL(src.page).hostname : "Commons"}](${src.page}) |`);
     console.log(`  ${p.id} ${m.colour ? "colour" : "mono"} key ${m.key} light ${m.lightX},${m.lightY} ${shown.info.width}x${shown.info.height}`);
   }
   writeFileSync(join(OUT, "paintings.json"), JSON.stringify(out));
   writeFileSync(
     join(ROOT, "docs", "painting-credits.md"),
-    `# Painting credits\n\nOil paintings and etchings by Caravaggio, Rembrandt and their followers, all long in the public domain.\n` +
+    `# Painting credits\n\nOil paintings and etchings by Caravaggio, Rembrandt and their followers, John Martin's canvases and William Hole's\nbook illustrations, all long in the public domain.\n` +
       `Images from Wikimedia Commons (PD-Art: a faithful photograph of a 2D public-domain work is public domain in the US),\n` +
       `or the museum's own CC0 release where it made one. Several hang in Italian state museums, whose Cultural Heritage Code\n` +
       `restricts commercial reproduction there; check before selling a build.\n` +

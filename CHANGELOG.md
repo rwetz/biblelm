@@ -6,6 +6,14 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Added
+
+- Two watercolours by William Hole open their chapters: Ruth in the field of Boaz (Ruth 2) and Samuel and Eli (1 Samuel 3).
+
+### Changed
+
+- A tall painting opens its chapter whole, in a taller band, instead of cropped to a strip with its lower half dissolved.
+
 ## [2.4.1] — 2026-12-09
 
 ### Fixed
