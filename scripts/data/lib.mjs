@@ -20,21 +20,40 @@ export function ensureDir(p) {
   return p;
 }
 
+/**
+ * fetch(), patient with the servers the build leans on (Commons, Gutenberg,
+ * GitHub): a dropped or stalled connection, a 429 or a 5xx is tried again
+ * after a growing wait (as long as a Retry-After asks, up to a minute), six
+ * times in all. Anything else, a 404 say, is returned at once for the caller
+ * to judge.
+ */
+export async function fetchRetry(url, init = {}, tries = 6) {
+  for (let attempt = 1; ; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, { ...init, signal: AbortSignal.timeout(120_000) });
+    } catch (e) {
+      if (attempt >= tries) throw new Error(`${url}: ${e.cause?.code ?? e.message}`);
+      const wait = 5 * 2 ** (attempt - 1);
+      process.stdout.write(`  connection lost (${e.cause?.code ?? e.name}), retrying in ${wait}s\n`);
+      await new Promise((r) => setTimeout(r, wait * 1000));
+      continue;
+    }
+    if (!(res.status === 429 || res.status >= 500) || attempt >= tries) return res;
+    const wait = Math.min(60, +(res.headers.get("retry-after") ?? 0) || 5 * 2 ** (attempt - 1));
+    process.stdout.write(`  busy (${res.status}), waiting ${wait}s\n`);
+    await res.arrayBuffer().catch(() => {});
+    await new Promise((r) => setTimeout(r, wait * 1000));
+  }
+}
+
 /** Fetch `url` into data-src/<name> unless it is already there. */
 export async function cached(url, name) {
   const dest = join(SRC, name);
   if (existsSync(dest)) return readFileSync(dest);
   ensureDir(dirname(dest));
   process.stdout.write(`  fetch ${url}\n`);
-  let res;
-  // A busy server (429, 503) is waited on, as long as it asks, a few times.
-  for (let tries = 0; ; tries++) {
-    res = await fetch(url, { headers: { "User-Agent": "BibleLM data build (+https://github.com/rwetz/biblelm; rwetz00 at gmail)" } });
-    if (!(res.status === 429 || res.status === 503) || tries === 4) break;
-    const wait = Math.min(60, +(res.headers.get("retry-after") ?? 0) || 5 * 2 ** tries);
-    process.stdout.write(`  busy (${res.status}), waiting ${wait}s\n`);
-    await new Promise((r) => setTimeout(r, wait * 1000));
-  }
+  const res = await fetchRetry(url, { headers: { "User-Agent": "BibleLM data build (+https://github.com/rwetz/biblelm; rwetz00 at gmail)" } });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
   writeFileSync(dest, buf);

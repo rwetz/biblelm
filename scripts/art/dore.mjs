@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { BOOKS, ROOT } from "../data/lib.mjs";
+import { BOOKS, fetchRetry, ROOT } from "../data/lib.mjs";
 
 const SRC = join(ROOT, "art-src", "dore");
 const OUT = join(ROOT, "public", "art", "dore");
@@ -50,7 +50,7 @@ const strip = (s) =>
 
 async function manifest() {
   const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(PAGE)}&prop=wikitext&format=json&formatversion=2`;
-  const wt = (await (await fetch(url, { headers: UA })).json()).parse.wikitext;
+  const wt = (await (await fetchRetry(url, { headers: UA })).json()).parse.wikitext;
   const sections = [["ot", "The Old Testament"], ["deutero", "The Deuterocanon"], ["nt", "The New Testament"]];
   const plates = [];
   for (const [i, [section, heading]] of sections.entries()) {

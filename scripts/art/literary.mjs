@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { ROOT } from "../data/lib.mjs";
+import { fetchRetry, ROOT } from "../data/lib.mjs";
 
 const SRC = join(ROOT, "art-src", "literary");
 const OUT = join(ROOT, "public", "art", "heroes");
@@ -37,13 +37,9 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 async function fetchOnce(url) {
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const res = await fetch(url, { headers: UA });
-    if (res.ok) return Buffer.from(await res.arrayBuffer());
-    if (res.status !== 429) throw new Error(`${res.status} ${url}`);
-    await wait(15000 * (attempt + 1)); // Commons rate-limits bursts
-  }
-  throw new Error(`rate limited: ${url}`);
+  const res = await fetchRetry(url, { headers: UA });
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return Buffer.from(await res.arrayBuffer());
 }
 
 async function main() {

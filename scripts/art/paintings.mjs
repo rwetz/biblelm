@@ -18,7 +18,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { ROOT } from "../data/lib.mjs";
+import { fetchRetry, ROOT } from "../data/lib.mjs";
 
 const SRC = join(ROOT, "art-src", "paintings");
 const OUT = join(ROOT, "public", "art", "paintings");
@@ -89,7 +89,7 @@ function parseRef(s) {
 
 async function info(file) {
   const url = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(`File:${file}`)}&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=2400&format=json&formatversion=2`;
-  const page = (await (await fetch(url, { headers: UA })).json()).query.pages[0];
+  const page = (await (await fetchRetry(url, { headers: UA })).json()).query.pages[0];
   if (page.missing || !page.imageinfo) throw new Error(`missing on Commons: ${file}`);
   const ii = page.imageinfo[0];
   const meta = ii.extmetadata ?? {};
@@ -106,15 +106,9 @@ async function download(p) {
   if (existsSync(img) && existsSync(metaFile)) return JSON.parse(readFileSync(metaFile, "utf8"));
   const i = await info(p.file);
   console.log(`  fetch ${p.id}`);
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetch(i.url, { headers: UA });
-    if (res.ok) {
-      writeFileSync(img, Buffer.from(await res.arrayBuffer()));
-      break;
-    }
-    if (attempt >= 3 || res.status !== 429) throw new Error(`${p.id}: HTTP ${res.status}`);
-    await new Promise((r) => setTimeout(r, 4000 * (attempt + 1)));
-  }
+  const res = await fetchRetry(i.url, { headers: UA });
+  if (!res.ok) throw new Error(`${p.id}: HTTP ${res.status}`);
+  writeFileSync(img, Buffer.from(await res.arrayBuffer()));
   writeFileSync(metaFile, JSON.stringify(i));
   return i;
 }
