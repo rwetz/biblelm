@@ -122,6 +122,13 @@ illustrated study Bibles.
 > Gallery's count now reads "canvases and book illustrations". The sorted list
 > is kept in `art-src/sharpe/lists` (git-ignored) for the next round.
 
+> **As built (the day's painting follows the readings):** `paintingForDay`
+> takes the Daily Office's lessons and psalms (`readingsFor`, each read as
+> its whole stretch by `lessonSpan`) and shows a painting of one of them
+> first, the first lesson's before the second's. With the present 94 that is
+> 83 days a year; on the rest the church-year choice stands. The shell's
+> glass backdrop still turns by the church year alone.
+
 > **As built (heroes, revisited):** Doré heroes went back to being dithered
 > whole (`Dither`, Atkinson unless the hero names Bayer or blue noise), at a
 > finer 1.5 px dot: the full one-bit look reads better on the engravings than

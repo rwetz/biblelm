@@ -12,7 +12,12 @@ All notable changes to BibleLM. Format based on
 
 ### Changed
 
+- Daily's painting is of one of the day's readings when one is painted (83 days a year with the present collection), and follows the church year otherwise. "Look: today's painting" in the palette shows the same one.
 - A tall painting opens its chapter whole, in a taller band, instead of cropped to a strip with its lower half dissolved.
+
+### Fixed
+
+- A lesson in two pieces joined by a semicolon ("Gal 3:23-29; 4:4-7") opens in the reader instead of doing nothing.
 
 ## [2.4.1] — 2026-12-09
 

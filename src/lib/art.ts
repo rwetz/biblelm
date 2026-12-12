@@ -300,12 +300,29 @@ export const PAGE_PAINTINGS: Record<string, string> = {
   dark: "denial-of-peter", // the empty and error states in Tenebrae
 };
 
+/** A stretch of one book, from a chapter and verse to a chapter and verse, both inclusive. */
+export interface Passage {
+  book: string;
+  from: { chapter: number; verse: number };
+  to: { chapter: number; verse: number };
+}
+
+/** Does this passage include the verse a picture shows? */
+export function inPassage(ref: Ref | null, p: Passage): boolean {
+  if (!ref || ref.book !== p.book) return false;
+  const at = ref.chapter * 1000 + ref.verse;
+  return at >= p.from.chapter * 1000 + p.from.verse && at <= p.to.chapter * 1000 + p.to.verse;
+}
+
 /**
- * The painting for a day, following the church year like the Home hero: the
- * Annunciation's dream in Advent, the Passion in Lent, the risen Christ at
- * Easter, Paul on the road at Pentecost. Within a season it turns daily.
+ * The painting for a day. A painting of one of the day's readings comes
+ * first (`readings`, the Daily Office's psalms and lessons), so the picture
+ * is of what is read; on a day none is painted it follows the church year
+ * like the Home hero: the Annunciation's dream in Advent, the Passion in
+ * Lent, the risen Christ at Easter, Paul on the road at Pentecost. Within a
+ * season it turns daily.
  */
-export function paintingForDay(all: Painting[], date = new Date()): Painting | undefined {
+export function paintingForDay(all: Painting[], date = new Date(), readings: readonly Passage[] = []): Painting | undefined {
   if (!all.length) return undefined;
   const y = date.getFullYear();
   const day = localDay;
@@ -313,6 +330,9 @@ export function paintingForDay(all: Painting[], date = new Date()): Painting | u
   // Under the rose (its paintings are loaded): no church year, one of its own each day.
   const rose = all.filter((p) => p.rose);
   if (rose.length) return rose[((t % rose.length) + rose.length) % rose.length];
+  // In the order the Office reads them, so the first lesson's picture leads.
+  const read = readings.flatMap((r) => all.filter((p) => inPassage(p.ref, r)));
+  if (read.length) return read[0];
   const easter = day(easterSunday(y));
   const christmas = day(new Date(y, 11, 25));
   const xmasDow = new Date(y, 11, 25).getDay();

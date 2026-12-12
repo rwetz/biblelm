@@ -9,7 +9,7 @@ import { paintingCredit, paintingForDay, paintingUrl } from "@/lib/art";
 import type { Translation } from "@/lib/bible";
 import { formatRef, parseOsis, type Ref } from "@/lib/canon";
 import { isDue, preview, type Card, type Grade } from "@/lib/fsrs";
-import { lessonRef, loadLectionary, officeFor, psalmRef, type Lectionary } from "@/lib/lectionary";
+import { lessonRef, loadLectionary, officeFor, psalmRef, readingsFor, type Lectionary } from "@/lib/lectionary";
 import { OfficeList, type OfficePart } from "@/glass/OfficeParts";
 import { PLANS, planDay, planDays, portionLabel, todayISO } from "@/lib/plans";
 import { useTranslation } from "@/lib/hooks";
@@ -22,14 +22,20 @@ export function DailyView() {
   const translation = useStudy((s) => s.translation);
   const [t] = useTranslation(translation);
   const paintings = usePaintings();
-  const painting = useMemo(() => paintingForDay(paintings), [paintings]);
-  // The band behind the title is always a painting in colour: an etching's
-  // bright paper would sit under the words.
-  const band = useMemo(() => (painting?.colour ? painting : paintingForDay(paintings.filter((p) => p.colour))), [painting, paintings]);
   const [lect, setLect] = useState<Lectionary | null | undefined>(undefined);
   useEffect(() => {
     loadLectionary().then(setLect, () => setLect(null));
   }, []);
+  // The day's painting is of one of the day's readings when one is painted,
+  // so it waits for the lectionary rather than changing under you.
+  const readings = useMemo(() => (lect ? readingsFor(lect) : []), [lect]);
+  const painting = useMemo(() => (lect === undefined ? undefined : paintingForDay(paintings, new Date(), readings)), [lect, paintings, readings]);
+  // The band behind the title is always a painting in colour: an etching's
+  // bright paper would sit under the words.
+  const band = useMemo(
+    () => (!painting || painting.colour ? painting : paintingForDay(paintings.filter((p) => p.colour), new Date(), readings)),
+    [painting, paintings, readings],
+  );
   const office = lect ? officeFor(lect) : null;
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 

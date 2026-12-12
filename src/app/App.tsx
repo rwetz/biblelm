@@ -43,7 +43,7 @@ import { CURIOS } from "@/lib/dossiers";
 import { Look } from "@/features/look/Look";
 import { ViewBoundary } from "./ViewBoundary";
 import type { LabPlace } from "@/features/lab/LabView";
-import { churchDay, loadLectionary, officeFor } from "@/lib/lectionary";
+import { churchDay, loadLectionary, officeFor, readingsFor } from "@/lib/lectionary";
 import { SETTINGS, SHELF_WORDS } from "@/features/settings/sections";
 import { useNotebooks } from "@/store/notebooks";
 import { loadPaintings, loadRosePaintings, paintingForDay, paintingUrl, type Painting } from "@/lib/art";
@@ -436,7 +436,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       { id: "like-unlike", label: "Search like one verse, unlike another", group: "Study", icon: "sparkle", keywords: ["example", "counterexample", "meaning", "contrast", "semantic"], run: () => { study.openWalk(study.selected ?? study.location); setTimeout(() => document.getElementById("topics-contrast")?.scrollIntoView({ block: "center" }), 120); } },
       ...(study.page === "read" && study.selected ? [{ id: "verse-connections", label: "Show passage connections", group: "Read", icon: "nodes" as const, run: () => sendToPage("biblelm:verse-connections") }] : []),
       { id: "interlinear", label: study.interlinear ? "Read without the Hebrew and Greek" : "Read interlinear (Hebrew and Greek)", group: "Read", icon: "text", keywords: ["greek", "hebrew", "original", "strongs"], run: () => { study.set({ interlinear: !study.interlinear }); if (study.page !== "read") study.go("read"); } },
-      { id: "look-today", label: "Look: today's painting", group: "Art", icon: "image", keywords: ["caravaggio", "rembrandt", "visio divina", "gallery"], run: async () => { const p = paintingForDay(study.subRosa ? [...paintingsCache, ...(await loadRosePaintings())] : paintingsCache); if (p) study.openLook({ kind: "painting", id: p.id }); } },
+      { id: "look-today", label: "Look: today's painting", group: "Art", icon: "image", keywords: ["caravaggio", "rembrandt", "visio divina", "gallery"], run: async () => { const lect = await loadLectionary().catch(() => null); const p = paintingForDay(study.subRosa ? [...paintingsCache, ...(await loadRosePaintings())] : paintingsCache, new Date(), lect ? readingsFor(lect) : []); if (p) study.openLook({ kind: "painting", id: p.id }); } },
       { id: "columns", label: study.columns ? "Read in one column" : "Read in two columns", group: "Read", icon: "split-vertical", run: () => study.set({ columns: !study.columns }) },
       { id: "red-letter", label: study.redLetter ? "Words of Christ in black" : "Words of Christ in red", group: "Read", icon: "quote", keywords: ["red letter", "jesus"], run: () => study.set({ redLetter: !study.redLetter }) },
       { id: "bigger", label: "Larger text", group: "Read", icon: "zoom-in", run: () => study.set({ textSize: Math.min(28, study.textSize + 1) }) },

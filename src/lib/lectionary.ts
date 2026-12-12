@@ -4,7 +4,7 @@
 // only the calendar: which entry belongs to a date (BCP pp. 934-935).
 
 import { getBinary } from "./bible";
-import { easterSunday } from "./art";
+import { easterSunday, type Passage } from "./art";
 import { parseRef, type Ref } from "./canon";
 
 export interface OfficeDay {
@@ -105,7 +105,7 @@ export function officeFor(l: Lectionary, date = new Date()): { year: 1 | 2; day?
 export function lessonRef(label: string): Ref | null {
   const clean = label
     .replace(/\([^)]*\)/g, "")
-    .replace(/,.*$/, "")
+    .replace(/[,;].*$/, "") // a second piece ("5:8-12, 18-23", "3:23-29; 4:4-7"): open at the first
     .replace(/(\d)[a-z]/g, "$1") // "12a": half a verse
     .replace(/-(\d+):\d+$/, "") // across chapters: open at the start
     .trim();
@@ -114,6 +114,35 @@ export function lessonRef(label: string): Ref | null {
 
 /** A psalm as the Office prints it ("18:1-20", "119:1-24") -> its reference. */
 export const psalmRef = (p: string): Ref | null => lessonRef(`Ps ${p}`);
+
+/**
+ * The whole stretch a lesson reads, across chapters and over its gaps:
+ * "Luke 20:41-21:4" is Luke 20:41 to 21:4, "Isa 5:8-12, 18-23" is Isaiah
+ * 5:8 to 5:23, "Ps 51" all of Psalm 51. Bracketed optional verses are left out.
+ */
+export function lessonSpan(label: string): Passage | null {
+  const start = lessonRef(label);
+  if (!start) return null;
+  const body = label.replace(/\([^)]*\)/g, "").replace(/(\d)[a-z]/g, "$1");
+  const at = body.search(/\d+:\d/);
+  if (at < 0) return { book: start.book, from: { chapter: start.chapter, verse: 1 }, to: { chapter: start.chapter, verse: 999 } };
+  let chapter = start.chapter;
+  let to = { chapter, verse: start.verse };
+  for (const m of body.slice(at).matchAll(/(\d+):(\d+)|(\d+)/g)) {
+    if (m[1]) chapter = Number(m[1]);
+    to = { chapter, verse: Number(m[2] ?? m[3]) };
+  }
+  return { book: start.book, from: { chapter: start.chapter, verse: start.verse }, to };
+}
+
+/** Everything the Office reads on a day: the lessons first, then the psalms, morning and evening. */
+export function readingsFor(l: Lectionary, date = new Date()): Passage[] {
+  const { day, holy } = officeFor(l, date);
+  const e = holy ?? day;
+  if (!e) return [];
+  const labels = [...Object.values(e.lessons), ...Object.values(e.evening ?? {}), ...[...e.psalms.morning, ...e.psalms.evening].map((p) => `Ps ${p}`)];
+  return labels.map(lessonSpan).filter((p): p is Passage => !!p);
+}
 
 export { fromNo };
 
