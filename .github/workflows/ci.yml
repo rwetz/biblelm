@@ -18,18 +18,18 @@ jobs:
     env:
       ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 11
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       # Public-domain texts + OpenBible data, so the full-KJV search tests run.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: data-src
           key: data-src-${{ hashFiles('scripts/data/build-bible.mjs') }}
@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Tauri system dependencies
         run: |
           sudo apt-get update
