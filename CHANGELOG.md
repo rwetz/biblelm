@@ -8,7 +8,7 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
-- Two watercolours by William Hole open their chapters: Ruth in the field of Boaz (Ruth 2) and Samuel and Eli (1 Samuel 3).
+- Book illustrations by William Hole, Harold Copping, Robert Leinweber, W. H. Margetson and R. Payton Reid open 58 chapters that had no picture, among them Exodus 3, 1 Kings 10, Matthew 3, John 13 and Acts 16. They join the Gallery and the round of daily pictures.
 
 ### Changed
 

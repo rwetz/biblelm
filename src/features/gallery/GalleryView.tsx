@@ -43,7 +43,7 @@ export function GalleryView() {
           value={show}
           onChange={setShow}
           sections={[
-            { id: "paintings", name: "Paintings", gist: `${paintings.length} in oil, in colour`, mark: "lamp" },
+            { id: "paintings", name: "Paintings", gist: `${paintings.length} canvases and book illustrations`, mark: "lamp" },
             { id: "plates", name: "Engravings", gist: `${galleryPlates.length} plates and woodcuts`, mark: "fleuron" },
           ]}
         />

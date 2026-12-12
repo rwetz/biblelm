@@ -107,6 +107,21 @@ illustrated study Bibles.
 > windowed on its light and faded from the middle down, as a wide canvas is,
 > a book illustration lost the figures standing at its foot.
 
+> **As built (Sharpe's folders sorted, 56 more chapters):** all three of his
+> folders (Old Testament, Gospels, New Testament: 1,178 scans) were sorted by
+> artist, first by his own artist folders (Hole, Copping, Leinweber, Theaker
+> hold shortcuts to the same files), then by the signature in each picture's
+> lower corners. 401 are by artists dead before 1956; 19 are public domain in
+> the US only (Milo Winter, Prittie, Wright and Stokes, Gladstone Solomon);
+> the rest are unsigned Bible cards, line drawings, or artists whose dates are
+> unknown (J. H. Hartley, O. Stemler) and stay out. From the 401, one picture
+> was chosen for each chapter that had none, Hole first, then Copping and
+> Leinweber, and each checked by eye against its passage: 56 chapters, plus
+> the two Holes above. A high priest on a white ground (Theaker) was left out.
+> They are paintings to the app (frontispiece, Look, Gallery, Daily); the
+> Gallery's count now reads "canvases and book illustrations". The sorted list
+> is kept in `art-src/sharpe/lists` (git-ignored) for the next round.
+
 > **As built (heroes, revisited):** Doré heroes went back to being dithered
 > whole (`Dither`, Atkinson unless the hero names Bayer or blue noise), at a
 > finer 1.5 px dot: the full one-bit look reads better on the engravings than
