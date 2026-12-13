@@ -195,14 +195,6 @@ export const tenebrae: Theme = {
   },
 };
 
-export type Scheme = "vellum" | "nocturne" | "tenebrae";
-
-export const SCHEMES: { id: Scheme; label: string; blurb: string }[] = [
-  { id: "vellum", label: "Vellum", blurb: "Parchment and rubric red" },
-  { id: "nocturne", label: "Nocturne", blurb: "Lamp-black and gilt" },
-  { id: "tenebrae", label: "Tenebrae", blurb: "Caravaggio's dark and vermilion, for the paintings" },
-];
-
 // Sub Rosa: the curiosities mode's own theme (src/app/subrosa.ts). Not a
 // scheme you step to: it comes with the mode and goes with it. Cold where
 // the others are warm: a green-black like a smoked glass, ash and bone for

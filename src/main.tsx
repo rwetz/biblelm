@@ -16,6 +16,7 @@ import { createRoot } from "react-dom/client";
 import { IN_TAURI, ThemeProvider, Toaster, TooltipProvider, USE_CUSTOM_WINDOW_CONTROLS } from "@nexis/design";
 import App from "./app/App";
 import { perfRender } from "./lib/perfDebug";
+import { PAPERS } from "./app/papers";
 import { SCRIPTORIUM_ID, scriptorium, subRosa, tenebrae } from "./app/theme";
 
 // Windows/Linux: the OS hands us a transparent, undecorated window and the
@@ -25,7 +26,7 @@ if (USE_CUSTOM_WINDOW_CONTROLS) document.documentElement.dataset.chrome = "borde
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LazyMotion features={domAnimation} strict>
-      <ThemeProvider storageKey="biblelm" defaultThemeId={SCRIPTORIUM_ID} customThemes={[scriptorium, tenebrae, subRosa]}>
+      <ThemeProvider storageKey="biblelm" defaultThemeId={SCRIPTORIUM_ID} customThemes={[scriptorium, tenebrae, subRosa, ...PAPERS]}>
         <TooltipProvider delayDuration={300}>
           <Profiler id="app" onRender={perfRender}>
             <App />
