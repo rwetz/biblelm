@@ -22,8 +22,10 @@ import { BAYER8 } from "@/art/dither";
 
 export type SeekKind = "bayer" | "haze" | "sparks" | "ripple";
 
-const CELL = 2; // CSS px per dot
-const FULL = 28; // letters to a full line
+// The dots and the tide follow the box: a tall box (Home's, the palette's)
+// takes coarser dots, a wide one more letters before its tide is full.
+const cellFor = (h: number) => (h >= 44 ? 3 : 2); // CSS px per dot
+const fullFor = (w: number) => Math.max(16, Math.min(48, Math.round(w / 14))); // letters to a full line
 const threshold = (x: number, y: number) => (BAYER8[(y & 7) * 8 + (x & 7)]! + 0.5) / 64;
 
 type Spark = { x: number; y: number; vx: number; vy: number; born: number };
@@ -43,6 +45,7 @@ export function Seek({ kind, over = false }: { kind: SeekKind; over?: boolean })
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const measure = document.createElement("canvas").getContext("2d");
     let w = 0, h = 0, cols = 0, rows = 0, ink = "currentColor";
+    let CELL = 2, FULL = 28;
     let focused = document.activeElement === input;
     let shown = 0; // the line or tide as drawn, easing toward its target
     let sparks: Spark[] = [];
@@ -53,6 +56,8 @@ export function Seek({ kind, over = false }: { kind: SeekKind; over?: boolean })
       const dpr = window.devicePixelRatio || 1;
       w = host.clientWidth;
       h = host.clientHeight;
+      CELL = cellFor(h);
+      FULL = fullFor(w);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -95,11 +100,18 @@ export function Seek({ kind, over = false }: { kind: SeekKind; over?: boolean })
       if (kind === "haze" && shown > 0) {
         // A tide from the left, kept faint: words sit on it (8% at most under text).
         ctx.globalAlpha = 0.3;
-        for (let j = 0; j < rows; j++)
+        // It gathers on the line of text and thins toward the box's top and foot,
+        // more so the taller the box.
+        const spread = Math.min(0.85, Math.max(0.35, (h - 24) / 40));
+        for (let j = 0; j < rows; j++) {
+          const off = Math.abs((j + 0.5) * CELL - h / 2) / (h / 2);
+          // Taken away, not scaled: the matrix's lowest thresholds would pass any tone left.
+          const thin = spread * off * off * 0.16;
           for (let i = 0; i < cols; i++) {
-            const tone = (shown * 1.2 - i / cols) * 0.35;
+            const tone = (shown * 1.2 - i / cols) * 0.35 - thin;
             if (tone > 0 && threshold(i, j) < tone) ctx.fillRect(i * CELL, j * CELL, CELL - 0.5, CELL - 0.5);
           }
+        }
         ctx.globalAlpha = 1;
       }
 

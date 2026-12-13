@@ -27,6 +27,8 @@ All notable changes to BibleLM. Format based on
 
 ### Changed
 
+- The search haze takes its measure from its box: coarser dots in a tall box, more letters to a full tide in a wide one, and it gathers on the line of text, thinning toward the box's top and foot.
+
 - Search boxes lose the line of dots under them: as you type, a faint dithered haze rises behind the text in the scheme's accent (every search box, the command palette and Home's search), and small boxes answer each letter with a dotted ripple from the caret. The section cards lose their dotted underline.
 - A chapter's painting in Read breaks into dots at its left and right sides, as the Gallery's does.
 - Home's and the Lab's hero plates dissolve into the page on all four sides again, and the sidebar plate at its top; the rest stay square.
