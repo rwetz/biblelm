@@ -276,3 +276,10 @@ dialog handles printing and PDF saving. See [the sheet specification](STUDY-SHEE
 > dropped the footnotes). The reader makes each live (`Cited.tsx`); the verse
 > panel's In the Library section reads an index built once from the
 > installed works, showing the answer a line of proof texts proves.
+
+> **As built (the confessions side by side):** `src/lib/articles.ts` maps 21
+> topics to each confession's article by its own heading (the shortest
+> heading that answers the topic's pattern, so "Of Baptism" wins over "Of
+> Sin after Baptism"); the Heidelberg, headed by Lord's Day, is mapped by
+> hand. No ranking is involved: a confession without an article on the topic
+> simply has no column.

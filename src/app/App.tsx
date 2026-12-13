@@ -1,4 +1,5 @@
 import { Profiler, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { CONFESSIONS, FAITH_TOPICS } from "@/lib/articles";
 import { isoDay, now, shiftDay } from "@/lib/clock";
 import { spiritOfTheDay } from "@/lib/omen";
 import {
@@ -610,6 +611,19 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
           sendToPage("biblelm:library-find");
         },
       });
+    if ((works ?? []).filter((w) => library.installed.includes(w.id) && CONFESSIONS.some((c) => c.work === w.id)).length > 1)
+      for (const t of FAITH_TOPICS)
+        libraryCommands.push({
+          id: `library-compare-${t.id}`,
+          label: `Library: the confessions side by side, ${t.label}`,
+          group: "Library",
+          icon: "split-vertical",
+          keywords: ["library", "compare", "confessions", "catechisms", "side by side", t.id],
+          run: () => {
+            library.open({ work: null, part: 0, section: 0, compare: t.id });
+            study.go("library");
+          },
+        });
     // The open work's study tools, as Read's are (WorkReader takes them as "biblelm:work" requests).
     const inWork = study.page === "library" && !!library.place.work;
     const toWork = (r: WorkRequest) => () => sendToPage("biblelm:work", r);

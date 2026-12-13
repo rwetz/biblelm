@@ -16,6 +16,8 @@ export interface WorksPlace {
   work: string | null;
   part: number;
   section: number;
+  /** The confessions side by side on a topic (src/lib/articles.ts), when no work is open. */
+  compare?: string;
 }
 
 interface WorksState {

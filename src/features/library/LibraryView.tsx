@@ -10,7 +10,7 @@
 // (WorkReader), with Read's study tools.
 
 import { useEffect, useState } from "react";
-import { ActiveFilters, Button, CardTilt, EMPTY_FILTERS, FilterPanel, Input, Shelf, Spinner, type Facet, type FilterState } from "@nexis/design";
+import { ActiveFilters, Button, CardTilt, EMPTY_FILTERS, FilterPanel, Icon, Input, Shelf, Spinner, type Facet, type FilterState } from "@nexis/design";
 import { Ornament, PlatePage, usePagePlate } from "@/art/Art";
 import { PageMark } from "@/art/SidebarArt";
 import { PAGE_PLATES } from "@/lib/art";
@@ -20,6 +20,7 @@ import { useWorks } from "@/store/works";
 import { DataMissing } from "@/features/read/ReadView";
 import { WorkCard, WorkDetails } from "./WorkCard";
 import { WorkReader } from "./WorkReader";
+import { Compare, comparable } from "./Compare";
 
 /** A request to open a work at a place: from a note or bookmark in Notebooks, or the palette. */
 export type WorkPlace = { work: string; part: string; section: number; para?: number };
@@ -28,6 +29,7 @@ export function LibraryView() {
   const [works, error] = useWorkCatalogue();
   const place = useWorks((s) => s.place);
   const open = useWorks((s) => s.open);
+  const installed = useWorks((s) => s.installed);
   // A paragraph to bring into view once its section is in (a find, a note).
   const [show, setShow] = useState<{ at: string; para: number } | undefined>();
   useEffect(
@@ -66,6 +68,7 @@ export function LibraryView() {
       />
     );
   }
+  if (place.compare) return <Compare works={comparable(works, installed)} topic={place.compare} onClose={() => open({ work: null, part: 0, section: 0 })} />;
   return <Shelves works={works} onOpen={(w) => open({ work: w.id, part: 0, section: 0 })} />;
 }
 
@@ -129,6 +132,12 @@ function Shelves({ works, onOpen }: { works: Work[]; onOpen: (w: Work) => void }
             {mine.length ? `${mine.length} of ${works.length} on your shelf, ${size(mine.reduce((n, w) => n + w.bytes, 0))} in all.` : `${works.length} works, none installed yet.`} Every one is in the
             public domain, from the edition named in its details, and read beside Scripture, never mixed into it.
           </p>
+          {comparable(works, installed).length > 1 && (
+            <Button className="mt-4" variant="outline" size="sm" onClick={() => useWorks.getState().open({ work: null, part: 0, section: 0, compare: "justification" })}>
+              <Icon name="split-vertical" />
+              The confessions side by side
+            </Button>
+          )}
         </header>
         <div className="mt-8 grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
           <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
