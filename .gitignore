@@ -37,3 +37,9 @@ public/models/
 
 # Claude Code: the shared preview config is committed, personal settings are not
 .claude/settings.local.json
+
+# Visual regression: only the Linux pictures from CI are kept.
+tests/visual/__screenshots__/*-win32.png
+tests/visual/__screenshots__/*-darwin.png
+test-results/
+playwright-report/

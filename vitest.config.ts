@@ -8,6 +8,8 @@ export default mergeConfig(
       environment: "jsdom",
       setupFiles: ["./src/test/setup.ts"],
       css: false,
+      // tests/visual is Playwright's (pnpm test:visual).
+      exclude: ["**/node_modules/**", "tests/visual/**"],
     },
   }),
 );

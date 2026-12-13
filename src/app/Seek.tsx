@@ -183,5 +183,5 @@ export function Seek({ kind, over = false }: { kind: SeekKind; over?: boolean })
     };
   }, [kind]);
 
-  return <canvas ref={ref} aria-hidden className={cn("pointer-events-none absolute inset-0 size-full rounded-[inherit] text-brand", over ? "z-10 opacity-60" : "-z-10")} />;
+  return <canvas ref={ref} aria-hidden data-seek={kind} className={cn("pointer-events-none absolute inset-0 size-full rounded-[inherit] text-brand", over ? "z-10 opacity-60" : "-z-10")} />;
 }

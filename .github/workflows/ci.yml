@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+    inputs:
+      update:
+        description: Take every visual-regression picture again
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -37,6 +43,61 @@ jobs:
       - run: pnpm test
         env:
           BIBLELM_REQUIRE_DATA: '1'
+
+  # Home, Read and Settings in Vellum and Nocturne against the pictures in
+  # tests/visual/__screenshots__ (Linux only). Pictures that are missing are
+  # taken on main and committed back; a difference fails the job and uploads
+  # the report, with the expected, actual and diff side by side. To take them
+  # all again after a deliberate change, run this workflow by hand with
+  # "update" ticked.
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v6
+        with:
+          path: data-src
+          key: data-src-${{ hashFiles('scripts/data/build-bible.mjs') }}
+      - run: pnpm data:bible
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Compare
+        run: |
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.update }}" = "true" ]; then
+            pnpm test:visual --update-snapshots=all
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            pnpm test:visual --update-snapshots=missing
+          else
+            pnpm test:visual
+          fi
+      - name: Keep new pictures
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git add tests/visual/__screenshots__
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Take the visual-regression pictures [skip ci]"
+            git push
+          fi
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-report
+          path: playwright-report
+          retention-days: 14
 
   rust:
     runs-on: ubuntu-latest

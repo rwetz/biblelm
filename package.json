@@ -9,6 +9,7 @@
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:visual": "playwright test",
     "data": "node scripts/data/build-bible.mjs && node scripts/data/library.mjs && node scripts/data/works.mjs && node scripts/data/atlas.mjs && node scripts/data/interlinear.mjs && node scripts/data/daily.mjs && node scripts/data/graph.mjs && node scripts/art/dore.mjs && node scripts/art/heroes.mjs && node scripts/art/literary.mjs && node scripts/art/paintings.mjs && node scripts/art/woodcuts.mjs && node scripts/art/curios.mjs && node scripts/data/embed.mjs",
     "data:bible": "node scripts/data/build-bible.mjs",
     "data:library": "node scripts/data/library.mjs",
@@ -46,6 +47,7 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.1",
     "@tauri-apps/cli": "^2.5.0",
     "@testing-library/react": "^16.3.3",
