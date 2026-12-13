@@ -35,7 +35,8 @@ illustrated study Bibles.
 > painting that opens a chapter (`DitherHero` is square by default;
 > `square={false}` keeps the old fade, used only by the compare page). The
 > sidebar plate keeps a dissolve at its top, and Home's and the Lab's heroes
-> on all four sides (`fade`).
+> on all four sides (`fade`); a chapter's painting in Read at its left and
+> right sides, as the Gallery's does.
 >
 > **As built (third pass):** the Lab takes its heroes from beside the Bible,
 > Doré's Paradise Lost and Ancient Mariner (`scripts/art/literary.mjs`, credits

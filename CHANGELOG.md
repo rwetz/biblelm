@@ -23,6 +23,7 @@ All notable changes to BibleLM. Format based on
 ### Changed
 
 - Search boxes lose the line of dots under them: as you type, a faint dithered haze rises behind the text in the scheme's accent (every search box, the command palette and Home's search), and small boxes answer each letter with a dotted ripple from the caret. The section cards lose their dotted underline.
+- A chapter's painting in Read breaks into dots at its left and right sides, as the Gallery's does.
 - Home's and the Lab's hero plates dissolve into the page on all four sides again, and the sidebar plate at its top; the rest stay square.
 - Block glass on the page draws its block pattern over a plain blur, so the page scrolls smoothly; the bars and sidebar keep the full bend.
 - Glass in Settings has its own group with the five presets (Off, Clear, Regular, Frosted, Tinted), and the tint slider is gone: every preset is drawn as designed.

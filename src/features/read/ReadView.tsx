@@ -209,6 +209,9 @@ function BookHead({ bookId, plates }: { bookId: string; plates: ReturnType<typeo
  * middle, dissolving into the page above the chapter title. Several (Matthew
  * 26 has three) take turns by the dots under the caption.
  */
+/** A chapter's painting breaks into dots at its left and right sides, as the Gallery's does. */
+const SIDES = { left: 0.1, right: 0.1 };
+
 function Frontispiece({ paintings, place, onPicker }: { paintings: Painting[]; place: { translation: string; book: string; chapter: number }; onPicker: (p: Picker) => void }) {
   const [i, setI] = useState(0);
   const openLook = useStudy((s) => s.openLook);
@@ -222,9 +225,9 @@ function Frontispiece({ paintings, place, onPicker }: { paintings: Painting[]; p
   return (
     <div className="relative">
       {tall ? (
-        <DitherHero key={p.id} hero={p} height="clamp(20rem, 74vh, 52rem)" width="72rem" minShown={1} fadeFrom={86} caption={false} />
+        <DitherHero key={p.id} hero={p} height="clamp(20rem, 74vh, 52rem)" width="72rem" minShown={1} fadeFrom={86} fade={SIDES} caption={false} />
       ) : (
-        <DitherHero key={p.id} hero={p} height="clamp(15rem, 54vh, 40rem)" width="72rem" fadeFrom={62} caption={false} />
+        <DitherHero key={p.id} hero={p} height="clamp(15rem, 54vh, 40rem)" width="72rem" fadeFrom={62} fade={SIDES} caption={false} />
       )}
       {/* Where you are, on glass over the painting; a crumb opens its picker. */}
       <ReadCrumbs {...place} onPick={(what) => what !== "chapter" && onPicker(what)} className="absolute left-(--gutter) top-3 z-10" />
