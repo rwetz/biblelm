@@ -153,6 +153,18 @@ export function WorkReader({
   const where = `${w.title}${w.parts.length > 1 ? `, ${p.title}` : ""}, ${head.title}`;
   const anchorOf = (from: number, to = from): WorkAnchor => ({ work: w.id, part: p.id, section, para: from, ...(to > from ? { end: to } : {}), quote: quoteOf(paras[from] ?? ""), label: where });
   const prose = (i: number) => paraKind(paras[i]).text;
+  // The drop cap opens the first paragraph of prose, after any heading.
+  const firstProse = s?.paras.findIndex((x) => paraKind(x).kind === "prose" && !/^Proofs?:/.test(x)) ?? -1;
+  // The running head comes in once the section's own title has gone by.
+  const headRef = useRef<HTMLElement>(null);
+  const [headInView, setHeadInView] = useState(true);
+  useEffect(() => {
+    const el = headRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setHeadInView(!!e?.isIntersecting), { root: scroller.current, threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [section, part]);
   const picked = pick && s ? Array.from({ length: pick.to - pick.from + 1 }, (_, k) => pick.from + k).filter((i) => i < paras.length && !paras[i].startsWith("## ")) : [];
 
   const toggleBookmark = () => notebook && toggleWorkMark(notebook, "bookmark", anchorOf(0));
@@ -318,8 +330,9 @@ export function WorkReader({
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
           {/* Long text stays still under glass (Nexis R6.17). */}
           <GlassScope glass={false}>
-            <article className="mx-auto max-w-[42rem] px-(--gutter) pb-24 pt-(--page-top)">
-              <header className="mb-8 text-center">
+            <RunningHead show={!headInView} left={w.parts.length > 1 ? p.title : w.title} right={head.title} />
+            <article className="mx-auto max-w-[42rem] px-(--gutter) pb-24 pt-(--page-top) [font-variant-numeric:oldstyle-nums]">
+              <header ref={headRef} className="mb-8 text-center">
                 <h1 className="font-blackletter text-5xl leading-tight">{w.title}</h1>
                 <p className="mt-1 text-sm text-muted-foreground">{workByline(w)}</p>
                 {w.parts.length > 1 && (
@@ -329,7 +342,7 @@ export function WorkReader({
                   </p>
                 )}
                 <Ornament name="vine" className="mx-auto my-5 h-14 text-muted-foreground" />
-                <h2 className="font-garamond text-2xl">{head.title}</h2>
+                <h2 className="font-blackletter text-3xl">{head.title}</h2>
                 {head.sub && <p className="mt-1 font-garamond text-lg italic text-muted-foreground">{head.sub}</p>}
               </header>
               {!s ? (
@@ -337,7 +350,7 @@ export function WorkReader({
                   <Spinner />
                 </div>
               ) : (
-                <div className="scripture space-y-4">
+                <div className="scripture space-y-4" lang="en">
                   {s.paras.map((para, i) => {
                     const { kind, text: t } = paraKind(para);
                     if (kind === "heading")
@@ -360,10 +373,18 @@ export function WorkReader({
                           kind === "question" && "pt-2 font-medium",
                           kind === "answer" && "border-l-2 border-border pl-4",
                           /^Proofs: /.test(t) && "pl-4 text-sm text-muted-foreground",
-                          kind === "prose" && i === 0 && "first-letter:float-left first-letter:mr-2 first-letter:font-blackletter first-letter:text-[3.6em] first-letter:leading-[0.85] first-letter:text-brand",
+                          kind === "prose" && !/^Proofs?:/.test(t) && "text-justify hyphens-auto",
+                          kind === "prose" && i === firstProse && "first-letter:float-left first-letter:mr-2 first-letter:font-blackletter first-letter:text-[3.6em] first-letter:leading-[0.85] first-letter:text-brand",
                         )}
                       >
-                        <Cited text={t} />
+                        {kind === "question" && /^\d+\.\s/.test(t) ? (
+                          <>
+                            <span className="text-brand">{t.match(/^\d+\./)![0]}</span>
+                            <Cited text={t.replace(/^\d+\./, "")} />
+                          </>
+                        ) : (
+                          <Cited text={t} />
+                        )}
                         {marked.has(i) && <Icon name="note" size="xs" className="mx-0.5 inline align-baseline text-brand" />}
                       </p>
                     );
@@ -635,5 +656,17 @@ function WorkNotes({ notes, anchor, notebookTitle, focus, many }: { notes: WorkN
         Add note
       </Button>
     </section>
+  );
+}
+
+/** A printed book's running head: the part on the left, the section on the right, in small capitals over a rule. */
+function RunningHead({ show, left, right }: { show: boolean; left: string; right: string }) {
+  return (
+    <div aria-hidden className={cn("pointer-events-none sticky top-0 z-10 h-0 transition-opacity duration-300", show ? "opacity-100" : "opacity-0")}>
+      <div className="mx-auto flex max-w-[42rem] items-baseline justify-between gap-4 border-b border-border/70 bg-background/90 px-(--gutter) pb-1 pt-2 font-garamond text-xs uppercase tracking-[0.18em] text-muted-foreground backdrop-blur-sm">
+        <span className="truncate">{left}</span>
+        <span className="truncate text-right">{right}</span>
+      </div>
+    </div>
   );
 }

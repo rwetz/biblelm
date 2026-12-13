@@ -8,6 +8,7 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- The Library's works are set like printed books: a running head in small capitals once the title has gone by, section titles in blackletter, a rubricated drop cap on the first paragraph of prose (never on a line of proofs), the catechisms' question numbers rubricated, old-style figures, and prose justified and hyphenated.
 - The confessions side by side: with two or more installed, pick one of 21 topics of faith (justification, baptism, the Lord's Supper...) and each confession's article on it stands in its own column: Augsburg, Belgic, Heidelberg, the Thirty-nine Articles, Second Helvetic, Westminster, the 1689 and Baltimore. From the Library page or the palette.
 - The Library's search box also finds words in the text of your installed works, grouped by work; a passage opens with its paragraph picked. The palette has "Library: find words in your works".
 - Scripture cited in the Library's works is live: hover a reference to read the verse in your translation, click it to open it in Read. The verse panel lists, under In the Library, the installed works that cite the verse, each opening the work at that place.
