@@ -128,6 +128,7 @@ export const PAGE_ORNAMENT: Record<string, OrnamentName> = {
   lab: "ophan",
   settings: "urn",
   cabinet: "winged-eye",
+  library: "angel",
 };
 
 /** Daily is the sun by day and the lamp after five. */

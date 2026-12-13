@@ -27,20 +27,17 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
   fmtShortcut,
-  GLASS_CHROMES,
   Icon,
   MOD_KEY,
   SHIFT_KEY,
-  useTheme,
-  type GlassChrome,
 } from "@nexis/design";
 import { formatRef, parseRef, type Ref } from "@/lib/canon";
 import { useStudy } from "@/store/study";
-import { nextScheme, useScheme } from "./scheme";
-import { SCHEMES } from "./theme";
+import type { GlassChrome } from "@nexis/design";
+import { GLASS_PRESETS, useGlass } from "./glass";
+import { nextScheme, SCHEMES, useScheme } from "./scheme";
 
 const EDITABLE = "input, textarea, select, [contenteditable=''], [contenteditable='true']";
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const clip = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 export function QuickActions({
@@ -56,7 +53,7 @@ export function QuickActions({
   const [text, setText] = useState("");
   const [verse, setVerse] = useState<{ ref: Ref; text: string }>();
   const { read, searchFor, pick, page, location } = useStudy();
-  const { glassChrome, setGlassChrome } = useTheme();
+  const glass = useGlass();
   const [scheme, setScheme] = useScheme();
   const next = nextScheme(scheme);
   const ref = text ? parseRef(text) : undefined;
@@ -116,14 +113,14 @@ export function QuickActions({
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem onSelect={() => setScheme(next)}>
-          <Icon name={scheme === "vellum" ? "theme-dark" : scheme === "nocturne" ? "contrast" : "theme-light"} />
+          <Icon name={SCHEMES.find((s) => s.id === scheme)?.mode === "light" ? "theme-dark" : "theme-light"} />
           Switch to {SCHEMES.find((s) => s.id === next)!.label}
         </ContextMenuItem>
         <ContextMenuSub>
           <ContextMenuSubTrigger className="gap-2"><Icon name="layers" />Glass</ContextMenuSubTrigger>
           <ContextMenuSubContent>
-            <ContextMenuRadioGroup value={glassChrome} onValueChange={(v) => setGlassChrome(v as GlassChrome)}>
-              {GLASS_CHROMES.map((id) => <ContextMenuRadioItem key={id} value={id}>{cap(id)}</ContextMenuRadioItem>)}
+            <ContextMenuRadioGroup value={glass.active} onValueChange={(v) => glass.choose(v as GlassChrome)}>
+              {GLASS_PRESETS.map((p) => <ContextMenuRadioItem key={p.id} value={p.id}>{p.label}</ContextMenuRadioItem>)}
             </ContextMenuRadioGroup>
           </ContextMenuSubContent>
         </ContextMenuSub>

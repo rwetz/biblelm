@@ -75,7 +75,7 @@ export function StrongsEntry({
           <p className="font-garamond text-base leading-7">{entry.d}</p>
           {entry.k && (
             <p className="text-xs text-muted-foreground">
-              <span className="font-semibold uppercase tracking-wider">KJV renders</span> {entry.k}
+              <span className="italic">KJV renders</span> {entry.k}
             </p>
           )}
           {entry.o && (

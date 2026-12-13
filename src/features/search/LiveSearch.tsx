@@ -146,7 +146,7 @@ export function LiveSearch({
             >
               <header className="flex items-center gap-2.5">
                 <Sigil name={SIGIL[lane]} size={18} level={r ? Math.max(0.12, p) : 0.5} className={lead ? "text-foreground" : "text-muted-foreground"} />
-                <h3 className={cn("text-xs font-medium uppercase tracking-wider", lead ? "text-foreground" : "text-muted-foreground")}>{TITLES[lane]}</h3>
+                <h3 className={cn("small-head", lead ? "text-foreground" : "text-muted-foreground")}>{TITLES[lane]}</h3>
               </header>
               <div className="mt-2">
                 {lane === "words" &&

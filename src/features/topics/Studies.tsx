@@ -106,7 +106,7 @@ function Study({ s, t, index }: { s: Struggle; t: Translation; index: VerseIndex
                 ))}
               </div>
               <p className="mt-3 border-l-2 border-brand/40 pl-3 text-sm leading-relaxed">
-                <span className="mr-1.5 text-micro font-semibold uppercase tracking-widest text-muted-foreground">Question</span>
+                <span className="small-head mr-1.5 text-muted-foreground">Question</span>
                 {i.question}
               </p>
             </div>

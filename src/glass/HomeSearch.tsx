@@ -18,6 +18,7 @@
 
 import { useState } from "react";
 import { cn, GlassBadge, GlassChip, GlassField, GlassToolbarButton, LiquidGlass } from "@nexis/design";
+import { Seek } from "@/app/Seek";
 import { Sigil } from "@/art/Sigil";
 import { INTENTS } from "@/features/search/JevReading";
 
@@ -50,6 +51,7 @@ export function SearchField({ reading, readings = true, translation, onSearch, v
   const { q, setQ, submit } = useQuery(onSearch, value, onValueChange);
   return (
     <form onSubmit={submit} className="flex w-full max-w-xl flex-col items-center gap-3">
+      <div className="relative w-full">
       <GlassField
         icon="search"
         aria-label="Search the Scriptures"
@@ -61,6 +63,8 @@ export function SearchField({ reading, readings = true, translation, onSearch, v
         className="home-search h-12 w-full text-base"
         end={<GlassToolbarButton type="submit" icon="arrow-right" aria-label="Search" className="-mr-2 h-9 min-w-9" disabled={!q.trim()} />}
       />
+        <Seek kind="haze" over />
+      </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
         {readings &&
           INTENTS.map(([id, label, sigil]) => {

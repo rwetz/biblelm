@@ -29,6 +29,14 @@ illustrated study Bibles.
 > plate from another chapter). Long work shows `<CrossLoader>`, a cross that
 > gathers out of Bayer dots.
 >
+> **As built (December 2026):** the small dithered art (the sidebar plate,
+> corner plates and empty-state spots) is drawn as a whole rectangle of dots,
+> with no `edges` fade into the page, and so is every hero band and the
+> painting that opens a chapter (`DitherHero` is square by default;
+> `square={false}` keeps the old fade, used only by the compare page). The
+> sidebar plate keeps a dissolve at its top, and Home's and the Lab's heroes
+> on all four sides (`fade`).
+>
 > **As built (third pass):** the Lab takes its heroes from beside the Bible,
 > Doré's Paradise Lost and Ancient Mariner (`scripts/art/literary.mjs`, credits
 > in art-credits.md), turning every 30 seconds; each plate's tones are bent to

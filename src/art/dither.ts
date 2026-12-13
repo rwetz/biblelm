@@ -47,13 +47,15 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 /**
  * The image's luminance on a w x h grid, cropped like `object-fit: cover`
  * around a focus point (percent), with levels stretched so faint plates keep
- * their lines.
+ * their lines. A sliver is trimmed from every side first: a scan's ruled
+ * border or paper edge would otherwise draw as a line down a square plate.
  */
 export function toneGrid(img: HTMLImageElement, w: number, h: number, focusX = 50, focusY = 40, levels = true): Float32Array {
-  const iw = img.naturalWidth, ih = img.naturalHeight;
+  const trim = Math.round(Math.min(img.naturalWidth, img.naturalHeight) * 0.02);
+  const iw = img.naturalWidth - trim * 2, ih = img.naturalHeight - trim * 2;
   const scale = Math.max(w / iw, h / ih);
   const sw = w / scale, sh = h / scale;
-  const sx = (iw - sw) * (focusX / 100), sy = (ih - sh) * (focusY / 100);
+  const sx = trim + (iw - sw) * (focusX / 100), sy = trim + (ih - sh) * (focusY / 100);
   const cv = document.createElement("canvas");
   cv.width = w;
   cv.height = h;

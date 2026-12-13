@@ -49,7 +49,7 @@ export function TopicsView() {
       {tab === "topics" && !topic && <CornerPlate plate={plate} corner="br" />}
       <DitherHero hero={mercy} height="8.5rem" clearLeft fadeFrom={30} caption={false}>
       <div className="mx-auto flex h-full w-full max-w-6xl items-end gap-4 px-(--gutter) pb-3 pt-8">
-        <div>
+        <div className="art-words">
           <h1 className="flex items-center gap-3 font-blackletter text-4xl"><PageMark page="topics" />Topics</h1>
         </div>
       </div>

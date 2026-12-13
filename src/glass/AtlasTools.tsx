@@ -14,6 +14,7 @@
 // B, AtlasShelf: the same two on one glass shelf (a toolbar), a single object
 // in the map's corner, quieter over the engraving.
 
+import { Seek } from "@/app/Seek";
 import { GlassButton, GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuRadioGroup, GlassDropdownMenuRadioItem, GlassDropdownMenuTrigger, GlassField, GlassToolbar, GlassToolbarButton, GlassToolbarSeparator, Icon } from "@nexis/design";
 
 export interface AtlasToolsProps {
@@ -59,7 +60,8 @@ export function AtlasFloat(p: AtlasToolsProps) {
 export function AtlasShelf(p: AtlasToolsProps) {
   return (
     <GlassToolbar aria-label="Map">
-      <span className="flex items-center gap-2 pl-2">
+      <span className="relative isolate flex items-center gap-2 pl-2">
+        <Seek kind="ripple" />
         <Icon name="search" size="sm" className="text-foreground/70" />
         <input aria-label="Find a place" placeholder="Find a place" value={p.query} onChange={(e) => p.onQuery(e.target.value)} className="w-40 bg-transparent text-ui outline-none placeholder:text-foreground/55" />
       </span>

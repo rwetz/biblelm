@@ -66,7 +66,7 @@ export function Answer({ query, t, index, shelves, onOpen }: { query: string; t:
           <header className="flex items-center gap-3">
             <Sigil name="scroll" size={22} className="text-foreground" />
             <div className="min-w-0 flex-1">
-              <p className="text-caption uppercase tracking-[0.16em] text-muted-foreground">A note on the text</p>
+              <p className="small-head text-muted-foreground">A note on the text</p>
               <h3 className="font-garamond text-2xl leading-tight">{note.title}</h3>
             </div>
           </header>
@@ -95,7 +95,7 @@ export function Answer({ query, t, index, shelves, onOpen }: { query: string; t:
         <article className="rounded-2xl bg-card px-6 py-5 ring-1 ring-foreground/8">
           <header className="flex items-center gap-3">
             <Sigil name="key" size={22} className="text-foreground" />
-            <p className="text-caption uppercase tracking-[0.16em] text-muted-foreground">Where Scripture speaks to this</p>
+            <p className="small-head text-muted-foreground">Where Scripture speaks to this</p>
           </header>
           <div className="mt-3 space-y-3">
             {found.pick.passages.map(({ i, clause, level }) => {

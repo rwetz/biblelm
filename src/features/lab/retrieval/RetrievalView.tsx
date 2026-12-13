@@ -221,7 +221,7 @@ function Line({ row, out, onOpen }: { row: Row; out: Outcome; onOpen: (verse: nu
         <button type="button" onClick={() => onOpen(row.verse)} className="text-xs font-semibold text-brand hover:underline" title={`Open ${bookName(ref.book)} ${ref.chapter}:${ref.verse}`}>
           {formatRef(ref)}
         </button>
-        {row.labelled && <span className="ml-2 text-micro uppercase tracking-wide text-muted-foreground">labelled</span>}
+        {row.labelled && <span className="small-head ml-2 text-muted-foreground">labelled</span>}
         <p className="mt-0.5 line-clamp-2 font-garamond text-[0.9375rem] leading-snug text-foreground/90">{text}</p>
       </td>
       {METHODS.map((m) => (

@@ -1,8 +1,9 @@
 import { Profiler, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { isoDay, now, shiftDay } from "@/lib/clock";
+import { spiritOfTheDay } from "@/lib/omen";
 import {
   Button,
   fmtShortcut,
-  GLASS_CHROMES,
   GlassBackdrop,
   Icon,
   MOD_KEY,
@@ -33,6 +34,9 @@ import { Welcome } from "./Welcome";
 import { SidebarArt, SidebarOrnament } from "@/art/SidebarArt";
 import { formatRef, SHELVES } from "@/lib/canon";
 import { useCatalog } from "@/lib/hooks";
+import { size, useWorkCatalogue } from "@/lib/works";
+import type { WorkRequest } from "@/features/library/WorkReader";
+import { useWorks } from "@/store/works";
 import { listen } from "@/lib/backend";
 import { sendToPage } from "@/lib/pageEvents";
 import { setSaverMode, watchPower } from "@/lib/power";
@@ -49,9 +53,11 @@ import { useNotebooks } from "@/store/notebooks";
 import { loadPaintings, loadRosePaintings, paintingForDay, paintingUrl, type Painting } from "@/lib/art";
 import { QuickActions } from "./QuickActions";
 import { lazyPage, PageLoading, preloadWhenIdle } from "./lazyPage";
-import { nextScheme, useScheme } from "@/app/scheme";
+import { GLASS_PRESETS, useGlass } from "@/app/glass";
+import { loadGlassImage } from "@/lib/glassImage";
+import { GlassRegions } from "@/app/GlassRegions";
+import { nextScheme, SCHEMES, useScheme } from "@/app/scheme";
 import { useSubRosa, useSubRosaSync } from "@/app/subrosa";
-import { SCHEMES } from "@/app/theme";
 import { READING_FACES, useStudy, type Page } from "@/store/study";
 
 
@@ -67,6 +73,7 @@ const NAV: SidebarNavSection<Page>[] = [
       { id: "gallery", label: "Gallery", icon: "image" },
       { id: "daily", label: "Daily", icon: "calendar" },
       { id: "notebooks", label: "Notebooks", icon: "note" },
+      { id: "library", label: "Library", icon: "library" },
       { id: "cabinet", label: "Sub Rosa", icon: "incognito" },
     ],
   },
@@ -96,6 +103,7 @@ const LAZY = {
   lab: lazyPage(() => import("@/features/lab/LabView"), (m) => m.LabView),
   settings: lazyPage(() => import("@/features/settings/SettingsView"), (m) => m.SettingsView),
   cabinet: lazyPage(() => import("@/features/cabinet/CabinetView"), (m) => m.CabinetView),
+  library: lazyPage(() => import("@/features/library/LibraryView"), (m) => m.LibraryView),
 };
 
 const VIEWS: Record<Page, () => React.ReactNode> = {
@@ -189,6 +197,13 @@ function useSwipeHistory(history: { back: () => void; forward: () => void }) {
 
 export default function App() {
   const page = useStudy((s) => s.page);
+  // Developer mode's pretend day: the open page is drawn again for it (src/lib/clock.ts),
+  // except Settings, where it is chosen (a page opened later reads it anyway).
+  const day = useStudy((s) => (s.devMode && s.page !== "settings" ? `${s.devDate ?? ""}|${s.devSpirit ?? ""}` : ""));
+  const outlines = useStudy((s) => s.devMode && s.devOutlines);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dev-outlines", outlines);
+  }, [outlines]);
   const showLab = useStudy((s) => s.showLab);
   const compact = useStudy((s) => s.compact);
   const saver = useStudy((s) => s.saver);
@@ -265,6 +280,7 @@ export default function App() {
     <QuickActions history={history} openPalette={() => setPalette(true)}>
     <div data-app-shell className={`isolate flex h-full flex-col bg-background text-foreground ${redLetter ? "red-letter" : ""}`}>
       <ShellBackdrop subRosa={subRosa} />
+      <GlassRegions />
       <WindowResizeEdges />
       <TitleBar
         className={trafficLights ? "pl-[88px]" : "pl-gutter"}
@@ -284,7 +300,7 @@ export default function App() {
         actions={subRosa ? undefined : <ModeToggle />}
       />
       <div className="nexis-shell-body flex min-h-0 flex-1">
-        <div className="relative flex shrink-0">
+        <div data-glass-region="side" className="relative flex shrink-0">
           <SidebarNav sections={nav} value={page} onChange={go} label="BibleLM" collapsed={narrow || folded} />
           {!(narrow || folded) && <SidebarOrnament />}
           {!(narrow || folded) && <SidebarArt />}
@@ -294,7 +310,7 @@ export default function App() {
             R6.10, R6.11; styles.css, data-study-pane). */}
         <main data-study-pane className="@container/study-pane relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
           <ViewEnter replayKey={page} className="flex min-h-0 flex-1 flex-col">
-            <ViewBoundary resetKey={page}><Suspense fallback={<PageLoading />}><Profiler id={page} onRender={perfRender}>{VIEWS[page]()}</Profiler></Suspense></ViewBoundary>
+            <ViewBoundary key={day} resetKey={page}><Suspense fallback={<PageLoading />}><Profiler id={page} onRender={perfRender}>{VIEWS[page]()}</Profiler></Suspense></ViewBoundary>
           </ViewEnter>
         </main>
       </div>
@@ -320,6 +336,9 @@ export default function App() {
  * glass is off (GlassBackdrop draws nothing then).
  */
 function ShellBackdrop({ subRosa }: { subRosa: boolean }) {
+  const behind = useStudy((s) => s.glassBehind);
+  const imageAt = useStudy((s) => s.glassImageAt);
+  const own = useMemo(() => (behind === "image" ? loadGlassImage() : null), [behind, imageAt]);
   const [src, setSrc] = useState<string>();
   useEffect(() => {
     let live = true;
@@ -329,10 +348,11 @@ function ShellBackdrop({ subRosa }: { subRosa: boolean }) {
     });
     return () => { live = false; };
   }, [subRosa]);
-  return <GlassBackdrop kind="image" src={src} />;
+  if (behind === "image") return <GlassBackdrop kind="image" src={own ?? src} />;
+  return behind === "painting" ? <GlassBackdrop kind="image" src={src} /> : <GlassBackdrop kind={behind} />;
 }
 
-/** Vellum, Nocturne, Tenebrae: one click steps to the next scheme. */
+/** One click turns the scheme to its other side: Vellum to Nocturne, Gesso to Tenebrae, and back. */
 function ModeToggle() {
   const [scheme, setScheme] = useScheme();
   const next = nextScheme(scheme);
@@ -341,7 +361,7 @@ function ModeToggle() {
     <Tooltip>
       <TooltipTrigger asChild>
         <Button variant="ghost" size="icon-sm" aria-label={`Switch to ${label}`} onClick={() => setScheme(next)}>
-          <Icon name={scheme === "vellum" ? "theme-dark" : scheme === "nocturne" ? "contrast" : "theme-light"} swap />
+          <Icon name={SCHEMES.find((s) => s.id === scheme)?.mode === "light" ? "theme-dark" : "theme-light"} swap />
         </Button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
@@ -356,6 +376,7 @@ function ModeToggle() {
  */
 function ChurchDay() {
   const go = useStudy((s) => s.go);
+  const day = useStudy((s) => (s.devMode ? s.devDate : null));
   const [label, setLabel] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -364,7 +385,7 @@ function ChurchDay() {
     // Past midnight the day turns over; look again each hour.
     const timer = setInterval(read, 3_600_000);
     return () => { live = false; clearInterval(timer); };
-  }, []);
+  }, [day]);
   if (!label) return null;
   return (
     <button type="button" onClick={() => go("daily")} title="Today in the church year: open Daily" className="rounded px-1 hover:bg-muted/60">
@@ -404,10 +425,12 @@ function Status() {
 
 function useCommands(openPalette: () => void, history: { back: () => void; forward: () => void }): PaletteCommand[] {
   const study = useStudy();
-  const { setGlassChrome } = useTheme();
+  const glass = useGlass();
   const [, setScheme] = useScheme();
   const [subRosa, setSubRosa] = useSubRosa();
   const [catalog] = useCatalog();
+  const [works] = useWorkCatalogue();
+  const library = useWorks();
   const { notebooks, setActive } = useNotebooks();
   const { interfaceSize, interfaceAdjust, setInterfaceSize, setInterfaceAdjust } = useTheme();
   return useMemo(() => {
@@ -436,7 +459,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       { id: "like-unlike", label: "Search like one verse, unlike another", group: "Study", icon: "sparkle", keywords: ["example", "counterexample", "meaning", "contrast", "semantic"], run: () => { study.openWalk(study.selected ?? study.location); setTimeout(() => document.getElementById("topics-contrast")?.scrollIntoView({ block: "center" }), 120); } },
       ...(study.page === "read" && study.selected ? [{ id: "verse-connections", label: "Show passage connections", group: "Read", icon: "nodes" as const, run: () => sendToPage("biblelm:verse-connections") }] : []),
       { id: "interlinear", label: study.interlinear ? "Read without the Hebrew and Greek" : "Read interlinear (Hebrew and Greek)", group: "Read", icon: "text", keywords: ["greek", "hebrew", "original", "strongs"], run: () => { study.set({ interlinear: !study.interlinear }); if (study.page !== "read") study.go("read"); } },
-      { id: "look-today", label: "Look: today's painting", group: "Art", icon: "image", keywords: ["caravaggio", "rembrandt", "visio divina", "gallery"], run: async () => { const lect = await loadLectionary().catch(() => null); const p = paintingForDay(study.subRosa ? [...paintingsCache, ...(await loadRosePaintings())] : paintingsCache, new Date(), lect ? readingsFor(lect) : []); if (p) study.openLook({ kind: "painting", id: p.id }); } },
+      { id: "look-today", label: "Look: today's painting", group: "Art", icon: "image", keywords: ["caravaggio", "rembrandt", "visio divina", "gallery"], run: async () => { const lect = await loadLectionary().catch(() => null); const p = paintingForDay(study.subRosa ? [...paintingsCache, ...(await loadRosePaintings())] : paintingsCache, now(), lect ? readingsFor(lect) : []); if (p) study.openLook({ kind: "painting", id: p.id }); } },
       { id: "columns", label: study.columns ? "Read in one column" : "Read in two columns", group: "Read", icon: "split-vertical", run: () => study.set({ columns: !study.columns }) },
       { id: "red-letter", label: study.redLetter ? "Words of Christ in black" : "Words of Christ in red", group: "Read", icon: "quote", keywords: ["red letter", "jesus"], run: () => study.set({ redLetter: !study.redLetter }) },
       { id: "bigger", label: "Larger text", group: "Read", icon: "zoom-in", run: () => study.set({ textSize: Math.min(28, study.textSize + 1) }) },
@@ -481,13 +504,23 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     const appearance: PaletteCommand[] = [
       ...art,
       // Glass is the package's window glass (Nexis design R6.10, R6.17).
-      ...GLASS_CHROMES.map((id): PaletteCommand => ({
-        id: `glass-${id}`, label: `Glass: ${id[0].toUpperCase()}${id.slice(1)}`, group: "Appearance",
-        icon: "layers", run: () => setGlassChrome(id),
+      ...GLASS_PRESETS.map((p): PaletteCommand => ({
+        id: `glass-${p.id}`, label: `Glass: ${p.label}`, group: "Appearance", keywords: ["window glass", p.blurb],
+        icon: "layers", run: () => glass.choose(p.id),
       })),
       ...(perfAvailable ? [{ id: "perf", label: perfOn() ? "Stop printing render timing" : "Print render timing in the terminal", group: "Appearance", icon: "code" as const, keywords: ["debug", "performance", "fps", "lag", "frames", "profile"], run: () => setPerf(!perfOn()) }] : []),
       { id: "dev", label: study.devMode ? "Turn developer mode off" : "Turn developer mode on", group: "Appearance", icon: "code", keywords: ["debug", "art", "hero", "plates"], run: () => { study.set({ devMode: !study.devMode }); if (!study.devMode) study.go("settings"); } },
-      ...(subRosa ? [] : SCHEMES).map((sc) => ({ id: `scheme-${sc.id}`, label: `Scheme: ${sc.label}`, group: "Appearance", icon: "contrast" as const, keywords: ["theme", sc.id === "vellum" ? "light mode" : "dark mode", sc.blurb], run: () => setScheme(sc.id) })),
+      ...(study.devMode
+        ? [
+            { id: "dev-day-on", label: "Developer: pretend it is the next day", group: "Appearance", icon: "calendar" as const, keywords: ["date", "tomorrow", "church year"], run: () => study.set({ devDate: shiftDay(study.devDate ?? isoDay(new Date()), 1) }) },
+            { id: "dev-day-back", label: "Developer: pretend it is the day before", group: "Appearance", icon: "calendar" as const, keywords: ["date", "yesterday", "church year"], run: () => study.set({ devDate: shiftDay(study.devDate ?? isoDay(new Date()), -1) }) },
+            ...(study.devDate ? [{ id: "dev-day-today", label: "Developer: back to today", group: "Appearance", icon: "calendar" as const, keywords: ["date", "real"], run: () => study.set({ devDate: null }) }] : []),
+            { id: "dev-spirit-next", label: "Developer: the next spirit of the day", group: "Appearance", icon: "code" as const, keywords: ["seal", "goetia", "sigil"], run: () => study.set({ devSpirit: (spiritOfTheDay() % 72) + 1 }) },
+            ...(study.devSpirit ? [{ id: "dev-spirit-date", label: "Developer: the spirit follows the date again", group: "Appearance", icon: "code" as const, keywords: ["seal", "goetia"], run: () => study.set({ devSpirit: null }) }] : []),
+            { id: "dev-outlines", label: study.devOutlines ? "Developer: hide box outlines" : "Developer: outline every box", group: "Appearance", icon: "code" as const, keywords: ["layout", "debug"], run: () => study.set({ devOutlines: !study.devOutlines }) },
+          ]
+        : []),
+      ...(subRosa ? [] : SCHEMES).map((sc) => ({ id: `scheme-${sc.id}`, label: `Scheme: ${sc.label}`, group: "Appearance", icon: "contrast" as const, keywords: ["theme", "paper", sc.mode === "light" ? "light mode" : "dark mode", sc.blurb], run: () => setScheme(sc.id) })),
     ];
     const nbs: PaletteCommand[] = [
       { id: "new-study-sheet", label: "Create study sheet", group: "Notebooks", icon: "document", keywords: ["print", "pdf", "worksheet"], run: () => study.openStudySheet() },
@@ -548,12 +581,37 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       keywords: ["sub rosa", c.lede],
       run: () => study.openCabinet({ text: null, section: 0, shelf: c.kind === "symbol" ? "symbols" : "dossiers", curio: c.id }),
     }));
-    curios.push({ id: "curio-hell", label: "The map of hell (Botticelli)", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "dante", "inferno", "circles", "atlas"], run: () => study.openAtlas("hell", "") });
+    curios.push({ id: "curio-hell-map", label: "The map of hell (Botticelli)", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "dante", "inferno", "circles", "atlas"], run: () => study.openAtlas("hell", "") });
+    curios.push({ id: "curio-room", label: "The cabinet's front room: the day's pieces", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "spirit of the day", "seal", "today", "bento"], run: () => study.openCabinet({ text: null, section: 0, shelf: "room" }) });
     curios.push({ id: "curio-quiz", label: "Scripture or myth? A quiz", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "quiz", "myths", "apple", "lucifer", "flashcards"], run: () => study.openCabinet({ text: null, section: 0, shelf: "quiz" }) });
     curios.push({ id: "curio-numbers", label: "Gematria: the number of a name", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "isopsephy", "666", "616", "bible codes", "els"], run: () => study.openCabinet({ text: null, section: 0, shelf: "numbers" }) });
     curios.push({ id: "curio-lodge", label: "The lodge: degrees, officers and numbers", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "freemasonry", "masons", "scottish rite", "york rite", "33rd degree", "worshipful master", "tracing board"], run: () => study.openCabinet({ text: null, section: 0, shelf: "lodge" }) });
     curios.push({ id: "curio-bestiary", label: "The bestiary: the Goetia's 72 spirits", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "goetia", "seals", "demons", "testament of solomon"], run: () => study.openCabinet({ text: null, section: 0, shelf: "bestiary" }) });
+    // The Library (Settings, Library): open an installed work, install or remove one.
+    const libraryCommands: PaletteCommand[] = (works ?? []).flatMap((w): PaletteCommand[] => {
+      const keywords = ["library", w.tradition, w.author ?? "", w.sub ?? ""];
+      if (!library.installed.includes(w.id))
+        return [{ id: `work-install-${w.id}`, label: `Library: install ${w.title} (${size(w.bytes)})`, group: "Library", icon: "download", keywords: [...keywords, "download", "add"], run: () => { void library.install(w); } }];
+      return [
+        { id: `work-open-${w.id}`, label: `Library: read ${w.title}`, group: "Library", icon: "library", keywords: [...keywords, "open"], run: () => { library.open({ work: w.id, part: 0, section: 0 }); study.go("library"); } },
+        { id: `work-remove-${w.id}`, label: `Library: remove ${w.title}`, group: "Library", icon: "delete", keywords: [...keywords, "uninstall", "delete"], run: () => library.remove(w.id) },
+      ];
+    });
+    // The open work's study tools, as Read's are (WorkReader takes them as "biblelm:work" requests).
+    const inWork = study.page === "library" && !!library.place.work;
+    const toWork = (r: WorkRequest) => () => sendToPage("biblelm:work", r);
+    const workTools: PaletteCommand[] = inWork
+      ? [
+          { id: "work-find", label: "Library: find in this work", group: "Library", icon: "search", keywords: ["search", "look for"], run: toWork({ kind: "find" }) },
+          { id: "work-bookmark", label: "Library: bookmark this section", group: "Library", icon: "bookmark-add", keywords: ["bookmark", "keep my place"], run: toWork({ kind: "bookmark" }) },
+          { id: "work-highlight", label: "Library: highlight the picked passage", group: "Library", icon: "format-highlight", keywords: ["mark"], run: toWork({ kind: "highlight" }) },
+          { id: "work-note", label: "Library: write a note on the picked passage", group: "Library", icon: "note", keywords: ["annotate", "comment"], run: toWork({ kind: "note" }) },
+          { id: "work-copy", label: "Library: copy the picked passage with its place", group: "Library", icon: "copy", keywords: ["clipboard", "quote", "cite"], run: toWork({ kind: "copy" }) },
+          { id: "work-next", label: "Library: next section", group: "Library", icon: "chevron-right", run: toWork({ kind: "step", by: 1 }) },
+          { id: "work-prev", label: "Library: previous section", group: "Library", icon: "chevron-left", run: toWork({ kind: "step", by: -1 }) },
+        ]
+      : [];
     void openPalette;
-    return [...nav, ...reading, ...settings, welcome, ...(study.showLab ? lab : []), labToggle, ...layout, ...translations, ...shelves, ...nbs, ...appearance, rose, ...(subRosa ? curios : [])];
-  }, [study, setScheme, subRosa, setSubRosa, catalog, notebooks, setActive, openPalette, history]);
+    return [...nav, ...workTools, ...reading, ...settings, welcome, ...(study.showLab ? lab : []), labToggle, ...layout, ...translations, ...shelves, ...nbs, ...libraryCommands, ...appearance, rose, ...(subRosa ? curios : [])];
+  }, [study, setScheme, glass.active, subRosa, setSubRosa, catalog, works, library, notebooks, setActive, openPalette, history]);
 }

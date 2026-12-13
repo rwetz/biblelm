@@ -106,7 +106,33 @@ Optional: a faint paper texture (noise at 3% opacity) on Vellum only.
 > The Gallery description is below the hero, on clear paper. Theme transition
 > snapshots ignore pointer input so the live app receives the next click.
 
+> **As built (more papers and glass by region, December 2026):** the three
+> schemes became sixteen, eight themes each with a light and a dark side
+> (`src/app/scheme.ts`; the new five pairs and Ash are built in
+> `src/app/papers.ts` from a paper, an ink and one accent a side, and a test
+> holds every one's ink, muted ink and accent to a readable contrast). Each
+> keeps one accent, its own: gilt, rubric, vermilion, brimstone, red ink,
+> ultramarine, copper green or sienna. The title bar's switch now turns a
+> scheme to its other side instead of stepping through all of them.
+> Window glass keeps the kit's five presets; Tinted takes a colour, and
+> Frosted wears the kit's sandblasted texture. Effects (`src/app/glass.ts`)
+> say place by place whether a place is glass and which effect it wears. The
+> bars, sidebar and page get the kit's reeded, block and frosted textures
+> from a fixed layer behind each (`GlassRegions.tsx`), never a filter on the
+> part itself, so glass controls inside still see through; buttons, fields,
+> menus and cards take a CSS version (styles.css, `data-fx-*`). The kit's
+> tint slider is no longer shown. Your own backdrop picture is kept in
+> localStorage at 1920 px (`src/lib/glassImage.ts`).
+
 ## Typography
+
+> **As built (small heads and words on pictures, December 2026):** small
+> headings are Garamond italic in sentence case (`.small-head` in
+> `src/styles.css`, which also restyles the kit's `SectionLabel` and
+> `SettingsGroup` overline); no tiny letter-spaced capitals. In the light
+> schemes, words over a picture sit on a soft ground of paper (`.art-words`)
+> and glass carrying words over a picture is thicker (`glass-card` captions,
+> `.glass-over-art`); by night both are unchanged.
 
 | Use | Face | Licence | Notes |
 |---|---|---|---|
@@ -223,3 +249,11 @@ brief scale transition. Reduced Motion and Save Battery keep the images still.
 - Whether ornaments (laurel borders, rules, fleurons) should come from scanned
   public-domain printers' ornaments rather than drawn vectors.
 - A display face to pair with the blackletter for mid-size headings.
+
+> **As built (seeking, December 2026):** a search box answers typing in dots
+> (`src/app/Seek.tsx`): a faint dithered haze rises behind the text from the
+> left as you type, in every search box, the command palette and Home's
+> search; small boxes send a dotted ripple from the caret with each letter.
+> The dots are in the scheme's accent: they are live response to typing, like
+> the `CrossLoader`, not art, so the rule that keeps dithered art out of the
+> accent does not apply. Chosen from four on the compare page.

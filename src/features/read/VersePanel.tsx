@@ -27,7 +27,7 @@ import { onPageRequest } from "@/lib/pageEvents";
 // Beside the text while the reader is wide enough to hold both; on a narrower
 // one (a small laptop, a half-screen window) it floats over the text instead
 // of squeezing it to a ribbon (the reader is the `reader` container).
-const PANEL = cn(
+export const PANEL = cn(
   "flex w-[clamp(18rem,34vw,25rem)] shrink-0 flex-col border-l border-border/60 bg-card/60",
   "@max-[60rem]/reader:absolute @max-[60rem]/reader:top-11 @max-[60rem]/reader:bottom-0 @max-[60rem]/reader:right-0 @max-[60rem]/reader:z-30 @max-[60rem]/reader:bg-card @max-[60rem]/reader:shadow-xl",
 );
@@ -72,7 +72,7 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
   };
 
   return (
-    <aside className={PANEL}>
+    <aside data-glass-place="cards" className={PANEL}>
       <header className="flex min-h-11 shrink-0 items-center gap-1 border-b border-border/60 px-4 py-1.5">
         <h2 className="min-w-0 flex-1 text-balance font-garamond text-lg leading-tight">{title}</h2>
         <Tooltip>
@@ -108,7 +108,7 @@ function PassagePanel({ book, chapter, verses, translations, onClose }: { book: 
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-6 p-4">
           <section>
-            <p className="text-micro font-semibold uppercase tracking-widest text-muted-foreground">{main.sourceOf(book).abbr} · {verses.length} verses</p>
+            <p className="small-head text-muted-foreground">{main.sourceOf(book).abbr} · {verses.length} verses</p>
             <div className="scripture mt-1 space-y-2">
               {ranges.map((r, i) => (
                 <p key={r.verse}>
@@ -162,7 +162,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
   }
 
   return (
-    <aside className={PANEL}>
+    <aside data-glass-place="cards" className={PANEL}>
       <header className="flex min-h-11 shrink-0 items-center gap-1 border-b border-border/60 px-4 py-1.5">
         <h2 className="min-w-0 flex-1 text-balance font-garamond text-lg leading-tight">{formatRef(refSel)}</h2>
         <HighlightButton osis={osis} />
@@ -196,7 +196,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
               const tv = t.verse(refSel);
               return (
                 <div key={t.meta.id}>
-                  <p className="text-micro font-semibold uppercase tracking-widest text-muted-foreground">{t.sourceOf(refSel.book).abbr}</p>
+                  <p className="small-head text-muted-foreground">{t.sourceOf(refSel.book).abbr}</p>
                   <p className="scripture mt-1">{tv ? <VerseText raw={tv.raw} /> : <span className="text-muted-foreground">Not in this translation.</span>}</p>
                 </div>
               );
@@ -373,7 +373,7 @@ function CompareAll({ refSel, base }: { refSel: Ref; base: Translation }) {
           const tv = t.verse(refSel);
           return (
             <div key={t.meta.id}>
-              <p className="text-micro font-semibold uppercase tracking-widest text-muted-foreground">{t.meta.abbr} · {t.meta.language}</p>
+              <p className="small-head text-muted-foreground">{t.meta.abbr} · {t.meta.language}</p>
               <p className="mt-0.5 font-garamond text-[0.9375rem] leading-6">
                 {tv
                   ? t.meta.language === base.meta.language

@@ -79,7 +79,7 @@ export const SETTINGS: SettingsChapter[] = [
         id: "scheme",
         label: "Scheme",
         settings: [
-          { label: "Scheme", keywords: ["theme", "dark mode", "light mode", "vellum", "nocturne", "tenebrae", "colours"] },
+          { label: "Scheme", keywords: ["theme", "dark mode", "light mode", "vellum", "nocturne", "tenebrae", "colours", "paper", "bone", "lamplit", "gesso", "ash", "smoke", "newsprint", "graphite", "linen", "lapis", "celadon", "verdigris", "kraft", "umber"] },
           { label: "Follow the system's light and dark", keywords: ["dark mode", "auto", "system theme"] },
         ],
       },
@@ -92,11 +92,33 @@ export const SETTINGS: SettingsChapter[] = [
         ],
       },
       {
+        id: "glass",
+        label: "Glass",
+        settings: [
+          { label: "Glass", keywords: ["window glass", "transparency", "frosted", "blur", "clear", "tinted", "preset"] },
+          { label: "Tint colour", keywords: ["tinted", "colour", "color picker", "stained glass"] },
+          { label: "Behind the glass", keywords: ["backdrop", "painting", "bloom", "mesh", "colour", "wallpaper", "upload", "your picture", "image"] },
+          { label: "Rib and block size", keywords: ["reeded", "fluted", "glass block", "pitch"] },
+        ],
+      },
+      {
+        id: "effects",
+        label: "Effects",
+        settings: [
+          { label: "Top and bottom bars", keywords: ["title bar", "status bar", "margins", "glass effect"] },
+          { label: "Sidebar", keywords: ["glass effect", "glass block", "reeded"] },
+          { label: "Page", keywords: ["main", "glass effect"] },
+          { label: "Buttons", keywords: ["glass effect", "liquid glass"] },
+          { label: "Search fields", keywords: ["search bar", "inputs", "glass effect"] },
+          { label: "Menus and popovers", keywords: ["right-click", "dropdown", "palette", "dialogs", "glass effect"] },
+          { label: "Cards and panels", keywords: ["gallery", "office", "verse panel", "tiles", "glass effect"] },
+        ],
+      },
+      {
         id: "layout",
         label: "Layout",
         settings: [
           { label: "Interface size", keywords: ["zoom", "scale", "bigger", "smaller", "ui size", "large monitor", "4k"] },
-          { label: "Glass", keywords: ["window glass", "tint", "transparency", "frosted", "blur"] },
           { label: "Compact spacing", keywords: ["density", "small screen", "laptop", "margins", "tight"] },
           { label: "Fold the sidebar to icons", keywords: ["collapse", "nav", "room"] },
         ],
@@ -147,10 +169,16 @@ export const SETTINGS: SettingsChapter[] = [
     id: "developer",
     numeral: "VI",
     label: "Developer",
-    description: "For finding art and layout bugs.",
+    description: "For finding art, date and layout bugs.",
     groups: [
       { id: "devmode", label: "Developer mode", settings: [{ label: "Developer mode", keywords: ["debug", "hero", "plates", "art", "ornaments sheet"] }] },
       { id: "art", label: "Art on demand", settings: [{ label: "Home hero" }, { label: "Plates" }, { label: "Ornament sheet" }] },
+      { id: "clock", label: "The day", settings: [{ label: "Pretend date", keywords: ["date", "today", "church year", "calendar", "advent", "lent", "time travel"] }] },
+      { id: "spirit", label: "The spirit of the day", settings: [{ label: "Spirit", keywords: ["seal", "goetia", "turning", "3d", "sigil"] }] },
+      { id: "paintings", label: "Paintings", settings: [{ label: "Painting", keywords: ["frontispiece", "colour"] }] },
+      { id: "bench", label: "Dither bench", settings: [{ label: "Dithers", keywords: ["atkinson", "floyd", "bayer", "blue noise", "dots"] }] },
+      { id: "outlines", label: "Box outlines", settings: [{ label: "Outline every box", keywords: ["debug", "boxes", "outline"] }] },
+      { id: "stored", label: "Stored state", settings: [{ label: "Preferences and resets", keywords: ["reset", "welcome", "quiz", "preferences", "storage", "webgl"] }] },
     ],
   },
   {

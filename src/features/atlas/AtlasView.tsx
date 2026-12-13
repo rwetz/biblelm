@@ -500,7 +500,7 @@ function FamilyTree({ person, byId, onSelect }: { person: Person; byId: Map<stri
   const row = (label: string, ids: string[]) =>
     ids.length ? (
       <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <span className="w-full text-center text-micro uppercase tracking-widest text-muted-foreground">{label}</span>
+        <span className="small-head w-full text-center text-muted-foreground">{label}</span>
         {ids.map((id) => chip(id, label))}
       </div>
     ) : null;
@@ -514,11 +514,11 @@ function FamilyTree({ person, byId, onSelect }: { person: Person; byId: Map<stri
       <div className="space-y-4">
         {row("Parents", person.parents)}
         <div className="flex flex-wrap items-center justify-center gap-1.5">
-          {person.siblings.length > 0 && <span className="text-micro uppercase tracking-widest text-muted-foreground">Siblings</span>}
+          {person.siblings.length > 0 && <span className="small-head text-muted-foreground">Siblings</span>}
           {person.siblings.map((id) => chip(id, "s"))}
           <span className="mx-2 rounded-md bg-foreground px-3 py-1 font-garamond text-base text-background">{personName(person)}</span>
           {person.partners.map((id) => chip(id, "p"))}
-          {person.partners.length > 0 && <span className="text-micro uppercase tracking-widest text-muted-foreground">{person.sex === "f" ? "Husband" : "Wives"}</span>}
+          {person.partners.length > 0 && <span className="small-head text-muted-foreground">{person.sex === "f" ? "Husband" : "Wives"}</span>}
         </div>
         {row("Children", person.children)}
       </div>

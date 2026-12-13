@@ -311,7 +311,6 @@ export function CornerPlate({
       dot={1}
       reveal={false}
       focusY={30}
-      edges={{ br: { top: 0.3, left: 0.3 }, tr: { bottom: 0.3, left: 0.3 }, bl: { top: 0.3, right: 0.3 } }[corner]}
       className={cn("pointer-events-none absolute -z-10 aspect-[4/5] select-none text-muted-foreground opacity-65", pos, className)}
       style={{ width: PLATE_WIDTH }}
     />
@@ -359,8 +358,8 @@ export function PlatePage({
 }
 
 /**
- * A spot illustration for an empty state: a small dithered plate faded into
- * the page, with the words underneath.
+ * A spot illustration for an empty state: a small dithered plate, drawn as a
+ * whole rectangle, with the words underneath.
  */
 export function ArtSpot({ plate, title, children, className }: { plate?: Plate; title: React.ReactNode; children?: React.ReactNode; className?: string }) {
   const mode = useStudy((s) => s.illustrations);
@@ -374,7 +373,6 @@ export function ArtSpot({ plate, title, children, className }: { plate?: Plate; 
           dot={1}
           focusY={35}
           label={`${plate.title}, after ${plate.artist ?? "Gustave Doré"}`}
-          edges={{ top: 0.08, right: 0.08, bottom: 0.08, left: 0.08 }}
           className="mb-4 aspect-[4/5] w-48 text-foreground/85"
         />
       )}
@@ -537,7 +535,7 @@ export function heroArt(a: HeroArt) {
 export const PLATE_SHOWN = 0.46;
 
 /**
- * Tier 1: a hero, faded into the page in dots. A Doré hero is dithered whole,
+ * Tier 1: a hero, a whole rectangle of dots set into the page. A Doré hero is dithered whole,
  * one bit per dot (finer than the corner plates); a painting is kept as
  * painted and dotted only where it dissolves (src/art/painting.ts). `width`
  * frames it in a centred window (its sides dissolve too); `clearLeft` keeps
@@ -558,6 +556,8 @@ export function DitherHero({
   foot = "0px",
   children,
   inPlate,
+  square = true,
+  fade,
 }: {
   hero?: HeroArt;
   className?: string;
@@ -586,6 +586,10 @@ export function DitherHero({
   children?: React.ReactNode;
   /** Laid over the picture's own window, wherever it sits: decoration only (never text), such as the Lab's leaded window. */
   inPlate?: React.ReactNode;
+  /** Drawn as a whole rectangle (the default): no side dissolves into the page. False keeps the old fade. */
+  square?: boolean;
+  /** With `square`, the sides that still dissolve into the page, each as a share (0 to 1) of the picture. */
+  fade?: Edges;
 }) {
   const mode = useStudy((s) => s.illustrations);
   const show = hero && mode === "full";
@@ -602,7 +606,7 @@ export function DitherHero({
   // A windowed picture dissolves on every side, the top a little too, so no
   // edge reads as a cut. A right-hand picture held to its proportions is
   // narrower than the band, so it dissolves over less of itself toward the title.
-  const edges: Edges = { top: width ? 0.05 : 0, bottom: 1 - fadeFrom / 100, right: side, left: clearLeft ? (fit ? 0.55 : 0.85) : side };
+  const edges: Edges = square ? (fade ?? {}) : { top: width ? 0.05 : 0, bottom: 1 - fadeFrom / 100, right: side, left: clearLeft ? (fit ? 0.55 : 0.85) : side };
   const frame = fit ? (width ? `min(${width}, ${fit})` : fit) : width;
   // Centred, or for a banner, from the band's middle (beside the page's
   // content on a wide screen), moved left only as far as it needs to fit.

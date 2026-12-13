@@ -6,10 +6,12 @@ import { create } from "zustand";
 import type { StudySheetSeed } from "@/features/notebooks/studySheet";
 import { SHELVES, type Ref, type Shelf } from "@/lib/canon";
 import type { SaverMode } from "@/lib/power";
+import { DEFAULT_PLACES, type GlassBehind, type GlassPlaces, type GlassSize } from "@/app/glass";
+import { setPretend } from "@/lib/clock";
 import { answer, type Question, type QuizCards } from "@/lib/quiz";
 import type { SymbolFamily } from "@/lib/symbols";
 
-export type Page = "home" | "read" | "search" | "topics" | "atlas" | "gallery" | "daily" | "notebooks" | "lab" | "settings" | "cabinet";
+export type Page = "home" | "read" | "search" | "topics" | "atlas" | "gallery" | "daily" | "notebooks" | "lab" | "settings" | "cabinet" | "library";
 /** A picture opened to look at: a painting or a Doré plate, by id. */
 export type LookTarget = { kind: "painting" | "plate"; id: string };
 export type Illustrations = "full" | "margins" | "off";
@@ -64,6 +66,22 @@ interface StudyState {
   devHero: string | null;
   /** Developer override for the sidebar vignette (a plate number). */
   devPlate: number | null;
+  /** Developer mode's pretend date (yyyy-mm-dd), for everything fixed by the day (src/lib/clock.ts). */
+  devDate: string | null;
+  /** Developer mode's pinned spirit of the day, 1 to 72. */
+  devSpirit: number | null;
+  /** Developer mode: outline every box on the page, to find layout bugs. */
+  devOutlines: boolean;
+  /** Place by place: glass or not, and which effect (src/app/glass.ts). */
+  glassPlaces: GlassPlaces;
+  /** Tinted glass's colour, or null for the page's own. */
+  glassTintColor: string | null;
+  /** When your own picture behind the glass last changed (it is kept apart, under biblelm:glass-image). */
+  glassImageAt: number;
+  /** Rib and block size for reeded glass and glass block. */
+  glassSize: GlassSize;
+  /** What window glass is glass over. */
+  glassBehind: GlassBehind;
   /** The verse the verse panel is open on, and the anchor of a shift-click. */
   selected: Ref | null;
   /** Verse numbers picked in the selected verse's chapter (ctrl and shift click); one when a single verse is open. */
@@ -102,10 +120,10 @@ interface StudyState {
   answerQuiz: (q: Question, right: boolean) => void;
   /** Go under the rose (every shelf comes on, silently) or come back out (the shelves you had). */
   setSubRosa: (on: boolean, theme?: { themeId: string; mode: string }) => BeforeSubRosa | null;
-  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate">>) => void;
+  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate" | "devDate" | "devSpirit" | "devOutlines" | "quiz" | "glassPlaces" | "glassTintColor" | "glassImageAt" | "glassSize" | "glassBehind">>) => void;
 }
 
-export type CabinetShelf = "library" | "dossiers" | "symbols" | "lodge" | "bestiary" | "numbers" | "quiz" | "beside";
+export type CabinetShelf = "room" | "library" | "dossiers" | "symbols" | "lodge" | "bestiary" | "numbers" | "quiz" | "beside";
 
 export interface CabinetPlace {
   /** A library text open in the reader (by id), at its section; or null for the shelves. */
@@ -157,6 +175,14 @@ const DEFAULTS = {
   devMode: false,
   devHero: null as string | null,
   devPlate: null as number | null,
+  devDate: null as string | null,
+  devSpirit: null as number | null,
+  devOutlines: false,
+  glassPlaces: DEFAULT_PLACES as GlassPlaces,
+  glassTintColor: null as string | null,
+  glassImageAt: 0,
+  glassSize: "medium" as GlassSize,
+  glassBehind: "painting" as GlassBehind,
 };
 
 /**
@@ -185,6 +211,7 @@ function load(): typeof DEFAULTS {
     return {
       ...DEFAULTS,
       ...rest,
+      glassPlaces: { ...DEFAULT_PLACES, ...(rest.glassPlaces ?? {}) },
       page: "home",
     };
   } catch {
@@ -194,8 +221,8 @@ function load(): typeof DEFAULTS {
 
 function save(s: StudyState) {
   try {
-    const { translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate } = s;
-    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate }));
+    const { translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind } = s;
+    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind }));
   } catch {
     // Storage blocked: preferences just won't persist.
   }
@@ -279,3 +306,9 @@ export const useStudy = create<StudyState>((set, get) => ({
 }));
 
 export const shelfSet = (shelves: Shelf[]) => new Set<Shelf>(shelves);
+
+// The pretend date and pinned spirit hold only while developer mode is on.
+// Set before React renders the change, so every page reads the new day.
+const syncClock = (s: StudyState) => setPretend(s.devMode ? s.devDate : null, s.devMode ? s.devSpirit : null);
+syncClock(useStudy.getState());
+useStudy.subscribe(syncClock);

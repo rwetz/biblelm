@@ -52,7 +52,7 @@ export function HellMap() {
           </figcaption>
         </figure>
         <aside>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">
+          <p className="small-head text-muted-foreground">
             {HELL.indexOf(on) + 1} of {HELL.length} · Inferno, {on.canto}
           </p>
           <h2 className="mt-1 font-blackletter text-3xl leading-tight">{on.name}</h2>

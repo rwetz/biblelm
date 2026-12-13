@@ -45,8 +45,6 @@ export function Sections<Id extends string>({
               <span className="block truncate text-caption text-muted-foreground">{s.gist}</span>
             </span>
             <Ornament name={s.mark} reveal={false} level={on ? 1 : 0.7} className="ml-auto h-7" />
-            {/* Still: a looping line keeps every glass bend on the page redrawing. */}
-            {on && <span aria-hidden className="palette-seek is-current absolute inset-x-3 bottom-0.5 h-0.5" />}
           </button>
         );
       })}

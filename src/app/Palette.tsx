@@ -6,6 +6,7 @@
 // each group carries its own ornament. Ranking is the design system's
 // (rankCommands), so it orders matches like every other palette in the family.
 
+import { Seek } from "./Seek";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "motion/react";
@@ -159,7 +160,8 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
               else if (e.key === "Enter") (e.preventDefault(), run(flat[active]));
             }}
           >
-            <div className="relative flex items-center gap-3 border-b border-border/60 px-4">
+            <div className="relative isolate flex items-center gap-3 border-b border-border/60 px-4">
+              <Seek kind="haze" />
               <Ornament name="compass" level={level} reveal={false} className="size-8" />
               <div className="relative flex-1">
                 <input
@@ -177,8 +179,6 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
                 )}
               </div>
               <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-micro text-muted-foreground">Esc</kbd>
-              {/* A line of dots runs under the box while you type. */}
-              <span aria-hidden className={cn("palette-seek absolute inset-x-0 -bottom-px h-px", query && "is-seeking")} />
             </div>
             <div ref={list} className="max-h-[26rem] overflow-y-auto p-2">
               {!flat.length && (
@@ -191,7 +191,7 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
                 <section key={group || "_"} className="mb-1">
                   {/* A div, not a p: the group's mark is a dithered canvas in a div. */}
                   <m.div
-                    className="flex items-center gap-2 px-2 pb-1 pt-2 text-micro font-semibold uppercase tracking-[0.18em] text-muted-foreground"
+                    className="small-head flex items-center gap-2 px-2 pb-1 pt-2 text-muted-foreground"
                     initial={reduced ? false : { opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: reduced ? 0 : gi * 0.03 }}

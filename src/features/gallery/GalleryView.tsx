@@ -32,7 +32,7 @@ export function GalleryView() {
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <DitherHero hero={hero} height="clamp(7rem, 17vh, 10rem)" clearLeft fadeFrom={36} caption={false}>
         <div className="mx-auto flex w-full max-w-6xl flex-1 items-end gap-4 px-(--gutter) pb-4">
-          <div>
+          <div className="art-words">
             <h1 className="flex items-center gap-3 font-blackletter text-5xl"><PageMark page="gallery" />Gallery</h1>
           </div>
         </div>

@@ -1,10 +1,11 @@
 // The app's own small controls, so every search box and every dropdown looks
-// and moves alike. A SearchField has no glow ring when focused: a line of ink
-// dots under it drifts while you type (the same cue as the command palette,
-// .search-field in styles.css). A Choice is a Radix select dressed to match,
+// and moves alike. A SearchField has no glow ring when focused: a dithered haze
+// rises behind the text as you type (a ripple from the caret on a small box),
+// in the scheme's accent, as in the command palette (src/app/Seek.tsx). A Choice is a Radix select dressed to match,
 // in place of the browser's native dropdown.
 
 import type { ComponentProps, ReactNode, Ref } from "react";
+import { Seek, type SeekKind } from "./Seek";
 import { Icon, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue, cn } from "@nexis/design";
 
 export function SearchField({
@@ -14,8 +15,11 @@ export function SearchField({
   icon = true,
   size = "md",
   end,
+  seek,
   ...props
 }: Omit<ComponentProps<"input">, "size"> & {
+  /** How it answers typing (src/app/Seek.tsx): haze, or ripple on a small box. */
+  seek?: SeekKind;
   /** On the wrapper: width and placement. */
   className?: string;
   inputClassName?: string;
@@ -28,11 +32,13 @@ export function SearchField({
   return (
     <div
       className={cn(
+        "isolate",
         "search-field relative flex items-center gap-2 rounded-xl bg-muted/55 px-3 transition-colors focus-within:bg-muted/80 hover:bg-muted/70",
         size === "sm" ? "h-8" : size === "lg" ? "h-12" : "h-10",
         className,
       )}
     >
+      <Seek kind={seek ?? (size === "sm" ? "ripple" : "haze")} />
       {icon && <Icon name="search" size={size === "lg" ? "md" : "sm"} className="shrink-0 text-muted-foreground" />}
       <input
         ref={ref}

@@ -5,6 +5,7 @@
 // reader can set it beside that verse and every page can pick art that fits
 // what the page is for (docs/ART.md).
 
+import { now } from "./clock";
 import { BOOKS, type Ref } from "./canon";
 
 export interface PlateImage {
@@ -129,6 +130,8 @@ export const ROSE_PLATES: Record<number, number> = {
   157: 2021, // notebooks sidebar: Azazel
   1015: 2043, // lab sidebar: the beast with two horns like a lamb
   1010: 2050, // settings sidebar: Knight, Death and the Devil
+  1011: 2061, // library: Khunrath's oratory and laboratory, the scholar at prayer among his books
+  1013: 2064, // library sidebar: Khunrath's Emerald Tablet
 };
 
 /** A page's plate number, swapped for Sub Rosa's under the rose. */
@@ -145,7 +148,7 @@ export const ROSE_PAGE_PAINTINGS: Record<string, string> = {
 export const pagePainting = (key: keyof typeof PAGE_PAINTINGS, rose: boolean) => (rose ? ROSE_PAGE_PAINTINGS[key] : PAGE_PAINTINGS[key]);
 
 /** Under the rose, Home's hero turns daily through Sub Rosa's own. */
-export function roseHero(heroesList: Hero[], date = new Date()): Hero | undefined {
+export function roseHero(heroesList: Hero[], date = now()): Hero | undefined {
   const own = heroesList.filter((h) => h.rose);
   return own.length ? own[((localDay(date) % own.length) + own.length) % own.length] : undefined;
 }
@@ -185,6 +188,7 @@ export const PAGE_PLATES: Record<string, number> = {
   noResults: 1002, // Schnorr, Abraham told to count the stars
   notebookEmpty: 1005, // Dürer, Jerome's lion asleep
   error: 1007, // Dürer, St Michael fighting the dragon
+  library: 1011, // The evangelist Matthew writing, his angel at his shoulder
   cabinet: 2032, // Sub Rosa only: Le Breton's Byleth, the king who rides a pale horse to trumpets
 };
 
@@ -195,6 +199,7 @@ export const SIDEBAR_PLATES: Record<string, number> = {
   notebooks: 157, // Baruch
   lab: 1015, // Merian, Ezekiel's vision: the wheels full of eyes, the living creatures
   settings: 1010, // The 1534 Luther Bible's title page, Cranach's workshop
+  library: 1013, // The evangelist Luke writing
   cabinet: 2051, // Sub Rosa only: Lévi's Baphomet, the cabinet's best-known stranger
 };
 
@@ -207,7 +212,7 @@ export const plateNumber =(all: Plate[], n: number) => all.find((p) => p.n === n
 export const localDay = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 
 /** Tier 1: which hero to show on Home, following the church year. */
-export function seasonalHero(heroesList: Hero[], date = new Date()): Hero | undefined {
+export function seasonalHero(heroesList: Hero[], date = now()): Hero | undefined {
   const by = (plate: string) => heroesList.find((h) => h.plate === plate);
   const y = date.getFullYear();
   const easter = easterSunday(y);
@@ -322,7 +327,7 @@ export function inPassage(ref: Ref | null, p: Passage): boolean {
  * Lent, the risen Christ at Easter, Paul on the road at Pentecost. Within a
  * season it turns daily.
  */
-export function paintingForDay(all: Painting[], date = new Date(), readings: readonly Passage[] = []): Painting | undefined {
+export function paintingForDay(all: Painting[], date = now(), readings: readonly Passage[] = []): Painting | undefined {
   if (!all.length) return undefined;
   const y = date.getFullYear();
   const day = localDay;

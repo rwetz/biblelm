@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { now } from "@/lib/clock";
 import { GlassChip } from "@nexis/design";
 import { DitherHero, heroArt, useHeroes } from "@/art/Art";
 import { roseHero, seasonalHero } from "@/lib/art";
@@ -21,20 +22,22 @@ const DAILY = [
   "Deut.31.6", "Josh.1.9", "Ps.27.1", "Ps.34.18", "Ps.51.10", "Ps.90.12", "Ps.121.1", "Eccl.3.1", "Isa.9.6", "Zeph.3.17",
 ];
 
-export function verseOfTheDay(date = new Date()): Ref {
+export function verseOfTheDay(date = now()): Ref {
   const day = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86_400_000);
   return parseOsis(DAILY[day % DAILY.length])!;
 }
 
 /**
  * Home is one screen: the season's plate whole, as large as the window allows,
- * and the search set across its foot on glass (a field, and under it how the
- * query reads and where you were, as chips), half on the picture and half below.
- * `FOOT` is the room kept under the picture for that lower half and the
+ * and the search set under it (a field, and under that how the query reads
+ * and where you were, as chips). The plate is drawn square, so nothing sits
+ * on it: `FOOT` is the room kept under the picture for the search and the
  * picture's credit, which hangs under the card (a narrow plate is no wider
  * than the card, so the credit cannot sit at the picture's own edge).
  */
-const FOOT = "6rem";
+const FOOT = "8.75rem";
+/** The plate dissolves into the page on every side. */
+const HERO_FADE = { top: 0.14, right: 0.14, bottom: 0.14, left: 0.14 };
 
 export function HomeView() {
   const heroes = useHeroes();
@@ -52,7 +55,7 @@ export function HomeView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <DitherHero hero={hero} height="auto" width="100%" minShown={1} fadeFrom={90} foot={FOOT} caption={false} className="min-h-[26rem] flex-1">
+      <DitherHero hero={hero} height="auto" width="100%" minShown={1} fadeFrom={90} foot={FOOT} fade={HERO_FADE} caption={false} className="min-h-[26rem] flex-1">
         <div className="mt-auto flex flex-col items-center px-6 pb-2">
           <SearchField
             value={q}

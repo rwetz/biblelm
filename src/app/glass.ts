@@ -1,0 +1,89 @@
+// ╔══════════════════════════════════════╗
+// ║  Ryan Wetzstein                      ║
+// ║  Biblelm                             ║
+// ║  2026                                ║
+// ╚══════════════════════════════════════╝
+
+// Window glass, and where it goes. The preset is the kit's window glass (off,
+// clear, regular, frosted, tinted); Tinted takes a colour of your choosing.
+// Effects say, place by place (the bars, the sidebar, the page, buttons,
+// search fields, menus, cards), whether that place is glass at all and which
+// effect it wears: as the preset (Frosted frosts everything), none, frosted,
+// reeded or glass block. The bars, sidebar and page get the kit's real
+// textures from a layer behind them (GlassRegions.tsx); the smaller places
+// take them in CSS (styles.css, html[data-fx-*]).
+
+import { useTheme, type GlassChrome } from "@nexis/design";
+import { useStudy } from "@/store/study";
+
+export type GlassPlace = "bars" | "side" | "main" | "buttons" | "fields" | "menus" | "cards";
+export type GlassEffect = "preset" | "none" | "frosted" | "reeded" | "block";
+export type PlaceGlass = { glass: boolean; effect: GlassEffect };
+export type GlassPlaces = Record<GlassPlace, PlaceGlass>;
+export type GlassSize = "fine" | "medium" | "broad";
+export type GlassBehind = "painting" | "bloom" | "mesh" | "image";
+
+export const PLACES: { id: GlassPlace; label: string; description: string }[] = [
+  { id: "bars", label: "Top and bottom bars", description: "The title bar and the status bar." },
+  { id: "side", label: "Sidebar", description: "The rooms, and the plate under them." },
+  { id: "main", label: "Page", description: "Where you read. Reeded and block glass under text is hard going." },
+  { id: "buttons", label: "Buttons", description: "Every button and switch." },
+  { id: "fields", label: "Search fields", description: "The search boxes and every field you type in." },
+  { id: "menus", label: "Menus and popovers", description: "The right-click menu, dropdowns, the palette and dialogs." },
+  { id: "cards", label: "Cards and panels", description: "Gallery cards, the Daily Office, the verse panel, the cabinet's tiles." },
+];
+
+export const EFFECTS: { id: GlassEffect; label: string }[] = [
+  { id: "preset", label: "As preset" },
+  { id: "none", label: "None" },
+  { id: "frosted", label: "Frosted" },
+  { id: "reeded", label: "Reeded" },
+  { id: "block", label: "Block" },
+];
+
+export const DEFAULT_PLACES: GlassPlaces = {
+  bars: { glass: true, effect: "preset" },
+  side: { glass: true, effect: "preset" },
+  main: { glass: true, effect: "preset" },
+  buttons: { glass: true, effect: "preset" },
+  fields: { glass: false, effect: "preset" },
+  menus: { glass: true, effect: "preset" },
+  cards: { glass: true, effect: "preset" },
+};
+
+export const GLASS_PRESETS: { id: GlassChrome; label: string; blurb: string }[] = [
+  { id: "off", label: "Off", blurb: "No glass: a solid window." },
+  { id: "clear", label: "Clear", blurb: "Barely there: the picture behind shows its shapes." },
+  { id: "regular", label: "Regular", blurb: "Glass you can read on, the page paler than the chrome." },
+  { id: "frosted", label: "Frosted", blurb: "Sandblasted glass: only the light behind comes through, scattered." },
+  { id: "tinted", label: "Tinted", blurb: "Glass coloured through, in the colour you choose." },
+];
+
+/** Suggestions beside the tint picker: the schemes' own accents and a few window colours. */
+export const TINTS = ["#a3311d", "#d4a94f", "#2c4a94", "#2a6f5b", "#7a3f74", "#cf8a44", "#5c6b7a", "#1f1812"];
+
+/** Rib width (reeded) and cell size (block), in px. */
+export const PITCH: Record<GlassSize, { reeded: number; block: number }> = {
+  fine: { reeded: 8, block: 40 },
+  medium: { reeded: 14, block: 64 },
+  broad: { reeded: 22, block: 100 },
+};
+
+/** What a place wears under a preset: "as preset" is the frost under Frosted, nothing otherwise. */
+export function effectOf(p: PlaceGlass, preset: GlassChrome): Exclude<GlassEffect, "preset"> {
+  if (!p.glass || preset === "off") return "none";
+  return p.effect === "preset" ? (preset === "frosted" ? "frosted" : "none") : p.effect;
+}
+
+export function useGlass() {
+  const { glassChrome, setGlassChrome, setGlassTint } = useTheme();
+  const places = useStudy((s) => s.glassPlaces);
+  const set = useStudy((s) => s.set);
+  const choose = (id: GlassChrome) => {
+    // The old tint slider is gone: a preset is drawn as designed.
+    setGlassTint(0);
+    setGlassChrome(id);
+  };
+  const place = (id: GlassPlace, patch: Partial<PlaceGlass>) => set({ glassPlaces: { ...places, [id]: { ...places[id], ...patch } } });
+  return { active: glassChrome, choose, places, place };
+}

@@ -442,7 +442,7 @@ function Parallel({ ts, bookId, chapter, picked, onPick }: { ts: Translation[]; 
   const maps = ts.map((t) => new Map(t.chapter(bookId, chapter).map((v) => [v.verse, v])));
   return (
     <div className="scripture">
-      <div className="grid gap-x-8 border-b border-border pb-2 font-sans text-xs font-medium uppercase tracking-wider text-muted-foreground" style={{ gridTemplateColumns: `repeat(${ts.length}, minmax(0, 1fr))` }}>
+      <div className="small-head grid gap-x-8 border-b border-border pb-2 text-muted-foreground" style={{ gridTemplateColumns: `repeat(${ts.length}, minmax(0, 1fr))` }}>
         {ts.map((t) => (
           <span key={t.meta.id}>{t.sourceOf(bookId).abbr} · {t.sourceOf(bookId).language}</span>
         ))}

@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Badge,
   Button,
-  GlassTintControl,
   Icon,
   IN_TAURI,
   Input,
@@ -34,8 +33,9 @@ import { jevAvailable, recheckJev, setJevBypass } from "@/lib/jev";
 import { READING_FACES, useStudy } from "@/store/study";
 import { Choice, SearchField } from "@/app/controls";
 import { DeveloperSettings } from "./DeveloperPanel";
-import { useScheme } from "@/app/scheme";
-import { SCHEMES } from "@/app/theme";
+import { SCHEMES, useScheme } from "@/app/scheme";
+import { EffectsSettings, GlassSettings } from "./GlassSettings";
+import { SchemePicker } from "./SchemePicker";
 import { PageMark } from "@/art/SidebarArt";
 import { SubRosaSettings } from "./SubRosaPanel";
 import { findSettings, locateSetting, SETTINGS, type ChapterId } from "./sections";
@@ -246,10 +246,16 @@ function Reading() {
             <p className="scripture text-muted-foreground" data-reading-face={study.face}>The Lord is my shepherd.</p>
           </div>
         </Row>
-        <Row id="Text size" description="The size of Scripture in the reader and the verse panel.">
-          <div className="flex w-full items-center gap-3">
-            <Slider aria-label="Text size" className="flex-1" min={14} max={28} step={1} value={[study.textSize]} onValueChange={([v]) => study.set({ textSize: v })} />
-            <span className="w-11 text-right text-sm tabular-nums text-muted-foreground">{study.textSize} px</span>
+        <Row id="Text size" align="stretch" description="The size of Scripture in the reader and the verse panel.">
+          <div className="w-full space-y-3">
+            <div className="flex w-full items-center gap-3">
+              <Slider aria-label="Text size" className="flex-1" min={14} max={28} step={1} value={[study.textSize]} onValueChange={([v]) => study.set({ textSize: v })} />
+              <span className="w-11 text-right text-sm tabular-nums text-muted-foreground">{study.textSize} px</span>
+            </div>
+            {/* A verse at the chosen size and face, as the reader will set it. */}
+            <p className="scripture" data-reading-face={study.face} style={{ ["--scripture-size" as string]: `${study.textSize / 16}rem` }}>
+              In the beginning was the Word, and the Word was with God, and the Word was God.
+            </p>
           </div>
         </Row>
         <Row id="Red letter" description="The words of Christ in red, in the KJV and WEB.">
@@ -327,11 +333,14 @@ function Appearance() {
             <span className="text-xs text-muted-foreground">Sub Rosa</span>
           </Row>
         ) : (
-          <Row id="Scheme" description={SCHEMES.find((x) => x.id === scheme)?.blurb}>
-            <Segmented label="Scheme" size="sm" value={scheme} onChange={setScheme} segments={SCHEMES.map((x) => ({ id: x.id, label: x.label }))} />
-          </Row>
+          <>
+            <Row id="Scheme" description={SCHEMES.find((x) => x.id === scheme)?.blurb}>
+              <span className="font-garamond text-lg">{SCHEMES.find((x) => x.id === scheme)?.label}</span>
+            </Row>
+            <SchemePicker value={scheme} onChange={setScheme} />
+          </>
         )}
-        {!study.subRosa && scheme !== "tenebrae" && (
+        {!study.subRosa && (
           <Row id="Follow the system's light and dark">
             <Switch aria-label="Follow the system's light and dark" checked={theme.mode === "system"} onCheckedChange={(on) => theme.setMode(on ? "system" : theme.resolvedMode)} />
           </Row>
@@ -357,12 +366,15 @@ function Appearance() {
         </Row>
       </Group>
 
+      <Group id="glass" title="Glass">
+        <GlassSettings />
+      </Group>
+
+      <EffectsSettings />
+
       <Group id="layout" title="Layout">
         <Row id="Interface size" align="stretch" description="Scale menus, panels and pages. Auto fits the window's width and height.">
           <InterfaceSizeControl />
-        </Row>
-        <Row id="Glass" align="stretch" description="Window glass over the backdrop, and how see-through every glass surface is. Off makes everything solid.">
-          <GlassTintControl />
         </Row>
         <Row id="Compact spacing" description="Tighter margins and lines, for a small screen.">
           <Switch aria-label="Compact spacing" checked={study.compact} onCheckedChange={(compact) => study.set({ compact })} />

@@ -47,17 +47,20 @@ function Masthead({ hero, tab, onTab }: { hero?: HeroArt; tab: Tab; onTab: (t: T
       width="var(--plate-max)"
       minShown={1}
       fadeFrom={68}
+      fade={{ top: 0.14, right: 0.14, bottom: 0.14, left: 0.14 }}
       className="min-h-[26rem] flex-1 [--plate-max:100%] md:[--plate-max:calc(100%-9rem)]"
     >
       <div className={cn(LAB_COLUMN, "mt-auto flex flex-col items-start gap-4 pb-8 xl:max-w-none")}>
+        <div className="art-words flex flex-col items-start gap-4">
         <div className="flex min-w-0 items-center gap-3 md:gap-6">
           <RoseMark label="BibleLM" dot={2} className="size-24 shrink-0 md:size-32" />
           <h1 className="min-w-0 font-blackletter text-[3.5rem] leading-[1.05] md:text-7xl">The Lab</h1>
         </div>
-        <p className="max-w-xl font-garamond text-lg leading-snug text-muted-foreground">
+        <p className="max-w-xl font-garamond text-lg leading-snug text-foreground/85">
           Small lessons in what numbers can and cannot find in a text: how words are spent, what chance hides in letters, and how each finder in
           search reaches a verse.
         </p>
+        </div>
         {/* No margin to stand in on a narrow window: it lies under the title. */}
         <div className="self-center md:hidden"><Rooms value={tab} onChange={onTab} /></div>
       </div>
