@@ -8,6 +8,8 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- Scripture cited in the Library's works is live: hover a reference to read the verse in your translation, click it to open it in Read. The verse panel lists, under In the Library, the installed works that cite the verse, each opening the work at that place.
+
 - Thirteen more schemes, sixteen in all, each a paper by day and its ink by night: Bone and Lamplit (Nocturne by day, Vellum by night), Gesso (Tenebrae by day), Ash and Smoke (Sub Rosa's colours, outside the cabinet), Newsprint and Graphite, Linen and Lapis, Celadon and Verdigris, Kraft and Umber. Settings shows each as a small window in its own colours, by day above by night. The title bar's switch turns a scheme to its other side.
 - Effects, in Settings: place by place (the top and bottom bars, the sidebar, the page, buttons, search fields, menus and popovers, cards and panels), glass on or off, and an effect: as the preset, none, frosted, reeded or glass block. The bars, sidebar and page wear the real textured glass; the smaller places a lighter version of each. Settings previews it all in a small window over a cross.
 - Tinted glass takes a colour: eight suggestions or any colour from a picker. Frosted glass is now sandblasted (the textured frost), not only more opaque.

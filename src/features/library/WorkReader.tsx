@@ -16,6 +16,7 @@
 // on the words they were written about (WorkAnchor, src/store/notebooks.ts).
 // The palette reaches every tool here through "biblelm:work" requests.
 
+import { Cited } from "./Cited";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   Button,
@@ -362,7 +363,7 @@ export function WorkReader({
                           kind === "prose" && i === 0 && "first-letter:float-left first-letter:mr-2 first-letter:font-blackletter first-letter:text-[3.6em] first-letter:leading-[0.85] first-letter:text-brand",
                         )}
                       >
-                        {t}
+                        <Cited text={t} />
                         {marked.has(i) && <Icon name="note" size="xs" className="mx-0.5 inline align-baseline text-brand" />}
                       </p>
                     );

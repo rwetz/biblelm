@@ -267,3 +267,12 @@ dialog handles printing and PDF saving. See [the sheet specification](STUDY-SHEE
 3. **Compare**: one verse across all enabled translations, with word-level diff.
 4. **Word study**: tap an English word → Strong's lemma → every verse using
    that lemma.
+
+> **As built (Scripture in the works):** the works' citations are found by
+> rule in their text (`src/lib/workRefs.ts`: a book that resolves to one
+> book of the canon, then chapter and verse, Roman chapters read too), about
+> 13,000 across the Summa, Heidelberg, Augsburg, Helvetic, 1689, Wesley,
+> Philaret, Benedict and the Imitation. Five works print none (their sources
+> dropped the footnotes). The reader makes each live (`Cited.tsx`); the verse
+> panel's In the Library section reads an index built once from the
+> installed works, showing the answer a line of proof texts proves.

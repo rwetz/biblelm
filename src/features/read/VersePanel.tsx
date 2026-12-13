@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { citationIndex, citingVerse, type Citing } from "@/lib/workRefs";
+import { loadPart, paraKind, useWorkCatalogue } from "@/lib/works";
+import { useWorks } from "@/store/works";
 import { Badge, Button, GlassScope, Icon, ScrollArea, SectionLabel, Spinner, Textarea, Tooltip, TooltipContent, TooltipTrigger, cn } from "@nexis/design";
 import { listTranslations, loadTranslation, type Translation, type TranslationMeta, type VerseIndex } from "@/lib/bible";
 import { book as bookOf, formatRef, osisOf, parseOsis, type Ref, type Shelf } from "@/lib/canon";
@@ -209,6 +212,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
           <SeenInArt refSel={refSel} />
           <PlacesAndPeople osis={osis} />
           <BeyondCanon refSel={refSel} main={main} onNavigate={onNavigate} />
+          <InTheLibrary refSel={refSel} />
 
           {tagged && <VerseWords osis={osis} t={tagged} onStudy={setStudy} />}
           {tagged && study && (
@@ -743,6 +747,54 @@ function Recall({ vi, index, onNavigate }: { vi: number; index: VerseIndex; onNa
           </button>
         );
       })}
+    </section>
+  );
+}
+
+/** The installed works that cite this verse (src/lib/workRefs.ts), each opening the work at that paragraph. */
+function InTheLibrary({ refSel }: { refSel: Ref }) {
+  const [works] = useWorkCatalogue();
+  const installed = useWorks((s) => s.installed);
+  const openWork = useWorks((s) => s.open);
+  const go = useStudy((s) => s.go);
+  const [found, setFound] = useState<Citing[] | null>(null);
+  const [all, setAll] = useState(false);
+  const mine = useMemo(() => (works ?? []).filter((w) => installed.includes(w.id)), [works, installed]);
+  useEffect(() => {
+    if (!mine.length) return setFound([]);
+    let live = true;
+    setFound(null);
+    void citationIndex(mine, loadPart).then((index) => live && setFound(citingVerse(index, refSel)));
+    return () => {
+      live = false;
+    };
+  }, [mine, refSel.book, refSel.chapter, refSel.verse]);
+  if (!found?.length) return null;
+  const titleOf = (id: string) => mine.find((w) => w.id === id)?.title ?? id;
+  const shown = all ? found : found.slice(0, 5);
+  return (
+    <section className="space-y-2" aria-label="In the Library">
+      <SectionLabel>In the Library</SectionLabel>
+      {shown.map((c) => (
+        <button
+          key={`${c.work}/${c.part}/${c.section}/${c.para}`}
+          type="button"
+          onClick={() => {
+            openWork({ work: c.work, part: c.part, section: c.section });
+            go("library");
+          }}
+          className="block w-full rounded-md p-1.5 text-left hover:bg-muted"
+        >
+          <span className="font-garamond text-sm italic text-foreground">{titleOf(c.work)}</span>
+          <span className="ml-2 text-xs text-muted-foreground">{c.title}</span>
+          <span className="mt-0.5 line-clamp-3 block font-garamond text-sm text-foreground/85">{paraKind(c.text).text}</span>
+        </button>
+      ))}
+      {found.length > 5 && (
+        <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setAll(!all)}>
+          {all ? "Fewer" : `All ${found.length}`}
+        </Button>
+      )}
     </section>
   );
 }
