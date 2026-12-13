@@ -488,7 +488,7 @@ function Finder({ w, inputRef, onGo, onClose }: { w: Work; inputRef: React.RefOb
       </div>
       {q.trim().length >= 3 && (
         <>
-          <p className="mt-1.5 text-caption text-muted-foreground">
+          <p className="mt-1.5 text-caption text-muted-foreground" aria-live="polite">
             {hits.length ? `${hits.length >= MAX ? `The first ${MAX}` : hits.length} ${hits.length === 1 ? "passage" : "passages"}` : busy ? "Looking through every part" : "Not found in this work"}
           </p>
           {hits.length > 0 && (

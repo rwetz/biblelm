@@ -129,31 +129,42 @@ function TintPicker() {
   const { glassTintColor, set } = useStudy();
   return (
     <Row id="Tint colour" description="The colour Tinted glass is coloured through.">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div role="group" aria-label="Tint colour" className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           aria-pressed={!glassTintColor}
           onClick={() => set({ glassTintColor: null })}
-          className={cn("h-7 rounded-full px-2.5 text-xs ring-1", !glassTintColor ? "ring-2 ring-brand" : "text-muted-foreground ring-border hover:text-foreground")}
+          className={cn("h-7 rounded-full px-2.5 text-xs outline-none ring-1 focus-visible:ring-2 focus-visible:ring-ring", !glassTintColor ? "ring-2 ring-brand" : "text-muted-foreground ring-border hover:text-foreground")}
         >
           The page's own
         </button>
-        {TINTS.map((c) => (
+        {TINTS.map(({ color, name }) => (
           <button
-            key={c}
+            key={color}
             type="button"
-            aria-label={`Tint ${c}`}
-            aria-pressed={glassTintColor === c}
-            onClick={() => set({ glassTintColor: c })}
-            className={cn("size-7 rounded-full ring-1 ring-foreground/20", glassTintColor === c && "ring-2 ring-brand ring-offset-2 ring-offset-background")}
-            style={{ background: c }}
+            aria-label={name}
+            title={name}
+            aria-pressed={glassTintColor === color}
+            onClick={() => set({ glassTintColor: color })}
+            className={cn(
+              "size-7 rounded-full outline-none ring-1 ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              glassTintColor === color && "ring-2 ring-brand ring-offset-2 ring-offset-background",
+            )}
+            style={{ background: color }}
           />
         ))}
-        <label className="relative grid size-7 cursor-pointer place-items-center overflow-hidden rounded-full ring-1 ring-foreground/20" title="Any colour">
+        <label
+          className={cn(
+            "relative grid size-7 cursor-pointer place-items-center overflow-hidden rounded-full ring-1 ring-foreground/20 focus-within:ring-2 focus-within:ring-ring",
+            !!glassTintColor && !TINTS.some((t) => t.color === glassTintColor) && "ring-2 ring-brand",
+          )}
+          title="Any colour"
+        >
           <Icon name="eyedropper" size="sm" />
           <input
             type="color"
             aria-label="Any colour"
+            aria-description={glassTintColor && !TINTS.some((t) => t.color === glassTintColor) ? `Chosen: ${glassTintColor}` : undefined}
             value={glassTintColor ?? "#a3311d"}
             onChange={(e) => set({ glassTintColor: e.target.value })}
             className="absolute inset-0 cursor-pointer opacity-0"
@@ -211,7 +222,11 @@ function Behind() {
             </Button>
           )}
         </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <input
           ref={file}
           type="file"
@@ -347,9 +362,9 @@ export function EffectsSettings() {
       )}
       {PLACES.map((p) => (
         <Row key={p.id} id={p.label} align="stretch" description={p.description}>
-          <div className={cn("flex flex-wrap items-center gap-3", off && "pointer-events-none opacity-50")}>
+          <div className={cn("flex flex-wrap items-center gap-3", off && "opacity-50")} inert={off}>
             <Switch aria-label={`${p.label}: glass`} checked={places[p.id].glass} onCheckedChange={(glass) => place(p.id, { glass })} />
-            <div className={cn(!places[p.id].glass && "pointer-events-none opacity-50")}>
+            <div className={cn(!places[p.id].glass && "opacity-50")} inert={!places[p.id].glass}>
               <Segmented<GlassEffect> label={`${p.label}: effect`} size="sm" value={places[p.id].effect} onChange={(effect) => place(p.id, { effect })} segments={EFFECTS} />
             </div>
           </div>

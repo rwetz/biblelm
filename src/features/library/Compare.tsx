@@ -50,8 +50,9 @@ export function Compare({ works, topic, onClose }: { works: Work[]; topic: strin
                       className={cn("flex w-full items-baseline justify-between gap-2 rounded-md px-2 py-1.5 text-left font-garamond text-[0.9375rem] hover:bg-muted/60", x.id === t.id && "bg-muted text-foreground")}
                     >
                       {x.label}
-                      <span className="text-caption text-muted-foreground" aria-label={`${n} ${n === 1 ? "confession" : "confessions"}`}>
-                        {n}
+                      <span className="text-caption text-muted-foreground">
+                        <span aria-hidden>{n}</span>
+                        <span className="sr-only">, in {n} {n === 1 ? "confession" : "confessions"}</span>
                       </span>
                     </button>
                   </li>

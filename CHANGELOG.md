@@ -50,6 +50,8 @@ All notable changes to BibleLM. Format based on
 
 ### Fixed
 
+- Accessibility: the tint swatches are named (Rubric red, Gilt...) and show a focus ring, as does the colour picker; Effects rows dimmed while glass is off cannot be changed from the keyboard either; the Library's find results and Find in this work announce their counts; the topic counts beside the confessions read as words; Scripture links in the works read the full reference; a picture that cannot be read behind the glass is announced.
+
 - Light schemes: words over a picture (the Lab's title and lede, the titles on Daily, the Gallery and Topics) stand on a soft ground of paper, no longer on the picture's dark dots; the Gallery's card captions and badges and the Daily Office's pane are thicker glass by day, so their words read over dark canvases.
 - Two palette commands shared one id (the hell dossier and the map of hell).
 - A lesson in two pieces joined by a semicolon ("Gal 3:23-29; 4:4-7") opens in the reader instead of doing nothing.

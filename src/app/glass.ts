@@ -60,7 +60,16 @@ export const GLASS_PRESETS: { id: GlassChrome; label: string; blurb: string }[] 
 ];
 
 /** Suggestions beside the tint picker: the schemes' own accents and a few window colours. */
-export const TINTS = ["#a3311d", "#d4a94f", "#2c4a94", "#2a6f5b", "#7a3f74", "#cf8a44", "#5c6b7a", "#1f1812"];
+export const TINTS: { color: string; name: string }[] = [
+  { color: "#a3311d", name: "Rubric red" },
+  { color: "#d4a94f", name: "Gilt" },
+  { color: "#2c4a94", name: "Ultramarine" },
+  { color: "#2a6f5b", name: "Verdigris" },
+  { color: "#7a3f74", name: "Tyrian purple" },
+  { color: "#cf8a44", name: "Amber" },
+  { color: "#5c6b7a", name: "Slate" },
+  { color: "#1f1812", name: "Lamp-black" },
+];
 
 /** Rib width (reeded) and cell size (block), in px. */
 export const PITCH: Record<GlassSize, { reeded: number; block: number }> = {

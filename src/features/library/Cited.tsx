@@ -37,11 +37,12 @@ function CiteLink({ cite, refTo }: { cite: string; refTo: Ref }) {
         <button
           type="button"
           data-cite
+          aria-label={`${formatRef(refTo)}, open in Read`}
           onClick={(e) => {
             e.stopPropagation(); // not a pick of the paragraph
             read(refTo, { select: true });
           }}
-          className="cursor-pointer text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand"
+          className="cursor-pointer rounded-sm text-brand underline decoration-brand/30 underline-offset-2 outline-none hover:decoration-brand focus-visible:ring-2 focus-visible:ring-ring"
         >
           {cite}
         </button>

@@ -226,7 +226,7 @@ function InTheTexts({ works, query }: { works: Work[]; query: string }) {
         In your works
         {busy && <Spinner className="size-4" />}
       </h2>
-      <p className="text-caption text-muted-foreground">
+      <p className="text-caption text-muted-foreground" aria-live="polite">
         {hits.length
           ? `${hits.length >= MAX ? `The first ${MAX}` : hits.length} ${hits.length === 1 ? "passage" : "passages"} with "${q}", in ${byWork.length} of your ${works.length} ${works.length === 1 ? "work" : "works"}`
           : busy
