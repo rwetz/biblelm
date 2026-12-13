@@ -663,9 +663,10 @@ html[data-glass-chrome][data-glass-off~="cards"] :is([data-slot="glass-card"] [d
 }
 
 /* Where glass gives way (high contrast, less transparency asked for), the
-   effects go; on battery saver the layers stop filtering. */
+   effects go; on battery saver reeded and block keep their pattern, drawn
+   flat (GlassRegions.tsx), and frosted goes. */
 html[data-contrast="high"] [data-glass-layer],
-:root[data-saver] [data-glass-layer] {
+:root[data-saver] [data-glass-layer]:not([data-glass-flat]) {
   display: none;
 }
 @media (prefers-reduced-transparency: reduce) {

@@ -28,6 +28,8 @@ All notable changes to BibleLM. Format based on
 
 ### Changed
 
+- Saving the battery, reeded and block glass keep their pattern, drawn flat with no bend or blur, instead of vanishing; frosted glass, which is all blur, still goes.
+
 - The sidebar's groups are no longer labelled Study and Machine; space alone sets them apart.
 
 - The search haze takes its measure from its box: coarser dots in a tall box, more letters to a full tide in a wide one, and it gathers on the line of text, thinning toward the box's top and foot.

@@ -15,6 +15,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTexturedGlass, useTheme } from "@nexis/design";
 import { effectOf, type GlassPlace, PITCH, PLACES } from "./glass";
+import { useSaving } from "@/lib/power";
 import { useStudy } from "@/store/study";
 
 type Region = "bars" | "side" | "main";
@@ -32,6 +33,7 @@ export function GlassRegions() {
   const places = useStudy((s) => s.glassPlaces);
   const tint = useStudy((s) => s.glassTintColor);
   const size = useStudy((s) => s.glassSize);
+  const saving = useSaving();
   const on = glassChrome !== "off";
   const fx = Object.fromEntries(PLACES.map((p) => [p.id, effectOf(places[p.id], glassChrome)])) as Record<GlassPlace, ReturnType<typeof effectOf>>;
   const off = on ? PLACES.filter((p) => !places[p.id].glass).map((p) => p.id) : [];
@@ -118,15 +120,18 @@ export function GlassRegions() {
         // over the whole box; over the page that is too slow to scroll, so
         // there it wears the block pattern over a plain blur instead.
         const light = kind === "block" && b.region === "main";
+        // Saving the battery, reeded and block glass keep their pattern, drawn
+        // flat: no bend and no blur. Frosted glass is all blur, so it goes.
+        if (saving) return kind === "frosted" ? null : <Textured key={`${i}-${kind}-${size}-flat`} kind={kind} light flat pitch={PITCH[size][kind]} style={style} />;
         return <Textured key={`${i}-${kind}-${size}-${light}`} kind={kind} light={light} pitch={kind === "frosted" ? 0 : PITCH[size][kind]} style={style} />;
       })}
     </>
   );
 }
 
-function Textured({ kind, pitch, light, style }: { kind: "reeded" | "block" | "frosted"; pitch: number; light: boolean; style: React.CSSProperties }) {
+function Textured({ kind, pitch, light, flat = false, style }: { kind: "reeded" | "block" | "frosted"; pitch: number; light: boolean; flat?: boolean; style: React.CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
   useTexturedGlass(ref, { texture: kind, ...(pitch ? { pitch } : {}), frost: kind === "frosted" ? 18 : undefined, disabled: light });
-  const blur = light ? { backdropFilter: "blur(7px) saturate(1.4)", WebkitBackdropFilter: "blur(7px) saturate(1.4)" } : {};
-  return <div ref={ref} aria-hidden data-glass-layer={kind} style={{ ...style, ...blur }} />;
+  const blur = light && !flat ? { backdropFilter: "blur(7px) saturate(1.4)", WebkitBackdropFilter: "blur(7px) saturate(1.4)" } : {};
+  return <div ref={ref} aria-hidden data-glass-layer={kind} data-glass-flat={flat || undefined} style={{ ...style, ...blur }} />;
 }
