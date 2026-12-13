@@ -14,8 +14,8 @@ import { ActiveFilters, Button, CardTilt, EMPTY_FILTERS, FilterPanel, Input, She
 import { Ornament, PlatePage, usePagePlate } from "@/art/Art";
 import { PageMark } from "@/art/SidebarArt";
 import { PAGE_PLATES } from "@/lib/art";
-import { centuryLabel, centuryOf, loadWorks, matches, size, TRADITIONS, useWorkCatalogue, type Work } from "@/lib/works";
-import { onPageRequest } from "@/lib/pageEvents";
+import { centuryLabel, centuryOf, loadWorks, matches, searchWorks, size, TRADITIONS, useWorkCatalogue, type TextHit, type Work } from "@/lib/works";
+import { onPageRequest, sendToPage } from "@/lib/pageEvents";
 import { useWorks } from "@/store/works";
 import { DataMissing } from "@/features/read/ReadView";
 import { WorkCard, WorkDetails } from "./WorkCard";
@@ -84,6 +84,14 @@ function Shelves({ works, onOpen }: { works: Work[]; onOpen: (w: Work) => void }
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [query, setQuery] = useState("");
   const [details, setDetails] = useState<Work | null>(null);
+  // The palette's "find words in your works" lands here, in the search box.
+  useEffect(
+    () =>
+      onPageRequest("biblelm:library-find", () => {
+        requestAnimationFrame(() => document.getElementById("library-find")?.focus());
+      }),
+    [],
+  );
   const mine = works.filter((w) => installed.includes(w.id));
   const label = (w: Work) => ({
     tradition: TRADITIONS.find((t) => t.id === w.tradition)?.label ?? w.tradition,
@@ -124,12 +132,13 @@ function Shelves({ works, onOpen }: { works: Work[]; onOpen: (w: Work) => void }
         </header>
         <div className="mt-8 grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
           <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a work" aria-label="Find a work" />
+            <Input id="library-find" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a work or words" aria-label="Find a work, or words in your works" />
             <FilterPanel facets={facets} value={filters} onChange={setFilters} />
           </div>
           <div className="min-w-0 space-y-10">
             <ActiveFilters facets={facets} value={filters} onChange={setFilters} />
-            {!shown.length && (
+            <InTheTexts works={mine} query={query} />
+            {!shown.length && query.trim().length < 3 && (
               <div className="mx-auto mt-10 max-w-md text-center">
                 <Ornament name="quill" className="mx-auto h-20 text-muted-foreground" />
                 <p className="mt-4 font-garamond text-xl">No work answers to that</p>
@@ -171,5 +180,81 @@ function Shelves({ works, onOpen }: { works: Work[]; onOpen: (w: Work) => void }
       </div>
       <WorkDetails w={details} onClose={() => setDetails(null)} onOpen={open} />
     </PlatePage>
+  );
+}
+
+/** Words found in the installed works' own text, for the Library's search box; a passage opens its work there. */
+function InTheTexts({ works, query }: { works: Work[]; query: string }) {
+  const [hits, setHits] = useState<TextHit[]>([]);
+  const [busy, setBusy] = useState(false);
+  const MAX = 120;
+  const q = query.trim();
+  useEffect(() => {
+    if (q.length < 3 || !works.length) {
+      setHits([]);
+      setBusy(false);
+      return;
+    }
+    setBusy(true);
+    let stop = () => {};
+    const timer = setTimeout(() => {
+      stop = searchWorks(works, q, MAX, (found, done) => {
+        setHits(found);
+        if (done) setBusy(false);
+      });
+    }, 300);
+    return () => {
+      stop();
+      clearTimeout(timer);
+    };
+  }, [q, works]);
+  if (q.length < 3 || !works.length) return null;
+  const titleOf = (id: string) => works.find((w) => w.id === id)!;
+  const byWork = [...new Set(hits.map((h) => h.work))];
+  return (
+    <section aria-label="In your works" className="rounded-2xl bg-card/40 p-4 ring-1 ring-border/70">
+      <h2 className="flex items-center gap-2 font-garamond text-xl">
+        In your works
+        {busy && <Spinner className="size-4" />}
+      </h2>
+      <p className="text-caption text-muted-foreground">
+        {hits.length
+          ? `${hits.length >= MAX ? `The first ${MAX}` : hits.length} ${hits.length === 1 ? "passage" : "passages"} with "${q}", in ${byWork.length} of your ${works.length} ${works.length === 1 ? "work" : "works"}`
+          : busy
+            ? "Looking through your works"
+            : `"${q}" is not in your works`}
+      </p>
+      {byWork.map((id) => {
+        const w = titleOf(id);
+        return (
+          <div key={id} className="mt-3">
+            <p className="font-garamond text-base italic">{w.title}</p>
+            <ul className="mt-1 space-y-0.5">
+              {hits
+                .filter((h) => h.work === id)
+                .slice(0, 8)
+                .map((h) => (
+                  <li key={`${h.part}.${h.section}.${h.para}`}>
+                    <button type="button" onClick={() => sendToPage("biblelm:work-open", { work: id, part: w.parts[h.part]!.id, section: h.section, para: h.para })} className="w-full rounded-md px-2 py-1.5 text-left hover:bg-muted/60">
+                      <span className="block text-caption text-muted-foreground">
+                        {w.parts.length > 1 ? `${w.parts[h.part]?.title}, ` : ""}
+                        {w.parts[h.part]?.sections[h.section]?.title}
+                      </span>
+                      <span className="block font-garamond text-[0.9375rem] leading-snug">
+                        {h.before}
+                        <mark className="rounded-sm bg-muted px-0.5 text-foreground">{h.match}</mark>
+                        {h.after}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+            </ul>
+            {hits.filter((h) => h.work === id).length > 8 && (
+              <p className="px-2 text-caption text-muted-foreground">and {hits.filter((h) => h.work === id).length - 8} more; Find in the work shows them all</p>
+            )}
+          </div>
+        );
+      })}
+    </section>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { citationIndex, citingVerse, type Citing } from "@/lib/workRefs";
 import { loadPart, paraKind, useWorkCatalogue } from "@/lib/works";
 import { useWorks } from "@/store/works";
+import { sendToPage } from "@/lib/pageEvents";
 import { Badge, Button, GlassScope, Icon, ScrollArea, SectionLabel, Spinner, Textarea, Tooltip, TooltipContent, TooltipTrigger, cn } from "@nexis/design";
 import { listTranslations, loadTranslation, type Translation, type TranslationMeta, type VerseIndex } from "@/lib/bible";
 import { book as bookOf, formatRef, osisOf, parseOsis, type Ref, type Shelf } from "@/lib/canon";
@@ -755,7 +756,6 @@ function Recall({ vi, index, onNavigate }: { vi: number; index: VerseIndex; onNa
 function InTheLibrary({ refSel }: { refSel: Ref }) {
   const [works] = useWorkCatalogue();
   const installed = useWorks((s) => s.installed);
-  const openWork = useWorks((s) => s.open);
   const go = useStudy((s) => s.go);
   const [found, setFound] = useState<Citing[] | null>(null);
   const [all, setAll] = useState(false);
@@ -780,8 +780,10 @@ function InTheLibrary({ refSel }: { refSel: Ref }) {
           key={`${c.work}/${c.part}/${c.section}/${c.para}`}
           type="button"
           onClick={() => {
-            openWork({ work: c.work, part: c.part, section: c.section });
+            const w = mine.find((x) => x.id === c.work);
+            if (!w) return;
             go("library");
+            sendToPage("biblelm:work-open", { work: c.work, part: w.parts[c.part]!.id, section: c.section, para: c.para });
           }}
           className="block w-full rounded-md p-1.5 text-left hover:bg-muted"
         >

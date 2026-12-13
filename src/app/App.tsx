@@ -597,6 +597,19 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
         { id: `work-remove-${w.id}`, label: `Library: remove ${w.title}`, group: "Library", icon: "delete", keywords: [...keywords, "uninstall", "delete"], run: () => library.remove(w.id) },
       ];
     });
+    if (library.installed.length)
+      libraryCommands.push({
+        id: "library-find-words",
+        label: "Library: find words in your works",
+        group: "Library",
+        icon: "search",
+        keywords: ["library", "search", "find", "texts", "confessions", "catechisms", "summa"],
+        run: () => {
+          library.open({ work: null, part: 0, section: 0 });
+          study.go("library");
+          sendToPage("biblelm:library-find");
+        },
+      });
     // The open work's study tools, as Read's are (WorkReader takes them as "biblelm:work" requests).
     const inWork = study.page === "library" && !!library.place.work;
     const toWork = (r: WorkRequest) => () => sendToPage("biblelm:work", r);

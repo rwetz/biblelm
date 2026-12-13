@@ -170,3 +170,54 @@ export function useWorkCatalogue(): [Work[] | null, string | null] {
   }, []);
   return [works, error];
 }
+
+/** A passage found in a work: where it is, and the words around the match. */
+export interface TextHit {
+  work: string;
+  part: number;
+  section: number;
+  para: number;
+  before: string;
+  match: string;
+  after: string;
+}
+
+/**
+ * Exact search (case aside) through the given works, part by part, reporting
+ * what is found as it goes; stops at `max`. Returns a function that cancels it.
+ */
+export function searchWorks(works: Work[], query: string, max: number, onHits: (hits: TextHit[], done: boolean) => void): () => void {
+  const q = query.trim().toLowerCase();
+  let live = true;
+  void (async () => {
+    const out: TextHit[] = [];
+    for (const w of works)
+      for (const [pi, part] of w.parts.entries()) {
+        if (out.length >= max) break;
+        const t = await loadPart(w.id, part.id).catch(() => null);
+        if (!live) return;
+        t?.sections.forEach((sec, si) =>
+          sec.paras.forEach((para, k) => {
+            if (out.length >= max) return;
+            const text = paraKind(para).text;
+            const at = text.toLowerCase().indexOf(q);
+            if (at < 0) return;
+            out.push({
+              work: w.id,
+              part: pi,
+              section: si,
+              para: k,
+              before: (at > 60 ? "..." : "") + text.slice(Math.max(0, at - 60), at),
+              match: text.slice(at, at + q.length),
+              after: text.slice(at + q.length, at + q.length + 80) + (text.length > at + q.length + 80 ? "..." : ""),
+            });
+          }),
+        );
+        onHits([...out], false);
+      }
+    if (live) onHits(out, true);
+  })();
+  return () => {
+    live = false;
+  };
+}

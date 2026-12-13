@@ -41,7 +41,7 @@ import {
 import { Fleuron, Ornament } from "@/art/Art";
 import { copyText } from "@/lib/clipboard";
 import { onPageRequest } from "@/lib/pageEvents";
-import { loadPart, paraKind, size, step, workByline, type PartText, type Work } from "@/lib/works";
+import { loadPart, paraKind, searchWorks, size, step, workByline, type PartText, type TextHit, type Work } from "@/lib/works";
 import { quoteOf, resolveAnchor, useNotebooks, type WorkAnchor, type WorkNote } from "@/store/notebooks";
 import { READING_FACES, useStudy } from "@/store/study";
 import { SizeStepper } from "@/glass/TextSize";
@@ -423,7 +423,7 @@ export function WorkReader({
 /** Find in every part of a work, loading each as it goes; a hit opens its section with the paragraph picked. */
 function Finder({ w, inputRef, onGo, onClose }: { w: Work; inputRef: React.RefObject<HTMLInputElement | null>; onGo: (part: number, section: number, para: number) => void; onClose: () => void }) {
   const [q, setQ] = useState("");
-  const [hits, setHits] = useState<{ part: number; section: number; para: number; before: string; match: string; after: string }[]>([]);
+  const [hits, setHits] = useState<TextHit[]>([]);
   const [busy, setBusy] = useState(false);
   const MAX = 200;
   useEffect(() => {
@@ -433,28 +433,16 @@ function Finder({ w, inputRef, onGo, onClose }: { w: Work; inputRef: React.RefOb
       setBusy(false);
       return;
     }
-    let live = true;
     setBusy(true);
-    const timer = setTimeout(async () => {
-      const out: typeof hits = [];
-      for (const [pi, part] of w.parts.entries()) {
-        const t = await loadPart(w.id, part.id).catch(() => null);
-        if (!live) return;
-        t?.sections.forEach((sec, si) =>
-          sec.paras.forEach((para, k) => {
-            if (out.length >= MAX) return;
-            const text = paraKind(para).text;
-            const at = text.toLowerCase().indexOf(query);
-            if (at < 0) return;
-            out.push({ part: pi, section: si, para: k, before: (at > 60 ? "..." : "") + text.slice(Math.max(0, at - 60), at), match: text.slice(at, at + query.length), after: text.slice(at + query.length, at + query.length + 80) });
-          }),
-        );
-        setHits([...out]);
-      }
-      setBusy(false);
+    let stop = () => {};
+    const timer = setTimeout(() => {
+      stop = searchWorks([w], query, MAX, (found, done) => {
+        setHits(found);
+        if (done) setBusy(false);
+      });
     }, 250);
     return () => {
-      live = false;
+      stop();
       clearTimeout(timer);
     };
   }, [q, w]);
@@ -498,7 +486,6 @@ function Finder({ w, inputRef, onGo, onClose }: { w: Work; inputRef: React.RefOb
                           {h.before}
                           <mark className="rounded-sm bg-muted px-0.5 text-foreground">{h.match}</mark>
                           {h.after}
-                          {h.after.length >= 80 ? "..." : ""}
                         </span>
                       </button>
                     </li>

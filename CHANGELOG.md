@@ -8,6 +8,7 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- The Library's search box also finds words in the text of your installed works, grouped by work; a passage opens with its paragraph picked. The palette has "Library: find words in your works".
 - Scripture cited in the Library's works is live: hover a reference to read the verse in your translation, click it to open it in Read. The verse panel lists, under In the Library, the installed works that cite the verse, each opening the work at that place.
 
 - Thirteen more schemes, sixteen in all, each a paper by day and its ink by night: Bone and Lamplit (Nocturne by day, Vellum by night), Gesso (Tenebrae by day), Ash and Smoke (Sub Rosa's colours, outside the cabinet), Newsprint and Graphite, Linen and Lapis, Celadon and Verdigris, Kraft and Umber. Settings shows each as a small window in its own colours, by day above by night. The title bar's switch turns a scheme to its other side.
