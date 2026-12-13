@@ -3,6 +3,7 @@
 // evening and three lessons for every day of a two-year cycle. This file is
 // only the calendar: which entry belongs to a date (BCP pp. 934-935).
 
+import { now } from "./clock";
 import { getBinary } from "./bible";
 import { easterSunday, type Passage } from "./art";
 import { parseRef, type Ref } from "./canon";
@@ -48,7 +49,7 @@ export function adventSunday(y: number): Date {
  * day, and the holy day if one falls on it. Year One begins at Advent before
  * an odd-numbered year.
  */
-export function officeFor(l: Lectionary, date = new Date()): { year: 1 | 2; day?: OfficeDay; holy?: OfficeDay; label: string } {
+export function officeFor(l: Lectionary, date = now()): { year: 1 | 2; day?: OfficeDay; holy?: OfficeDay; label: string } {
   const y = date.getFullYear();
   const t = dayNo(date);
   const advent = dayNo(adventSunday(y));
@@ -136,7 +137,7 @@ export function lessonSpan(label: string): Passage | null {
 }
 
 /** Everything the Office reads on a day: the lessons first, then the psalms, morning and evening. */
-export function readingsFor(l: Lectionary, date = new Date()): Passage[] {
+export function readingsFor(l: Lectionary, date = now()): Passage[] {
   const { day, holy } = officeFor(l, date);
   const e = holy ?? day;
   if (!e) return [];

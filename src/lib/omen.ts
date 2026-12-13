@@ -4,6 +4,7 @@
 // the Goetia the next (its seal and the book's words, marked "Not Scripture").
 // Fixed by the date, like the verse of the day, so it is the same all day.
 
+import { now, pinnedSpiritOfTheDay } from "./clock";
 import { parseOsis, type Ref } from "./canon";
 
 /** Verses of signs and endings, references only; the words come from your translation. */
@@ -18,8 +19,11 @@ export type Omen = { kind: "verse"; ref: Ref } | { kind: "spirit"; n: number };
 
 const dayOfYear = (d: Date) => Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 86_400_000);
 
-export function omenOfTheDay(date = new Date()): Omen {
+export function omenOfTheDay(date = now()): Omen {
   const day = dayOfYear(date);
   const i = Math.floor(day / 2);
-  return day % 2 ? { kind: "spirit", n: (i % 72) + 1 } : { kind: "verse", ref: parseOsis(OMENS[i % OMENS.length])! };
+  return day % 2 ? { kind: "spirit", n: spiritOfTheDay(date) } : { kind: "verse", ref: parseOsis(OMENS[i % OMENS.length])! };
 }
+
+/** The spirit for the cabinet's front room: the omen's on its spirit days, and the one it will give next on the others. */
+export const spiritOfTheDay = (date = now()) => pinnedSpiritOfTheDay() ?? (Math.floor(dayOfYear(date) / 2) % 72) + 1;

@@ -2,6 +2,7 @@
 // today (1979 Book of Common Prayer), a painting to look at, the plans you
 // follow, and the verses you are learning by heart (FSRS).
 
+import { now } from "@/lib/clock";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Icon, SectionLabel, Spinner, cn } from "@nexis/design";
 import { DitherHero, usePaintings } from "@/art/Art";
@@ -29,21 +30,21 @@ export function DailyView() {
   // The day's painting is of one of the day's readings when one is painted,
   // so it waits for the lectionary rather than changing under you.
   const readings = useMemo(() => (lect ? readingsFor(lect) : []), [lect]);
-  const painting = useMemo(() => (lect === undefined ? undefined : paintingForDay(paintings, new Date(), readings)), [lect, paintings, readings]);
+  const painting = useMemo(() => (lect === undefined ? undefined : paintingForDay(paintings, now(), readings)), [lect, paintings, readings]);
   // The band behind the title is always a painting in colour: an etching's
   // bright paper would sit under the words.
   const band = useMemo(
-    () => (!painting || painting.colour ? painting : paintingForDay(paintings.filter((p) => p.colour), new Date(), readings)),
+    () => (!painting || painting.colour ? painting : paintingForDay(paintings.filter((p) => p.colour), now(), readings)),
     [painting, paintings, readings],
   );
   const office = lect ? officeFor(lect) : null;
-  const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const date = now().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <DitherHero hero={band} height={lect ? "clamp(20rem, 46vh, 28rem)" : "clamp(11rem, 30vh, 17rem)"} clearLeft fadeFrom={42} caption={false}>
         <div className="mx-auto flex w-full max-w-5xl flex-1 flex-wrap items-end justify-between gap-x-8 gap-y-4 px-(--gutter) pb-5">
-          <div>
+          <div className="art-words">
           <h1 className="flex items-center gap-3 font-blackletter text-5xl"><PageMark page="daily" />Daily</h1>
           <p className="mt-1 font-garamond text-lg italic text-muted-foreground">
             {date}
@@ -86,7 +87,7 @@ function Office({ lect }: { lect: Lectionary | null | undefined }) {
   ];
   return (
     <OfficeList
-      className="w-[min(100%,24rem)]"
+      className="glass-over-art w-[min(100%,24rem)]"
       parts={parts}
       onRead={(label) => {
         const r = refs.get(label);

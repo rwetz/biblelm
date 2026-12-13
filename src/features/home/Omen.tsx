@@ -20,7 +20,7 @@ export function Omen({ t }: { t: Translation | null }) {
   const passage = t ? wholeSentence((r) => t.verse(r), omen.ref) : undefined;
   return (
     <>
-      <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Omen of the day</p>
+      <p className="small-head text-muted-foreground">Omen of the day</p>
       {passage?.verses.length ? (
         <blockquote className="mt-4">
           <p className="font-garamond text-[2rem] leading-snug text-foreground">
@@ -67,10 +67,10 @@ function SpiritOfTheDay({ n }: { n: number }) {
   const lede = words?.split(/(?<=\.)\s+/).slice(0, 2).join(" ");
   return (
     <>
-      <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Spirit of the day</p>
+      <p className="small-head text-muted-foreground">Spirit of the day</p>
       <button type="button" onClick={() => openCabinet({ text: null, section: 0, shelf: "bestiary", spirit: n })} className="group mt-4 block w-full">
         <SealMark seal={seal} label={`The seal of ${spirit.name}`} className="mx-auto size-24" />
-        <span className="mt-3 block text-[11px] uppercase tracking-widest text-muted-foreground">The {ordinal(n)} spirit</span>
+        <span className="small-head mt-3 block text-muted-foreground">The {ordinal(n)} spirit</span>
         <span className="block font-blackletter text-4xl group-hover:underline">{spirit.name}</span>
         <span className="block text-xs text-muted-foreground">{rankLine(spirit)}, {spirit.legions} legions</span>
       </button>

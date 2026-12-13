@@ -9,6 +9,7 @@ import { ORNAMENTS, type OrnamentName } from "@/art/ornaments";
 import { heroUrl, plateUrl, seasonalHero } from "@/lib/art";
 import { formatRef } from "@/lib/canon";
 import { useStudy } from "@/store/study";
+import { DevTools } from "./DevTools";
 import { Group, Row } from "./SettingsView";
 
 export function DeveloperSettings() {
@@ -31,7 +32,7 @@ export function DeveloperSettings() {
   return (
     <>
       <Group id="devmode" title="Developer mode">
-        <Row id="Developer mode" description="Choose the Home hero and the sidebar plate yourself instead of the church year and your reading.">
+        <Row id="Developer mode" description="Pick the art, the day and the spirit yourself instead of the church year and your reading, and test what is otherwise left to the calendar.">
           <Switch aria-label="Developer mode" checked={devMode} onCheckedChange={(on) => set({ devMode: on })} />
         </Row>
       </Group>
@@ -41,7 +42,7 @@ export function DeveloperSettings() {
         {!devMode ? (
           <div className="flex items-center gap-4 py-4">
             <p className="min-w-0 flex-1 text-body text-muted-foreground">
-              Every Home hero, every plate and the sheet of ornaments, to look at on demand. Shown while developer mode is on.
+              Every Home hero, plate, painting and ornament on demand, a pretend date, any spirit of the day, a dither bench, box outlines and the stored state. Shown while developer mode is on.
             </p>
             <Button variant="outline" size="sm" onClick={() => set({ devMode: true })}>
               Turn it on
@@ -147,6 +148,8 @@ export function DeveloperSettings() {
           </>
         )}
       </Group>
+
+      {devMode && <DevTools />}
     </>
   );
 }
