@@ -202,6 +202,7 @@ At the time Sub Rosa shipped, Axon text support was still awaiting a published r
 
 - [x] M21 Printable study sheets ([specification](STUDY-SHEETS.md))
 - [x] M22 Axon Lab showcase, native checkpoints and passage connections ([plan and remaining work](AXON-ML-PLAN.md))
+- [x] The Library: catechisms, confessions and theology by tradition, browsed, installed and read on their own page (STUDY.md, DATA.md)
 - [ ] Pin and provision a published Axon release in the desktop app
 
 ## What changed from the plan

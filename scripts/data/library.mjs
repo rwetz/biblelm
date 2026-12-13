@@ -88,7 +88,7 @@ function lead(section) {
 const unpictured = (paras) => paras.filter((p) => !/^\[Illustration/.test(p));
 
 /** Sections cut where `head(line)` names one: [{ title, sub?, from, to }] over `lines`. */
-function cut(lines, head) {
+export function cut(lines, head) {
   const at = [];
   lines.forEach((l, i) => {
     const h = head(l, i, lines);
@@ -97,7 +97,7 @@ function cut(lines, head) {
   return at.map((s, k) => ({ ...s, to: k + 1 < at.length ? at[k + 1].from - 1 : lines.length }));
 }
 
-const titleCase = (s) =>
+export const titleCase = (s) =>
   s
     .toLowerCase()
     .replace(/(^|[\s(“‘-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())

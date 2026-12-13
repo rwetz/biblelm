@@ -15,7 +15,8 @@ import { newCard, review, type Card, type Grade } from "@/lib/fsrs";
 // 2: verses learned by heart (memory), reading plans (plans) and tombstones
 // (deleted) so two copies of the file can be merged without losing anything.
 // 3: a note can cover several separate runs of verses in one chapter (more).
-export const VERSION = 3;
+// 4: notes, highlights and bookmarks on the Library's works (workNotes, workMarks).
+export const VERSION = 4;
 
 export interface Notebook {
   id: string;
@@ -60,6 +61,44 @@ export interface Highlight {
   created: number;
 }
 
+/**
+ * A place in one of the Library's works: the work and part by id, the
+ * section by its index in the part, and a paragraph (or a run of them, to
+ * `end`) by index in the section. `quote` is the paragraph's opening words,
+ * so the place is found again if a rebuild moves the paragraphs
+ * (resolveAnchor); `label` is how it was named when marked ("Summa
+ * Theologica, Question 1"), for lists that have not loaded the work.
+ */
+export interface WorkAnchor {
+  work: string;
+  part: string;
+  section: number;
+  para: number;
+  end?: number;
+  quote: string;
+  label: string;
+}
+
+/** A note on a passage of a Library work. */
+export interface WorkNote {
+  id: string;
+  notebook: string;
+  at: WorkAnchor;
+  body: string;
+  tags: string[];
+  created: number;
+  updated: number;
+}
+
+/** A highlighted paragraph, or a bookmark, in a Library work. */
+export interface WorkMark {
+  id: string;
+  notebook: string;
+  kind: "highlight" | "bookmark";
+  at: WorkAnchor;
+  created: number;
+}
+
 /** A reading plan you are following (src/lib/plans.ts). */
 export interface PlanProgress {
   id: string;
@@ -85,9 +124,16 @@ export interface NotesData {
   memory: Card[];
   plans: PlanProgress[];
   deleted: Tombstone[];
+  workNotes: WorkNote[];
+  workMarks: WorkMark[];
 }
 
-const EMPTY: NotesData = { version: VERSION, notebooks: [], notes: [], highlights: [], active: null, memory: [], plans: [], deleted: [] };
+const EMPTY: NotesData = { version: VERSION, notebooks: [], notes: [], highlights: [], active: null, memory: [], plans: [], deleted: [], workNotes: [], workMarks: [] };
+
+const isAnchor = (a: unknown): a is WorkAnchor => {
+  const x = a as WorkAnchor | null;
+  return !!x && typeof x.work === "string" && typeof x.part === "string" && Number.isInteger(x.section) && Number.isInteger(x.para);
+};
 
 /** Bring any saved shape up to the current one without losing anything. */
 export function migrate(raw: unknown): NotesData {
@@ -104,8 +150,15 @@ export function migrate(raw: unknown): NotesData {
     memory: Array.isArray(r.memory) ? r.memory : [],
     plans: Array.isArray(r.plans) ? r.plans.map((p) => ({ ...p, done: Array.isArray(p.done) ? p.done : [] })) : [],
     deleted: Array.isArray(r.deleted) ? r.deleted : [],
+    // Version 3 had none of these. An entry without a readable place is kept
+    // as it is (it may come from a newer app); only the reader skips it.
+    workNotes: Array.isArray(r.workNotes) ? r.workNotes.map((n) => ({ ...n, tags: Array.isArray(n.tags) ? n.tags : [] })) : [],
+    workMarks: Array.isArray(r.workMarks) ? r.workMarks : [],
   };
 }
+
+/** Can this note or mark be shown at a place (a well-formed anchor)? */
+export const placed = (x: { at?: unknown }): boolean => isAnchor(x.at);
 
 function migrateNote(n: Note): Note {
   const out = { ...n, tags: Array.isArray(n.tags) ? n.tags : [] };
@@ -148,6 +201,8 @@ export function mergeNotes(a: NotesData, b: NotesData): NotesData {
     highlights: union(a.highlights, b.highlights),
     memory: union(a.memory, b.memory),
     plans,
+    workNotes: union(a.workNotes, b.workNotes),
+    workMarks: union(a.workMarks, b.workMarks),
     deleted: [...deleted].sort().map(([id, at]) => ({ id, at })),
     active: a.active ?? b.active,
   };
@@ -173,6 +228,11 @@ interface NotebooksState extends NotesData {
   startPlan: (plan: string, started: string) => void;
   stopPlan: (id: string) => void;
   markPlanDay: (id: string, day: number, read: boolean) => void;
+  addWorkNote: (n: Pick<WorkNote, "notebook" | "at" | "body"> & { tags?: string[] }) => string;
+  updateWorkNote: (id: string, patch: Partial<Pick<WorkNote, "body" | "tags">>) => void;
+  deleteWorkNote: (id: string) => void;
+  /** Mark or unmark a paragraph (a highlight) or a section (a bookmark) of a Library work. */
+  toggleWorkMark: (notebook: string, kind: WorkMark["kind"], at: WorkAnchor) => void;
   /** Merge another notes file into this one (see mergeNotes). */
   mergeFrom: (other: unknown) => void;
 }
@@ -187,8 +247,8 @@ export const useNotebooks = create<NotebooksState>((set, get) => {
     }, 400);
   };
   const snapshot = (): NotesData => {
-    const { version, notebooks, notes, highlights, active, memory, plans, deleted } = get();
-    return { version, notebooks, notes, highlights, active, memory, plans, deleted };
+    const { version, notebooks, notes, highlights, active, memory, plans, deleted, workNotes, workMarks } = get();
+    return { version, notebooks, notes, highlights, active, memory, plans, deleted, workNotes, workMarks };
   };
   const commit = (patch: Partial<NotesData>) => {
     set(patch);
@@ -222,8 +282,13 @@ export const useNotebooks = create<NotebooksState>((set, get) => {
         notebooks: get().notebooks.filter((b) => b.id !== id),
         notes: get().notes.filter((n) => n.notebook !== id),
         highlights: get().highlights.filter((h) => h.notebook !== id),
+        workNotes: get().workNotes.filter((n) => n.notebook !== id),
+        workMarks: get().workMarks.filter((m) => m.notebook !== id),
         active: get().active === id ? null : get().active,
-        deleted: bury(id, ...get().notes.filter((n) => n.notebook === id).map((n) => n.id), ...get().highlights.filter((h) => h.notebook === id).map((h) => h.id)),
+        deleted: bury(
+          id,
+          ...[...get().notes, ...get().highlights, ...get().workNotes, ...get().workMarks].filter((x) => x.notebook === id).map((x) => x.id),
+        ),
       }),
     setActive: (active) => commit({ active }),
 
@@ -258,6 +323,22 @@ export const useNotebooks = create<NotebooksState>((set, get) => {
       commit({
         plans: get().plans.map((p) => (p.id === id ? { ...p, done: read ? [...new Set([...p.done, day])].sort((a, b) => a - b) : p.done.filter((d) => d !== day) } : p)),
       }),
+    addWorkNote: (n) => {
+      const id = uid();
+      const now = Date.now();
+      commit({ workNotes: [...get().workNotes, { tags: [], ...n, id, created: now, updated: now }] });
+      return id;
+    },
+    updateWorkNote: (id, patch) => commit({ workNotes: get().workNotes.map((n) => (n.id === id ? { ...n, ...patch, updated: Date.now() } : n)) }),
+    deleteWorkNote: (id) => commit({ workNotes: get().workNotes.filter((n) => n.id !== id), deleted: bury(id) }),
+    toggleWorkMark: (notebook, kind, at) => {
+      const has = get().workMarks.find((m) => m.notebook === notebook && m.kind === kind && sameMark(kind, m.at, at));
+      commit(
+        has
+          ? { workMarks: get().workMarks.filter((m) => m !== has), deleted: bury(has.id) }
+          : { workMarks: [...get().workMarks, { id: uid(), notebook, kind, at, created: Date.now() }] },
+      );
+    },
     mergeFrom: (other) => commit(mergeNotes(snapshot(), migrate(other))),
   };
 });
@@ -368,12 +449,44 @@ export function toMarkdown(data: NotesData, notebookId: string, refLabel: (osis:
     return gs.map((g) => `${"#".repeat(depth)} ${chapterTitle(b, g.chapter)}\n\n${g.notes.map((n) => noteMd(n, depth + 1)).join("\n")}`).join("\n");
   };
 
+  // Notes on the Library's works, by work and in the order they were marked.
+  const workNotes = (data.workNotes ?? []).filter((n) => n.notebook === notebookId && placed(n)).sort((a, b) => a.at.label.localeCompare(b.at.label) || a.at.section - b.at.section || a.at.para - b.at.para);
+  const workMd = (depth: number) =>
+    workNotes
+      .map((n) => `${"#".repeat(depth)} ${n.at.label}\n\n> ${n.at.quote}...\n\n${n.body.trim()}\n${n.tags.length ? `\n${n.tags.map((t) => `#${t.replace(/\s+/g, "-")}`).join(" ")}\n` : ""}`)
+      .join("\n");
+
   const intro = `# ${nb.title}\n\n${nb.description ? `${nb.description}\n\n` : ""}Translations: ${nb.translations.join(", ").toUpperCase()}\n\n`;
-  if (split === "one") return [{ path: `${fileSafe(nb.title)}.md`, body: intro + books.map((b) => `## ${bookTitle(b)}\n\n${bookBody(b, 3)}`).join("\n") }];
+  if (split === "one")
+    return [{ path: `${fileSafe(nb.title)}.md`, body: intro + books.map((b) => `## ${bookTitle(b)}\n\n${bookBody(b, 3)}`).join("\n") + (workNotes.length ? `\n## The Library\n\n${workMd(3)}` : "") }];
   const files =
     split === "book"
       ? books.map((b) => ({ path: `${b}.md`, body: `# ${bookTitle(b)}\n\n${bookBody(b, 2)}` }))
       : groups.map((g) => ({ path: `${g.book}.${g.chapter}.md`, body: `# ${bookTitle(g.book)} ${g.chapter}\n\n${g.notes.map((n) => noteMd(n, 2)).join("\n")}` }));
+  if (workNotes.length) files.push({ path: "Library.md", body: `# The Library\n\n${workMd(2)}` });
   files.unshift({ path: "README.md", body: intro + files.map((f) => `- [[${f.path.replace(/\.md$/, "")}]]`).join("\n") + "\n" });
   return files;
+}
+
+/** A highlight is one paragraph; a bookmark is one section, wherever in it. */
+function sameMark(kind: WorkMark["kind"], a: WorkAnchor, b: WorkAnchor): boolean {
+  return isAnchor(a) && a.work === b.work && a.part === b.part && a.section === b.section && (kind === "bookmark" || a.para === b.para);
+}
+
+/** A paragraph's opening words, as a WorkAnchor quotes them. */
+export function quoteOf(para: string): string {
+  return para.replace(/^(## |Q\. |A\. )/, "").slice(0, 60);
+}
+
+/**
+ * Which paragraph of a section an anchor means: its own index while the
+ * paragraph there still opens with the anchor's words, else the paragraph that
+ * does, else the index as stored (clamped). A rebuild that moves paragraphs
+ * leaves notes on the words they were written about.
+ */
+export function resolveAnchor(paras: string[], at: Pick<WorkAnchor, "para" | "quote">): number {
+  const opens = (i: number) => i >= 0 && i < paras.length && quoteOf(paras[i]) === at.quote;
+  if (!at.quote || opens(at.para)) return Math.min(Math.max(at.para, 0), Math.max(paras.length - 1, 0));
+  const found = paras.findIndex((_, i) => opens(i));
+  return found >= 0 ? found : Math.min(Math.max(at.para, 0), Math.max(paras.length - 1, 0));
 }

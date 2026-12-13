@@ -38,6 +38,7 @@ import { ExportDialog, type PrintScope } from "./ExportDialog";
 import { PrintNotebook } from "./PrintNotebook";
 import { StudySheetsView } from "./StudySheetsView";
 import { NoteBody } from "./NoteBody";
+import { LibraryNotes } from "./LibraryNotes";
 import { SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
 import { onPageRequest } from "@/lib/pageEvents";
@@ -135,7 +136,8 @@ function MergeButton() {
 
 function NotebookRow({ b, active, onClick }: { b: Notebook; active: boolean; onClick: () => void }) {
   const plates = usePlates();
-  const count = useNotebooks((s) => s.notes.filter((n) => n.notebook === b.id).length);
+  // Notes on Scripture and on the Library's works alike.
+  const count = useNotebooks((s) => s.notes.filter((n) => n.notebook === b.id).length + s.workNotes.filter((n) => n.notebook === b.id).length);
   const cover = plates.find((p) => p.id === b.plate);
   return (
     <button type="button" onClick={onClick} className={cn("flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-sidebar-accent/70", active && "bg-sidebar-accent")}>
@@ -281,6 +283,8 @@ function NotebookDetail({ nb }: { nb: Notebook }) {
         </>
       )}
 
+      <LibraryNotes notebook={nb.id} filter={filter} />
+
       {printing && <PrintNotebook nb={nb} keep={printing.keep} subtitle={printing.subtitle} onDone={() => setPrinting(null)} />}
       <ExportDialog nb={nb} open={exporting} onOpenChange={setExporting} onPrint={setPrinting} />
       <NotebookDialog open={editing} onOpenChange={setEditing} editing={nb} onSave={(patch) => updateNotebook(nb.id, patch)} />
@@ -289,7 +293,7 @@ function NotebookDetail({ nb }: { nb: Notebook }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{nb.title}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              Its {mine.length} {mine.length === 1 ? "note" : "notes"} and highlights go with it. The last 14 daily backups of your notes stay in the app data folder.
+              Its notes, highlights and bookmarks, on Scripture and in the Library, go with it. The last 14 daily backups of your notes stay in the app data folder.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

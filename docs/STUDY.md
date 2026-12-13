@@ -204,6 +204,60 @@ dialog handles printing and PDF saving. See [the sheet specification](STUDY-SHEE
 > - **Gallery** and **Look**: every picture in Bible order; Look shows one
 >   picture full window beside its passage ("look, read, look again").
 
+## The Library
+
+> **As built:** not in the original plan. Catechisms, confessions and theology
+> by tradition, read beside the Bible and never as it.
+>
+> - **Built, not fetched.** `pnpm data:works` (`scripts/data/works.mjs`)
+>   downloads and parses every work offline into `public/data/works`; the app
+>   makes no new network call. Install and Remove choose which works sit on
+>   the shelf; installing loads every part once and the list is kept in
+>   `biblelm:works` (`src/store/works.ts`).
+> - **A page of its own.** The Library page is the store and the shelf at
+>   once: every work by tradition, yours first in each, as a card with its
+>   tradition, date, translator, size and licence and a few lines of the text
+>   itself. The builder ships that taste in the catalogue (`preview`, from a
+>   passage each work names, such as the Shorter Catechism's first question),
+>   so a work reads a little before it is installed. An installed card opens
+>   the reader: a contents column, a part at a time (the Summa is 24 parts,
+>   about 14 MB). Every action is in the palette ("Library: install", "read",
+>   "remove"). It began as a chapter of Settings; it moved here so the books
+>   are browsed where they are read.
+> - **Public domain only.** The Catechism of the Catholic Church (1992) belongs
+>   to the Libreria Editrice Vaticana, so the Baltimore Catechism stands in for
+>   it. The Westminster Confession is the 1690 text the Scottish Parliament
+>   ratified, as Wikisource has it whole. The 1662 Book of Common Prayer is
+>   left out for now (Crown rights in the UK); the Articles come from the
+>   American 1863 book.
+> - **The kit's catalogue.** The page is built from `@nexis/design`'s
+>   Vitrine pieces, wrapped, not forked: a `Shelf` per tradition, a
+>   `ProductCard` per work (`WorkCard.tsx`) whose media is a Garamond page
+>   of the preview, `CardBadge` for Installed, `PriceTag` for size, and
+>   `FilterPanel` with `ActiveFilters` for tradition, shelf and century,
+>   beside a search over title, author, translator, gist and date. Where the
+>   kit fell short (labels in `ActiveFilters`, a price that is not money, a
+>   fixed title size) is recorded as Nexis findings, not patched here.
+> - **Read's tools in the reader** (`WorkReader.tsx`): pick a paragraph or
+>   a run, then highlight, copy with its place, or note it (the panel is
+>   VersePanel's `PANEL`); bookmark a section; find across every part; text
+>   size and reading face. An anchor is `{work, part, section, para, end?,
+>   quote, label}`: `resolveAnchor` trusts the index while the paragraph
+>   still opens with `quote`, and looks for the quote if a rebuild moved it.
+>   They live in `notes.json` as `workNotes` and `workMarks` (VERSION 4).
+> - **Eight shelves, sixteen works.** The early Church, Catholic, Lutheran,
+>   Reformed, Anglican, Orthodox, Baptist and Methodist. Each builder checks
+>   its counts (the Summa's 512 questions and 99 of the Supplement, the
+>   Imitation's 25, 12, 59 and 18 chapters, Wesley's 141 sermons) and throws if
+>   its source has changed. The Rule of St Benedict (Verheyen, 1949) is
+>   public domain in the United States by non-renewal; its card says so.
+> - **Not offered,** for want of a clean public-domain English text: the
+>   Formula of Concord (only an ad-laden transcription), the Confession of
+>   Dositheus and the Racovian Catechism (scans only), the Philokalia and
+>   Schleitheim (English translations still in copyright), the Savoy
+>   Declaration (no source found) and the 1928 American Prayer Book (rights
+>   unclear).
+
 ## Study flows to build first
 
 1. **Read**: open a chapter, scroll, tap a verse for its cross references,
