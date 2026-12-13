@@ -62,9 +62,9 @@ import { useSubRosa, useSubRosaSync } from "@/app/subrosa";
 import { READING_FACES, useStudy, type Page } from "@/store/study";
 
 
+// The sidebar's groups stand apart by space alone, unlabelled.
 const NAV: SidebarNavSection<Page>[] = [
   {
-    title: "Study",
     items: [
       { id: "home", label: "Home", icon: "home" },
       { id: "read", label: "Read", icon: "document" },
@@ -78,7 +78,7 @@ const NAV: SidebarNavSection<Page>[] = [
       { id: "cabinet", label: "Sub Rosa", icon: "incognito" },
     ],
   },
-  { title: "Machine", items: [{ id: "lab", label: "Lab", icon: "brain" }] },
+  { items: [{ id: "lab", label: "Lab", icon: "brain" }] },
   { items: [{ id: "settings", label: "Settings", icon: "settings" }] },
 ];
 /** Pages that are there only while a setting is on: the Lab (Settings, Lab in the sidebar) and the cabinet, under the rose. */
