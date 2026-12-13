@@ -382,3 +382,16 @@ not a bug.
 interlinear and Strong's. The Ascension of Isaiah still has no clean
 public-domain text. The hell map's marks are placed by eye; if a band is
 read differently, move its `x` and `y` in `src/lib/hell.ts`.
+
+> **As built (the front room, December 2026):** the cabinet opens on
+> "The room" (`FrontRoom.tsx`), a bento of the day's pieces fixed by the
+> date: the spirit of the day (`spiritOfTheDay` in `src/lib/omen.ts`, the
+> same spirit the omen gives on its spirit days), a symbol, a gematria
+> example, one quiz question answered in the tile, a dossier, the library,
+> the lodge, a book beyond the canon and the bestiary. The spirit's seal
+> turns as a brass disc (`src/art/TurningSeal.tsx`): three.js renders it a
+> few dozen dots wide and each frame is blue-noise dithered in the page's
+> ink, at 20 frames a second, still when off screen, hidden or under
+> reduced motion, falling back to `SealMark` without WebGL. three.js is its
+> own chunk (about 119 KB gzipped) loaded only with the room. Settings keeps
+> the switch and a doorway (the day's seal, still, and the shelves by name).

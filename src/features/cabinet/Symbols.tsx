@@ -103,7 +103,7 @@ export function SymbolView({ c, library, back, onClose, onOpen, onRead }: { c: C
         <dl className="mt-8 divide-y divide-border border-y border-border">
           {rows.map(([k, v]) => (
             <div key={k} className="grid gap-x-6 gap-y-0.5 py-2.5 sm:grid-cols-[11rem_1fr]">
-              <dt className="text-xs uppercase tracking-wider text-muted-foreground sm:pt-1">{k}</dt>
+              <dt className="small-head text-muted-foreground sm:pt-1">{k}</dt>
               <dd className="font-garamond text-[17px] leading-snug">{v}</dd>
             </div>
           ))}

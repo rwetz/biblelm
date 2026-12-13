@@ -186,7 +186,7 @@ export function SpiritView({ n, onSpirit, onClose, onRead }: { n: number; onSpir
               <SealMark key={k} seal={seal} k={k} label={`The seal of ${s.name}${seal && seal.files.length > 1 ? `, ${k + 1} of ${seal.files.length}` : ""}`} dot={2} className="size-40" />
             ))}
           </div>
-          <p className="mt-5 text-xs uppercase tracking-widest text-muted-foreground">The {ordinal(n)} spirit</p>
+          <p className="small-head mt-5 text-muted-foreground">The {ordinal(n)} spirit</p>
           <h1 className="mt-1 font-blackletter text-5xl leading-tight">{s.name}</h1>
           {s.aka && <p className="mt-1 font-garamond italic text-muted-foreground">or {s.aka.join(", or ")}</p>}
           <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -198,7 +198,7 @@ export function SpiritView({ n, onSpirit, onClose, onRead }: { n: number; onSpir
           </div>
         </header>
         <section>
-          <p className="text-center text-xs uppercase tracking-widest text-muted-foreground">The Goetia, 1904</p>
+          <p className="small-head text-center text-muted-foreground">The Goetia, 1904</p>
           {!paras ? (
             <div className="grid place-items-center py-10"><Spinner /></div>
           ) : (

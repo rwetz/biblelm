@@ -9,9 +9,10 @@
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "data": "node scripts/data/build-bible.mjs && node scripts/data/library.mjs && node scripts/data/atlas.mjs && node scripts/data/interlinear.mjs && node scripts/data/daily.mjs && node scripts/data/graph.mjs && node scripts/art/dore.mjs && node scripts/art/heroes.mjs && node scripts/art/literary.mjs && node scripts/art/paintings.mjs && node scripts/art/woodcuts.mjs && node scripts/art/curios.mjs && node scripts/data/embed.mjs",
+    "data": "node scripts/data/build-bible.mjs && node scripts/data/library.mjs && node scripts/data/works.mjs && node scripts/data/atlas.mjs && node scripts/data/interlinear.mjs && node scripts/data/daily.mjs && node scripts/data/graph.mjs && node scripts/art/dore.mjs && node scripts/art/heroes.mjs && node scripts/art/literary.mjs && node scripts/art/paintings.mjs && node scripts/art/woodcuts.mjs && node scripts/art/curios.mjs && node scripts/data/embed.mjs",
     "data:bible": "node scripts/data/build-bible.mjs",
     "data:library": "node scripts/data/library.mjs",
+    "data:works": "node scripts/data/works.mjs",
     "data:topics": "node scripts/data/topic-kinds.mjs",
     "data:art": "node scripts/art/dore.mjs && node scripts/art/heroes.mjs && node scripts/art/literary.mjs && node scripts/art/paintings.mjs && node scripts/art/woodcuts.mjs && node scripts/art/curios.mjs",
     "data:study": "node scripts/data/atlas.mjs && node scripts/data/interlinear.mjs && node scripts/data/daily.mjs && node scripts/data/graph.mjs",
@@ -41,6 +42,7 @@
     "react-resizable-panels": "^4.14.6",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
+    "three": "^0.170.0",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
@@ -50,6 +52,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.170.0",
     "@vitejs/plugin-react": "^5.2.0",
     "fflate": "^0.8.3",
     "jsdom": "^26.1.0",

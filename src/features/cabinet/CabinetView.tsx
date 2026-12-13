@@ -3,7 +3,8 @@
 // never as it), the dossiers (tagged claims, src/lib/dossiers.ts), the symbols
 // (a database, Symbols.tsx), the lodge (Freemasonry, Lodge.tsx), the bestiary
 // (Bestiary.tsx), numbers (Numbers.tsx), the quiz (Quiz.tsx) and the books of
-// the Pseudepigrapha shelf, which open in the reader. See docs/SUBROSA.md.
+// the Pseudepigrapha shelf, which open in the reader. It opens on the front
+// room (FrontRoom.tsx), a bento of the day's pieces. See docs/SUBROSA.md.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, cn, GlassScope, Icon, Spinner } from "@nexis/design";
@@ -18,6 +19,7 @@ import { byline, headingOf, loadLibrary, loadLibraryText, type LibraryEntry, typ
 import { useStudy, type CabinetPlace, type CabinetShelf } from "@/store/study";
 import { DataMissing } from "@/features/read/ReadView";
 import { BestiaryShelf, SpiritView } from "./Bestiary";
+import { FrontRoom } from "./FrontRoom";
 import { ClaimList, Pictures, ReadOnList, TagCounts, TagKey } from "./Claims";
 import { LodgeShelf } from "./Lodge";
 import { NumbersShelf } from "./Numbers";
@@ -46,7 +48,7 @@ export function CabinetView() {
   }, []);
   if (error) return <DataMissing message={error} />;
   if (!library) return <div className="grid flex-1 place-items-center"><Spinner /></div>;
-  const shelf = place.shelf ?? "library";
+  const shelf = place.shelf ?? "room";
   // Every move keeps the shelf and the symbol filter, so "back" lands where you were.
   const to = (p: Partial<CabinetPlace>) => openCabinet({ text: null, section: 0, shelf, curio: null, spirit: null, family: place.family ?? null, ...p });
   const entry = place.text ? library.find((t) => t.id === place.text) : undefined;
@@ -118,6 +120,7 @@ function Cabinet({
           value={shelf}
           onChange={onShelf}
           sections={[
+            { id: "room", name: "The room", gist: "the day's pieces", mark: "urn" },
             { id: "library", name: "Library", gist: `${library.length} books`, mark: "quill" },
             { id: "dossiers", name: "Dossiers", gist: `${DOSSIERS.length} questions`, mark: "lamp" },
             { id: "symbols", name: "Symbols", gist: `${SYMBOLS.length} signs`, mark: "eye" },
@@ -130,7 +133,16 @@ function Cabinet({
         />
       </div>
       <div className="mx-auto w-full max-w-6xl px-(--gutter) pb-24 pt-6">
-        {shelf === "bestiary" ? (
+        {shelf === "room" ? (
+          <FrontRoom
+            library={library}
+            beside={beside.map((b) => ({ osis: b.osis, name: bookName(b.osis), line: BESIDE[b.osis] ?? "" })).filter((b) => b.line)}
+            onShelf={onShelf}
+            onOpen={onOpen}
+            onCurio={onCurio}
+            onSpirit={onSpirit}
+          />
+        ) : shelf === "bestiary" ? (
           <BestiaryShelf onSpirit={onSpirit} />
         ) : shelf === "numbers" ? (
           <NumbersShelf />

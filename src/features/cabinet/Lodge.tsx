@@ -54,7 +54,7 @@ export function LodgeShelf({ onSymbol }: { onSymbol: (id: string) => void }) {
       <Heading>Officers</Heading>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left">
-          <thead className="text-xs uppercase tracking-wider text-muted-foreground">
+          <thead className="small-head text-muted-foreground">
             <tr>
               <th className="w-12 py-2 font-normal" />
               <th className="py-2 font-normal">Office</th>
