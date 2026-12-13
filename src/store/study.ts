@@ -6,7 +6,7 @@ import { create } from "zustand";
 import type { StudySheetSeed } from "@/features/notebooks/studySheet";
 import { SHELVES, type Ref, type Shelf } from "@/lib/canon";
 import type { SaverMode } from "@/lib/power";
-import { DEFAULT_PLACES, type GlassBehind, type GlassPlaces, type GlassSize } from "@/app/glass";
+import { DEFAULT_PLACES, type GlassBehind, type GlassPlaces, type GlassSetup, type GlassSize } from "@/app/glass";
 import { setPretend } from "@/lib/clock";
 import { answer, type Question, type QuizCards } from "@/lib/quiz";
 import type { SymbolFamily } from "@/lib/symbols";
@@ -82,6 +82,8 @@ interface StudyState {
   glassSize: GlassSize;
   /** What window glass is glass over. */
   glassBehind: GlassBehind;
+  /** Glass setups you saved under a name (Settings, Glass). */
+  glassSetups: GlassSetup[];
   /** The verse the verse panel is open on, and the anchor of a shift-click. */
   selected: Ref | null;
   /** Verse numbers picked in the selected verse's chapter (ctrl and shift click); one when a single verse is open. */
@@ -120,7 +122,7 @@ interface StudyState {
   answerQuiz: (q: Question, right: boolean) => void;
   /** Go under the rose (every shelf comes on, silently) or come back out (the shelves you had). */
   setSubRosa: (on: boolean, theme?: { themeId: string; mode: string }) => BeforeSubRosa | null;
-  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate" | "devDate" | "devSpirit" | "devOutlines" | "quiz" | "glassPlaces" | "glassTintColor" | "glassImageAt" | "glassSize" | "glassBehind">>) => void;
+  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate" | "devDate" | "devSpirit" | "devOutlines" | "quiz" | "glassPlaces" | "glassTintColor" | "glassImageAt" | "glassSize" | "glassBehind" | "glassSetups">>) => void;
 }
 
 export type CabinetShelf = "room" | "library" | "dossiers" | "symbols" | "lodge" | "bestiary" | "numbers" | "quiz" | "beside";
@@ -183,6 +185,7 @@ const DEFAULTS = {
   glassImageAt: 0,
   glassSize: "medium" as GlassSize,
   glassBehind: "painting" as GlassBehind,
+  glassSetups: [] as GlassSetup[],
 };
 
 /**
@@ -212,6 +215,7 @@ function load(): typeof DEFAULTS {
       ...DEFAULTS,
       ...rest,
       glassPlaces: { ...DEFAULT_PLACES, ...(rest.glassPlaces ?? {}) },
+      glassSetups: Array.isArray(rest.glassSetups) ? rest.glassSetups.filter((x: unknown) => !!x && typeof (x as GlassSetup).name === "string") : [],
       page: "home",
     };
   } catch {
@@ -221,8 +225,8 @@ function load(): typeof DEFAULTS {
 
 function save(s: StudyState) {
   try {
-    const { translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind } = s;
-    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind }));
+    const { translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups } = s;
+    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups }));
   } catch {
     // Storage blocked: preferences just won't persist.
   }

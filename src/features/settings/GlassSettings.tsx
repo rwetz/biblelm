@@ -11,8 +11,8 @@
 // effect. The window itself is drawn by src/app/GlassRegions.tsx and styles.css.
 
 import { useRef, useState } from "react";
-import { Button, cn, type GlassChrome, Icon, Segmented, Switch, TexturedGlass } from "@nexis/design";
-import { effectOf, EFFECTS, GLASS_PRESETS, type GlassBehind, type GlassEffect, type GlassPlace, type GlassSize, PITCH, PLACES, TINTS, useGlass } from "@/app/glass";
+import { Button, cn, type GlassChrome, Icon, Input, Segmented, Switch, TexturedGlass } from "@nexis/design";
+import { effectOf, EFFECTS, GLASS_PRESETS, type GlassBehind, type GlassEffect, type GlassPlace, type GlassSize, PITCH, PLACES, TINTS, useGlass, useGlassSetups } from "@/app/glass";
 import { clearGlassImage, loadGlassImage, saveGlassImage } from "@/lib/glassImage";
 import { useStudy } from "@/store/study";
 import { Group, Row } from "./SettingsView";
@@ -227,6 +227,52 @@ function Behind() {
   );
 }
 
+/** Glass setups by name: the app's three and any you save, each applying the preset and every place at once. */
+function Setups() {
+  const { all, saved, apply, save, forget, same } = useGlassSetups();
+  const [name, setName] = useState("");
+  const taken = !!name.trim() && all.some((s) => s.name.toLowerCase() === name.trim().toLowerCase() && !saved.includes(s));
+  return (
+    <Row id="Glass setups" align="stretch" description="Glass and every place's effect under one name. Save the glass you have now, and return to it from here or the palette.">
+      <div className="flex flex-col gap-2">
+        <ul className="flex flex-wrap gap-1.5" aria-label="Glass setups">
+          {all.map((s) => {
+            const on = same(s);
+            const mine = saved.includes(s);
+            return (
+              <li key={s.name} className={cn("flex items-center rounded-full ring-1", on ? "ring-2 ring-brand" : "ring-border")}>
+                <button type="button" aria-pressed={on} onClick={() => apply(s)} className="h-7 rounded-full px-3 text-xs text-foreground">
+                  {s.name}
+                </button>
+                {mine && (
+                  <button type="button" aria-label={`Forget ${s.name}`} onClick={() => forget(s.name)} className="mr-1 grid size-5 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+                    <Icon name="close" size="xs" />
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <form
+          className="flex items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!name.trim() || taken) return;
+            save(name.trim());
+            setName("");
+          }}
+        >
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name the glass you have now" aria-label="Name for this glass setup" aria-invalid={taken || undefined} className="h-8 max-w-64" maxLength={40} />
+          <Button type="submit" variant="outline" size="sm" disabled={!name.trim() || taken}>
+            Save
+          </Button>
+        </form>
+        {taken && <p className="text-caption text-muted-foreground">That name is one of the app's own.</p>}
+      </div>
+    </Row>
+  );
+}
+
 export function GlassSettings() {
   const { active, choose, places } = useGlass();
   const { glassSize, set } = useStudy();
@@ -263,6 +309,7 @@ export function GlassSettings() {
           ))}
         </div>
       </div>
+      <Setups />
       {active === "tinted" && <TintPicker />}
       {active !== "off" && <Behind />}
       {active !== "off" && patterned && (

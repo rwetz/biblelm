@@ -87,3 +87,44 @@ export function useGlass() {
   const place = (id: GlassPlace, patch: Partial<PlaceGlass>) => set({ glassPlaces: { ...places, [id]: { ...places[id], ...patch } } });
   return { active: glassChrome, choose, places, place };
 }
+
+/** A glass setup under a name: the preset and everything set place by place. */
+export interface GlassSetup {
+  name: string;
+  chrome: GlassChrome;
+  places: GlassPlaces;
+  tint: string | null;
+  size: GlassSize;
+  behind: GlassBehind;
+}
+
+const every = (effect: GlassEffect, but: Partial<GlassPlaces> = {}): GlassPlaces => ({
+  ...(Object.fromEntries(Object.keys(DEFAULT_PLACES).map((k) => [k, { glass: true, effect }])) as GlassPlaces),
+  ...but,
+});
+
+/** Setups that come with the app, beside the ones you save. */
+export const BUILT_IN_SETUPS: GlassSetup[] = [
+  { name: "Quiet reading", chrome: "regular", places: every("none", { main: { glass: false, effect: "none" }, fields: { glass: false, effect: "preset" } }), tint: null, size: "medium", behind: "painting" },
+  { name: "Chapel window", chrome: "tinted", places: every("none", { bars: { glass: true, effect: "reeded" }, side: { glass: true, effect: "reeded" }, main: { glass: true, effect: "none" } }), tint: "#d4a94f", size: "medium", behind: "painting" },
+  { name: "Vestry", chrome: "frosted", places: every("frosted", { side: { glass: true, effect: "block" }, main: { glass: true, effect: "frosted" } }), tint: null, size: "broad", behind: "bloom" },
+];
+
+/** Save, apply and forget glass setups. */
+export function useGlassSetups() {
+  const { glassChrome, setGlassChrome, setGlassTint } = useTheme();
+  const study = useStudy();
+  const saved = study.glassSetups;
+  const current = (name: string): GlassSetup => ({ name, chrome: glassChrome, places: study.glassPlaces, tint: study.glassTintColor, size: study.glassSize, behind: study.glassBehind });
+  const apply = (s: GlassSetup) => {
+    setGlassTint(0);
+    setGlassChrome(s.chrome);
+    // "image" needs your own picture: without one, the painting of the day.
+    const behind = s.behind === "image" && !study.glassImageAt ? "painting" : s.behind;
+    study.set({ glassPlaces: { ...DEFAULT_PLACES, ...s.places }, glassTintColor: s.tint, glassSize: s.size, glassBehind: behind });
+  };
+  const save = (name: string) => study.set({ glassSetups: [...saved.filter((s) => s.name !== name), current(name)] });
+  const forget = (name: string) => study.set({ glassSetups: saved.filter((s) => s.name !== name) });
+  const same = (s: GlassSetup) => JSON.stringify(current(s.name)) === JSON.stringify({ ...s, places: { ...DEFAULT_PLACES, ...s.places } });
+  return { saved, all: [...BUILT_IN_SETUPS, ...saved], apply, save, forget, same };
+}

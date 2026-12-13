@@ -54,7 +54,7 @@ import { useNotebooks } from "@/store/notebooks";
 import { loadPaintings, loadRosePaintings, paintingForDay, paintingUrl, type Painting } from "@/lib/art";
 import { QuickActions } from "./QuickActions";
 import { lazyPage, PageLoading, preloadWhenIdle } from "./lazyPage";
-import { GLASS_PRESETS, useGlass } from "@/app/glass";
+import { GLASS_PRESETS, useGlass, useGlassSetups } from "@/app/glass";
 import { loadGlassImage } from "@/lib/glassImage";
 import { GlassRegions } from "@/app/GlassRegions";
 import { nextScheme, SCHEMES, useScheme } from "@/app/scheme";
@@ -427,6 +427,7 @@ function Status() {
 function useCommands(openPalette: () => void, history: { back: () => void; forward: () => void }): PaletteCommand[] {
   const study = useStudy();
   const glass = useGlass();
+  const glassSetups = useGlassSetups();
   const [, setScheme] = useScheme();
   const [subRosa, setSubRosa] = useSubRosa();
   const [catalog] = useCatalog();
@@ -588,6 +589,15 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     curios.push({ id: "curio-numbers", label: "Gematria: the number of a name", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "isopsephy", "666", "616", "bible codes", "els"], run: () => study.openCabinet({ text: null, section: 0, shelf: "numbers" }) });
     curios.push({ id: "curio-lodge", label: "The lodge: degrees, officers and numbers", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "freemasonry", "masons", "scottish rite", "york rite", "33rd degree", "worshipful master", "tracing board"], run: () => study.openCabinet({ text: null, section: 0, shelf: "lodge" }) });
     curios.push({ id: "curio-bestiary", label: "The bestiary: the Goetia's 72 spirits", group: "Sub Rosa", icon: "incognito", keywords: ["sub rosa", "goetia", "seals", "demons", "testament of solomon"], run: () => study.openCabinet({ text: null, section: 0, shelf: "bestiary" }) });
+    // Glass setups by name (Settings, Glass).
+    const glassSetupCommands: PaletteCommand[] = glassSetups.all.map((g) => ({
+      id: `glass-setup-${g.name}`,
+      label: `Glass: ${g.name}`,
+      group: "Appearance",
+      icon: "sparkle",
+      keywords: ["glass", "setup", "preset", "look", "effects", g.chrome],
+      run: () => glassSetups.apply(g),
+    }));
     // The Library (Settings, Library): open an installed work, install or remove one.
     const libraryCommands: PaletteCommand[] = (works ?? []).flatMap((w): PaletteCommand[] => {
       const keywords = ["library", w.tradition, w.author ?? "", w.sub ?? ""];
@@ -639,6 +649,6 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
         ]
       : [];
     void openPalette;
-    return [...nav, ...workTools, ...reading, ...settings, welcome, ...(study.showLab ? lab : []), labToggle, ...layout, ...translations, ...shelves, ...nbs, ...libraryCommands, ...appearance, rose, ...(subRosa ? curios : [])];
-  }, [study, setScheme, glass.active, subRosa, setSubRosa, catalog, works, library, notebooks, setActive, openPalette, history]);
+    return [...nav, ...workTools, ...reading, ...settings, welcome, ...(study.showLab ? lab : []), labToggle, ...layout, ...translations, ...shelves, ...nbs, ...libraryCommands, ...appearance, ...glassSetupCommands, rose, ...(subRosa ? curios : [])];
+  }, [study, setScheme, glass.active, glassSetups, subRosa, setSubRosa, catalog, works, library, notebooks, setActive, openPalette, history]);
 }
