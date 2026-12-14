@@ -193,6 +193,38 @@ html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
   color: var(--brand);
 }
 
+/* The initial of a chapter with no picture: the rubric letter in a ruled
+   square, three lines deep, the book's mark faint behind it (FramedCap). */
+.dropcap.framed {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  font-size: 4.4em;
+  line-height: 1;
+  width: 1.18em;
+  height: 1.18em;
+  padding: 0;
+  margin: 0.12em 0.18em 0 0.04em;
+  outline: 1px solid var(--border);
+  outline-offset: 0.05em;
+}
+
+/* Read set as a printed book, like the Library's works: justified and
+   hyphenated, the verse numbers in the text face's old-style italic. */
+.scripture.printed {
+  text-align: justify;
+  hyphens: auto;
+}
+.scripture.printed .vnum {
+  font-family: var(--scripture-face, var(--font-garamond));
+  font-size: 0.72em;
+  font-weight: 400;
+  font-style: italic;
+  font-variant-numeric: oldstyle-nums;
+  top: -0.4em;
+}
+
 /* ── Engraved art ─────────────────────────────────────────────────────── */
 
 /* A Doré plate is a positive grayscale engraving. On Vellum it multiplies

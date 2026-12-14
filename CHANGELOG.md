@@ -6,6 +6,15 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Added
+
+- Read is set as a printed Bible, chosen side by side on `/compare.html`: a running head in small capitals once the title has scrolled away, verse numbers in the reading face's old-style italic, justified and hyphenated text, a folio at the foot of every chapter with the next chapter's first word as its catchword (click it to turn the page), a framed initial for chapters with no picture, and each new chapter inked in from dots of paper.
+- The cross references in a column between the two columns of text, two a verse, each level with its verse, as a reference Bible prints them. On by default; Settings, The printed page turns it off.
+- A book's ending: the book's cross and Finis, or its last verses narrowing to a point over "The end of" the book. Chosen in Settings, The printed page.
+- Your notes beside their verses in the margin, after a small pointing hand, or gathered at the foot of the chapter, each marked by a letter. Chosen in Settings, The printed page; the margin falls back to the foot when the window is too narrow for it.
+- Settings, The printed page shows each of its three choices in both looks, in small, with your translation and face.
+- The Library opens on its eight traditions as plaques, each its cross over its name, that take you to its shelf.
+
 ### Changed
 
 - Heavy chapters, chosen side by side on John 1: the book's title is a masthead at the top left, larger, beside the evangelist's dithered mark; a chapter's lead picture (its painting, else its first plate) is set in the text, in the middle of two columns with the text round it where there is room, else after its verse, and its other pictures follow their verses; paintings dissolve on all four sides; a Gospel's portrait closes its first chapter at the bottom right, its last verses wrapping round it; the two columns round a centred picture are balanced by measured height.

@@ -38,6 +38,7 @@ import { EffectsSettings, GlassSettings } from "./GlassSettings";
 import { SchemePicker } from "./SchemePicker";
 import { PageMark } from "@/art/SidebarArt";
 import { SubRosaSettings } from "./SubRosaPanel";
+import { PrintedSettings } from "./PrintedSettings";
 import { findSettings, locateSetting, SETTINGS, type ChapterId } from "./sections";
 import { onPageRequest } from "@/lib/pageEvents";
 
@@ -265,6 +266,8 @@ function Reading() {
           <Switch aria-label="Two columns" checked={study.columns} onCheckedChange={(columns) => study.set({ columns })} />
         </Row>
       </Group>
+
+      <PrintedSettings />
 
       <Group id="canon" title="Canon">
         {SHELVES.map((s) => (

@@ -23,11 +23,13 @@ import { Dither, Engraving, Fleuron, heroArt, Ornament, Painting as PaintingArt,
 import { evangelistFor, paintingCredit, paintingsInChapter, platesInBook, platesInChapter, plateCredit, plateUrl, type Painting, type Plate } from "@/lib/art";
 import { loadTranslation, runs, type Run, type Translation, type Verse } from "@/lib/bible";
 import { isHebrew, loadInterlinear, type BookWords } from "@/lib/interlinear";
-import { BOOKS, book as bookOf, bookName, formatRef, SHELVES, type Ref } from "@/lib/canon";
+import { BOOKS, book as bookOf, bookName, formatRef, SHELVES, type Ref, type Shelf } from "@/lib/canon";
 import { useCatalog, useTranslations } from "@/lib/hooks";
 import { noteEndsAt, useNotebooks } from "@/store/notebooks";
 import { useStudy } from "@/store/study";
-import { EVANGELIST, ORNAMENTS } from "@/art/ornaments";
+import { EVANGELIST, ORNAMENTS, type OrnamentName } from "@/art/ornaments";
+import { bookCross } from "@/art/SidebarArt";
+import { chapterNotes, Finis, FootNotes, FramedCap, gloss, InkIn, MarginNote, noteLetter, Rail, RefsEntry, roman, RunningHead, Taper, TaperMark, useChapterRefs, usePast, useVerseTops } from "./Printed";
 import { BookPicker } from "./BookPicker";
 import { TranslationPicker } from "./TranslationPicker";
 import { VersePanel } from "./VersePanel";
@@ -37,21 +39,34 @@ import { SizeHud, SizeStepper } from "@/glass/TextSize";
 type Picker = "book" | "translation" | null;
 
 
+/** The chapter a step forward or back, across books, within the enabled shelves; undefined past either end. */
+export function stepRef(t: Translation, shelves: readonly Shelf[], at: Ref, delta: 1 | -1): Ref | undefined {
+  const books = t.books().filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
+  let bi = books.indexOf(at.book);
+  if (bi < 0) bi = 0;
+  const chapters = t.chapters(books[bi]);
+  const ci = chapters.indexOf(at.chapter) + delta;
+  if (ci >= 0 && ci < chapters.length) return { book: books[bi], chapter: chapters[ci], verse: 0 };
+  const nb = books[bi + delta];
+  if (!nb) return undefined;
+  const nc = t.chapters(nb);
+  return { book: nb, chapter: delta > 0 ? nc[0] : nc[nc.length - 1], verse: 0 };
+}
+
 /** Move a chapter forward or back, across books, within the enabled shelves. */
 export async function chapterStep(delta: 1 | -1) {
   const s = useStudy.getState();
   const t = await loadTranslation(s.translation);
-  const books = t.books().filter((b) => s.shelves.includes(bookOf(b)?.shelf ?? "protestant"));
-  let bi = books.indexOf(s.location.book);
-  if (bi < 0) bi = 0;
-  const chapters = t.chapters(books[bi]);
-  const ci = chapters.indexOf(s.location.chapter) + delta;
-  if (ci >= 0 && ci < chapters.length) return s.read({ book: books[bi], chapter: chapters[ci], verse: 0 });
-  const nb = books[bi + delta];
-  if (!nb) return;
-  const nc = t.chapters(nb);
-  s.read({ book: nb, chapter: delta > 0 ? nc[0] : nc[nc.length - 1], verse: 0 });
+  const r = stepRef(t, s.shelves, s.location, delta);
+  if (r) s.read(r);
 }
+
+/** The width of a margin of notes beside the text, in rem. */
+const MARGIN = 9;
+/** The gap between two columns with the cross references set in it, in rem. */
+const REFS_GAP = 9;
+/** How many of a book's last verses narrow to a point when it ends tapered. */
+const TAPER_VERSES = 3;
 
 /** A click on a verse: alone opens it; ctrl (cmd) and shift pick several, as in a file list. */
 type OnPick = (v: { book: string; chapter: number; verse: number }, e: MouseEvent) => void;
@@ -74,7 +89,10 @@ export function toggleVersePanel() {
 }
 
 export function ReadView() {
-  const { translation, parallel, location, shelves, face, textSize, columns, selected, selection, interlinear, read, select, pick, set } = useStudy();
+  const { translation, parallel, location, shelves, face, textSize, columns, refsColumn, bookEnd, notesAt, selected, selection, interlinear, read, select, pick, set } = useStudy();
+  const notebook = useNotebooks((s) => s.active);
+  const allNotes = useNotebooks((s) => s.notes);
+  const head = useRef<HTMLElement>(null);
   // Which picker is open, held here so the crumbs over a frontispiece can open the toolbar's.
   const [picker, setPicker] = useState<Picker>(null);
   const ids = useMemo(() => [translation, ...parallel.filter((p) => p !== translation)], [translation, parallel]);
@@ -83,6 +101,7 @@ export function ReadView() {
   const plates = usePlates();
   const paintings = usePaintings();
   const scroller = useRef<HTMLDivElement>(null);
+  const past = usePast(head, scroller, `${location.book}.${location.chapter}`);
   if (selected) lastSelected = selected;
   const picked = useMemo(() => new Set(selected ? selection : []), [selected, selection]);
   const onPick: OnPick = (v, e) => pick({ book: v.book, chapter: v.chapter, verse: v.verse }, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey });
@@ -125,6 +144,16 @@ export function ReadView() {
   const firstChapter = location.chapter === chapters[0];
   const lastChapter = location.chapter === chapters[chapters.length - 1];
   const portrait = evangelistFor(plates, bookId);
+  // Plain reading (not side by side, not the interlinear) is set as a printed Bible.
+  const plain = columnsOf(ts!, bookId).length <= 1 && !interlinear;
+  const refs = plain && columns && refsColumn;
+  const marginNotes = plain && notesAt === "margin" && chapterNotes(allNotes, notebook, bookId, location.chapter).length > 0;
+  const width = !plain && !interlinear ? "none" : `${(columns ? 68 : 42) + (refs ? REFS_GAP - 3 : 0) + (marginNotes ? 2 * MARGIN : 0)}rem`;
+  const taper = plain && lastChapter && bookEnd === "taper" && verses.length > TAPER_VERSES + 1;
+  const mark = bookCross(bookId);
+  const next = stepRef(main, shelves, { book: bookId, chapter: location.chapter, verse: 0 }, 1);
+  const catchword = next ? main.chapter(next.book, next.chapter)[0]?.text.trim().split(/\s+/)[0] : undefined;
+  const chapterLabel = (n: number) => (bookId === "Ps" ? `Psalm ${roman(n)}` : `Chapter ${roman(n)}`);
 
   return (
     <div className="@container/reader relative flex min-h-0 flex-1" data-reading-face={face} style={{ ["--scripture-size" as string]: `${textSize / 16}rem` }}>
@@ -132,12 +161,11 @@ export function ReadView() {
         <ReaderToolbar t={main} bookId={bookId} picker={picker} onPicker={setPicker} />
         {/* The text and what sits in it stay still; the toolbar above is glass (Nexis R6.17). */}
         <GlassScope glass={false}>
+        <div className="relative flex min-h-0 flex-1 flex-col">
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
-          <article
-            className="mx-auto px-(--gutter) pb-24 pt-(--page-top)"
-            style={{ maxWidth: columnsOf(ts!, bookId).length > 1 ? "none" : columns ? "68rem" : "42rem" }}
-          >
-            <header className="mb-8">
+          <RunningHead show={past} left={bookName(bookId)} right={chapterLabel(location.chapter)} maxWidth={width} />
+          <article className="@container/page mx-auto px-(--gutter) pb-24 pt-(--page-top)" style={{ maxWidth: width }}>
+            <header ref={head} className="mb-8">
               {/* A book without an evangelist opens with the vine; a Gospel's portrait closes its first chapter instead. */}
               {firstChapter && !portrait && <Ornament name="vine" className="mx-auto mb-5 w-full max-w-[26rem]" />}
               {b && b.shelf !== "protestant" && (
@@ -165,23 +193,46 @@ export function ReadView() {
                 onPick={onPick}
                 onPlateRef={(r) => read(r, { select: true })}
                 capArt={platesInBook(plates, bookId)[0]?.thumb}
+                capFrame={chapterPlates.length === 0 && chapterPaintings.length === 0 ? (EVANGELIST[bookId] ?? mark) : undefined}
                 portrait={firstChapter ? portrait : undefined}
+                refs={refs}
+                notesAt={notesAt}
+                taper={taper ? TAPER_VERSES : 0}
               />
             )}
 
             {/* In plain reading the portrait sits in the last verses (Chapter); side by side and the interlinear close with it here. */}
             {firstChapter && portrait && (columnsOf(ts!, bookId).length > 1 || interlinear) && <Tailpiece portrait={portrait} />}
-            {lastChapter ? <Ornament name="urn" className="mx-auto my-10 h-20 text-muted-foreground" /> : <Fleuron />}
-            <nav className="flex items-center justify-between text-sm">
-              <Button variant="ghost" size="sm" onClick={() => chapterStep(-1)}>
+            {/* A book ends with its cross: Finis under it, or the last verses narrowing to a point above it (Settings). */}
+            {lastChapter ? taper ? <TaperMark mark={mark} name={bookName(bookId)} /> : <Finis mark={mark} /> : <Fleuron />}
+            {/* The foot of the page: a folio in the middle, and the next chapter's first word, its catchword, at the right. */}
+            <nav className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm">
+              <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => chapterStep(-1)}>
                 <Icon name="chevron-left" /> Previous
               </Button>
-              <span className="text-xs text-muted-foreground">{main.sourceOf(bookId).name}</span>
-              <Button variant="ghost" size="sm" onClick={() => chapterStep(1)}>
-                Next <Icon name="chevron-right" />
-              </Button>
+              <div className="text-center leading-tight">
+                <p className="font-garamond text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                  {bookName(bookId)} <span className="text-brand">·</span> {roman(location.chapter)}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{main.sourceOf(bookId).name}</p>
+              </div>
+              {next ? (
+                <button
+                  type="button"
+                  className="justify-self-end font-garamond text-lg italic text-foreground underline-offset-4 hover:text-brand hover:underline"
+                  aria-label={`Next chapter, ${formatRef(next)}`}
+                  title={formatRef(next)}
+                  onClick={() => chapterStep(1)}
+                >
+                  {catchword ?? "Next"}
+                </button>
+              ) : (
+                <span />
+              )}
             </nav>
           </article>
+        </div>
+        <InkIn turn={`${bookId}.${location.chapter}`} />
         </div>
         </GlassScope>
       </div>
@@ -301,7 +352,8 @@ function useWidth(ref: React.RefObject<HTMLElement | null>): number {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    // The border box: a margin of notes is padding, and must not shrink what decides whether it fits.
+    const ro = new ResizeObserver(([e]) => setW((e.target as HTMLElement).offsetWidth));
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
@@ -326,7 +378,7 @@ const CENTRE = {
 };
 
 function Chapter({
-  verses,
+  verses: all,
   paintings,
   plates,
   columns,
@@ -334,7 +386,11 @@ function Chapter({
   onPick,
   onPlateRef,
   capArt,
+  capFrame,
   portrait,
+  refs,
+  notesAt,
+  taper,
 }: {
   verses: Verse[];
   /** The chapter's paintings; with its plates, set in the text (see `lead`). */
@@ -346,11 +402,28 @@ function Chapter({
   onPlateRef: (r: Ref) => void;
   /** A plate of this book, dithered small under the chapter's initial. */
   capArt?: { file: string; dir?: string; width: number; height: number };
+  /** A chapter with no picture: its initial is framed, with this mark faint behind it (FramedCap). */
+  capFrame?: OrnamentName;
   /** A Gospel's evangelist, closing its first chapter in the last verses (TailFloat). */
   portrait?: Plate;
+  /** Two columns with the cross references in a column between them. */
+  refs: boolean;
+  /** Where your notes show: beside their verses, or under the chapter (also where the margins do not fit). */
+  notesAt: "margin" | "foot";
+  /** How many of the last verses narrow to a point, the book's ending (0: none). */
+  taper: number;
 }) {
   const notebook = useNotebooks((s) => s.active);
   const notes = useNotebooks((s) => s.notes);
+  // The verses set in the columns; a tapered ending's are set after them.
+  const verses = useMemo(() => (taper ? all.slice(0, -taper) : all), [all, taper]);
+  const tapered = useMemo(() => (taper ? all.slice(-taper) : []), [all, taper]);
+  const book = all[0]?.book ?? "";
+  const chapterNo = all[0]?.chapter ?? 0;
+  const here = useMemo(() => chapterNotes(notes, notebook, book, chapterNo), [notes, notebook, book, chapterNo]);
+  const refsOf = useChapterRefs(verses, refs);
+  const page = useRef<HTMLDivElement>(null);
+  const pageWidth = useWidth(page);
   const highlights = useNotebooks((s) => s.highlights);
   const hl = useMemo(() => new Set(highlights.filter((h) => h.notebook === notebook).map((h) => h.ref)), [highlights, notebook]);
 
@@ -395,32 +468,35 @@ function Chapter({
   const [tail, setTail] = useState({ key: "", shift: 0, done: false });
   const tailVerse = portrait ? verses[Math.min(verses.length - 1, tailStart + tail.shift)]?.verse : undefined;
 
+  // Notes go in the margins where there is room for them beside the text, else under the chapter.
+  const rem = 16;
+  const margins = notesAt === "margin" && here.length > 0 && pageWidth >= ((columns ? 40 : 28) + 2 * MARGIN) * rem;
+  const foot = here.length > 0 && !margins;
+  const letters = useMemo(() => {
+    const m = new Map<number, string[]>();
+    here.forEach((n, i) => m.set(n.verse, [...(m.get(n.verse) ?? []), noteLetter(i)]));
+    return m;
+  }, [here]);
+
+  const verseSpan = (v: Verse, first: boolean) => {
+    const osis = `${v.book}.${v.chapter}.${v.verse}`;
+    // With no notes shown beside or under the chapter, a note is marked once, where each of its runs of verses ends.
+    const hasNote = !here.length && notebook && notes.some((n) => n.notebook === notebook && noteEndsAt(n, osis));
+    return (
+      <Fragment key={v.verse}>
+        {portrait && v.verse === tailVerse && <TailFloat portrait={portrait} />}
+        <span data-v={v.verse} data-active={picked.has(v.verse)} data-hl={hl.has(osis)} onMouseDown={noTextSelect} onClick={(e) => onPick(v, e)} className="cursor-pointer">
+          <VerseText number={v.verse} raw={v.raw} dropcap={first} capFrame={first ? capFrame : undefined} capArt={first && capArt && !capFrame ? plateUrl(capArt) : undefined} />
+          {foot && letters.get(v.verse) && <sup className="ml-0.5 font-garamond text-[0.7em] italic text-brand">{letters.get(v.verse)!.join(",")}</sup>}
+          {hasNote && <Icon name="note" size="xs" className="mx-0.5 inline align-baseline text-brand" />}{" "}
+        </span>
+      </Fragment>
+    );
+  };
+
   const para = (p: Verse[], pi: number) => (
     <Fragment key={pi}>
-      <p className="mb-4">
-        {p.map((v, vi) => {
-          const osis = `${v.book}.${v.chapter}.${v.verse}`;
-          const first = pi === 0 && vi === 0;
-          // A note is marked once, where each of its runs of verses ends.
-          const hasNote = notebook && notes.some((n) => n.notebook === notebook && noteEndsAt(n, osis));
-          return (
-            <Fragment key={v.verse}>
-            {portrait && v.verse === tailVerse && <TailFloat portrait={portrait} />}
-            <span
-              data-v={v.verse}
-              data-active={picked.has(v.verse)}
-              data-hl={hl.has(osis)}
-              onMouseDown={noTextSelect}
-              onClick={(e) => onPick(v, e)}
-              className="cursor-pointer"
-            >
-              <VerseText number={v.verse} raw={v.raw} dropcap={first} capArt={first && capArt ? plateUrl(capArt) : undefined} />
-              {hasNote && <Icon name="note" size="xs" className="mx-0.5 inline align-baseline text-brand" />}{" "}
-            </span>
-            </Fragment>
-          );
-        })}
-      </p>
+      <p className="mb-4">{p.map((v, vi) => verseSpan(v, pi === 0 && vi === 0))}</p>
       {platesAfter(p).map((pl) => (
         <PlateFigure key={pl.id} plate={pl} onOpenRef={() => pl.ref && onPlateRef(pl.ref)} className="[column-span:all]" />
       ))}
@@ -434,9 +510,9 @@ function Chapter({
   // room, is set across the columns right after the verse it shows.
   const leadPlate = painting ? undefined : plates.find((pl) => pl.ref);
   const dims = painting?.full ?? leadPlate?.full;
-  const rem = 16;
   const W = dims ? CENTRE.width(dims) : 0;
-  const hole = W / 2 - CENTRE.gap / 2 + CENTRE.margin;
+  const gap = refs ? REFS_GAP : CENTRE.gap;
+  const hole = W / 2 - gap / 2 + CENTRE.margin;
   const chars = verses.reduce((n, v) => n + v.raw.length, 0);
   const H = dims ? (W * dims.height) / dims.width + CENTRE.caption : 0;
   // Measured below: what the layout was keyed on when the text proved too short to run past the picture.
@@ -444,7 +520,7 @@ function Chapter({
   const textSize = useStudy((s) => s.textSize);
   const face = useStudy((s) => s.face);
   const key = `${Math.round(width)}|${textSize}|${face}|${verses.length}|${at}`;
-  const centre = !!dims && columns && chars >= CENTRE.minChars && width >= (CENTRE.gap + 2 * (hole + CENTRE.minText)) * rem && short !== key;
+  const centre = !!dims && columns && chars >= CENTRE.minChars && width >= (gap + 2 * (hole + CENTRE.minText)) * rem && short !== key;
 
   // The left column takes verses until it is at least as tall as the right:
   // a binary search over where to cut, measured before paint, again whenever
@@ -502,6 +578,43 @@ function Chapter({
     else setTail({ ...tail, done: true });
   });
 
+  // Where each verse starts on the page, for the references and notes set beside them.
+  const { tops, bands } = useVerseTops(page, `${key}|${cut}|${tail.shift}|${here.length}|${refsOf.size}|${margins}|${refs}`, refs || margins);
+  const shell = (body: React.ReactNode) => (
+    <div ref={page} className="relative" style={{ paddingInline: margins ? `${MARGIN}rem` : undefined }}>
+      {/* The references run beside the columns and end with them. */}
+      <div className="relative">
+        {body}
+        {refs && (
+          <Rail
+            items={[...refsOf].flatMap(([v, list]) => {
+              const t = tops.get(v);
+              return t ? [{ key: v, top: t.top, node: <RefsEntry verse={v} refs={list} /> }] : [];
+            })}
+            avoid={bands}
+            className={cn("left-1/2 -translate-x-1/2 px-2", !centre && "border-x border-border/70")}
+            style={{ width: `${REFS_GAP - 1}rem` }}
+          />
+        )}
+      </div>
+      {tapered.length > 0 && <Taper className="scripture printed mt-2">{tapered.map((v) => verseSpan(v, false))}</Taper>}
+      {margins &&
+        (["left", "right"] as const).map((side) => (
+          <Rail
+            key={side}
+            className={side === "left" ? "left-0" : "right-0"}
+            style={{ width: `${MARGIN - 1.5}rem` }}
+            items={here.flatMap(({ note, verse }) => {
+              const t = tops.get(verse);
+              if (!t || (columns ? t.side : "right") !== side) return [];
+              return [{ key: note.id, top: t.top, node: <MarginNote side={side} text={gloss(note.body)} onOpen={() => onPlateRef({ book, chapter: chapterNo, verse })} /> }];
+            })}
+          />
+        ))}
+      {foot && <FootNotes items={here.map(({ note, verse }, i) => ({ key: note.id, letter: noteLetter(i), verse, text: gloss(note.body, 400) }))} onOpen={(verse) => onPlateRef({ book, chapter: chapterNo, verse })} />}
+    </div>
+  );
+
   if (centre) {
     // Paragraphs on each side of the cut; one it falls inside runs on at the top of the right column.
     const k = cut < 0 ? Math.floor(verses.length / 2) : cut;
@@ -520,8 +633,8 @@ function Chapter({
     const cutout = (side: "left" | "right") => (
       <div aria-hidden style={{ float: side, width: `${hole}rem`, height: `${CENTRE.down + H}rem`, shapeOutside: `inset(${CENTRE.down}rem 0 0 0)` }} />
     );
-    return (
-      <div ref={box} className="scripture relative grid grid-cols-2 items-start" style={{ columnGap: `${CENTRE.gap}rem` }}>
+    return shell(
+      <div ref={box} className="scripture printed relative grid grid-cols-2 items-start" style={{ columnGap: `${gap}rem` }}>
         <div ref={left} className="flow-root">
           {cutout("right")}
           {halves[0].map(para)}
@@ -535,13 +648,13 @@ function Chapter({
         ) : (
           leadPlate && <PlateFigure plate={leadPlate} onOpenRef={() => leadPlate.ref && onPlateRef(leadPlate.ref)} {...place} />
         )}
-      </div>
+      </div>,
     );
   }
 
   // Otherwise it is set across the columns right after the verse it shows.
-  return (
-    <div ref={box} className={cn("scripture", columns && "columns")}>
+  return shell(
+    <div ref={box} className={cn("scripture printed", columns && "columns")} style={refs ? { columnGap: `${REFS_GAP}rem`, columnRule: "none" } : undefined}>
       {paras.map((p, pi) => (
         <Fragment key={pi}>
           {para(p, pi)}
@@ -550,7 +663,7 @@ function Chapter({
           )}
         </Fragment>
       ))}
-    </div>
+    </div>,
   );
 }
 
@@ -610,17 +723,21 @@ function RunText({ r }: { r: Run }) {
  * Printed text: the KJV's supplied words in italics, the words of Christ
  * marked (red when red letter is on), an optional drop cap.
  */
-export function VerseText({ raw, dropcap = false, capArt, number }: { raw: string; dropcap?: boolean; capArt?: string; number?: number }) {
+export function VerseText({ raw, dropcap = false, capArt, capFrame, number }: { raw: string; dropcap?: boolean; capArt?: string; capFrame?: OrnamentName; number?: number }) {
   const parts = runs(raw);
   if (dropcap && parts[0] && !parts[0].supplied && parts[0].text) {
     const [head, ...rest] = parts;
     return (
       <>
-        <span className={cn("dropcap", capArt && "relative isolate")} aria-hidden>
-          {/* A drop cap over a tiny cut of the book's art, as early printers set them. */}
-          {capArt && <Dither inline src={capArt} dot={1} reveal={false} focusY={35} className="absolute inset-x-[-0.05em] inset-y-[0.02em] -z-10 text-muted-foreground opacity-35" />}
-          {head.text[0]}
-        </span>
+        {capFrame ? (
+          <FramedCap letter={head.text[0]} mark={capFrame} />
+        ) : (
+          <span className={cn("dropcap", capArt && "relative isolate")} aria-hidden>
+            {/* A drop cap over a tiny cut of the book's art, as early printers set them. */}
+            {capArt && <Dither inline src={capArt} dot={1} reveal={false} focusY={35} className="absolute inset-x-[-0.05em] inset-y-[0.02em] -z-10 text-muted-foreground opacity-35" />}
+            {head.text[0]}
+          </span>
+        )}
         {number !== undefined && <sup className="vnum">{number}</sup>}
         {/* After the number, so a screen reader hears "1 Now", not "N 1 ow"; the cap above is hidden from it. */}
         <span className="sr-only">{head.text[0]}</span>

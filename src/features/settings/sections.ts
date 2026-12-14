@@ -58,6 +58,15 @@ export const SETTINGS: SettingsChapter[] = [
         ],
       },
       {
+        id: "printed",
+        label: "The printed page",
+        settings: [
+          { label: "References between the columns", keywords: ["cross references", "centre column", "center column", "reference bible", "margin"] },
+          { label: "A book's ending", keywords: ["finis", "tailpiece", "taper", "end of book", "last chapter"] },
+          { label: "Your notes in the chapter", keywords: ["marginalia", "margin", "footnotes", "notes", "annotations"] },
+        ],
+      },
+      {
         id: "canon",
         label: "Canon",
         settings: SHELVES.map((s) => ({ label: s.label, keywords: ["canon", "shelf", "books", ...SHELF_WORDS[s.id]] })),

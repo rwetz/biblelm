@@ -242,6 +242,29 @@ window height into account. Gallery shows a paged grid in Bible order and
 lets readers narrow it by book, artist, or text. Fine-pointer hover uses a
 brief scale transition. Reduced Motion and Save Battery keep the images still.
 
+### As built (the printed page)
+
+Chosen side by side on `/compare.html` (the printed Bible round), then set
+in Read from `src/features/read/Printed.tsx`. Always on: a running head in
+small capitals once the masthead has scrolled away; verse numbers in the
+reading face's old-style italic, the text justified and hyphenated (the
+`printed` class); a folio (book and chapter in roman) at the foot with the
+next chapter's first word as its catchword, which turns the page; a chapter
+with no plate or painting opens with a framed initial, the rubric letter in a
+ruled square over the book's mark at 20%; and a new chapter is inked in, dots
+of paper thinning from the top over 0.65 s (none under Reduced Motion or Save
+Battery). The Library's traditions are plaques, each its cross over its name,
+that take you to its shelf (`TRADITION_CROSS` in `LibraryView.tsx`).
+
+Three are choices in Settings, Reading, The printed page, each previewed in
+both its looks: the cross references in a column between the two of text
+(on by default: two a verse with at least 8 votes, level with their verse,
+pushed under any picture across the middle, none past the foot of the text);
+a book's ending (the cross and Finis by default, or its last three verses
+narrowing to a point over "The end of" the book); and your notes, beside
+their verses in the margin (by default, where the window has room for two
+9rem margins) or gathered at the foot of the chapter, each marked by a letter.
+
 ### Still to decide
 
 - A sigil for each verse kind (narrative, law, praise, lament, prophecy,

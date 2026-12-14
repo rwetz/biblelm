@@ -22,6 +22,8 @@ export const READING_FACES = [
   { id: "fell", label: "Fell English" },
   { id: "gothic", label: "Gothic" },
 ] as const;
+export type BookEnd = "finis" | "taper";
+export type NotesAt = "margin" | "foot";
 export type ReadingFace = (typeof READING_FACES)[number]["id"];
 
 
@@ -35,6 +37,12 @@ interface StudyState {
   face: ReadingFace;
   textSize: number;
   columns: boolean;
+  /** In two columns, the cross references in a column between them, as a reference Bible prints them. */
+  refsColumn: boolean;
+  /** How a book's last chapter closes: the cross and Finis, or its last verses narrowing to a point. */
+  bookEnd: BookEnd;
+  /** Where your notes show in the chapter: beside their verses in the margin, or gathered at its foot. */
+  notesAt: NotesAt;
   /** Words of Christ in red, where the translation marks them. */
   redLetter: boolean;
   /** The hand-drawn dithered ornaments (headpieces, page marks, the sidebar's). */
@@ -122,7 +130,7 @@ interface StudyState {
   answerQuiz: (q: Question, right: boolean) => void;
   /** Go under the rose (every shelf comes on, silently) or come back out (the shelves you had). */
   setSubRosa: (on: boolean, theme?: { themeId: string; mode: string }) => BeforeSubRosa | null;
-  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate" | "devDate" | "devSpirit" | "devOutlines" | "quiz" | "glassPlaces" | "glassTintColor" | "glassImageAt" | "glassSize" | "glassBehind" | "glassSetups">>) => void;
+  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "refsColumn" | "bookEnd" | "notesAt" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate" | "devDate" | "devSpirit" | "devOutlines" | "quiz" | "glassPlaces" | "glassTintColor" | "glassImageAt" | "glassSize" | "glassBehind" | "glassSetups">>) => void;
 }
 
 export type CabinetShelf = "room" | "library" | "dossiers" | "symbols" | "lodge" | "bestiary" | "numbers" | "quiz" | "beside";
@@ -161,6 +169,9 @@ const DEFAULTS = {
   face: "garamond" as ReadingFace,
   textSize: 18,
   columns: true,
+  refsColumn: true,
+  bookEnd: "finis" as BookEnd,
+  notesAt: "margin" as NotesAt,
   redLetter: true,
   ornaments: true,
   compact: false,
@@ -231,8 +242,8 @@ function load(): typeof DEFAULTS {
 
 function save(s: StudyState) {
   try {
-    const { translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups } = s;
-    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups }));
+    const { translation, parallel, shelves, illustrations, face, textSize, columns, refsColumn, bookEnd, notesAt, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups } = s;
+    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, refsColumn, bookEnd, notesAt, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups }));
   } catch {
     // Storage blocked: preferences just won't persist.
   }

@@ -12,15 +12,55 @@
 import { useEffect, useState } from "react";
 import { ActiveFilters, Button, CardTilt, EMPTY_FILTERS, FilterPanel, Icon, Input, Shelf, Spinner, type Facet, type FilterState } from "@nexis/design";
 import { Ornament, PlatePage, usePagePlate } from "@/art/Art";
+import { ORNAMENTS, type OrnamentName } from "@/art/ornaments";
 import { PageMark } from "@/art/SidebarArt";
 import { PAGE_PLATES } from "@/lib/art";
-import { centuryLabel, centuryOf, loadWorks, matches, searchWorks, size, TRADITIONS, useWorkCatalogue, type TextHit, type Work } from "@/lib/works";
+import { centuryLabel, centuryOf, loadWorks, matches, searchWorks, size, TRADITIONS, useWorkCatalogue, type TextHit, type Tradition, type Work } from "@/lib/works";
 import { onPageRequest, sendToPage } from "@/lib/pageEvents";
 import { useWorks } from "@/store/works";
 import { DataMissing } from "@/features/read/ReadView";
 import { WorkCard, WorkDetails } from "./WorkCard";
 import { WorkReader } from "./WorkReader";
 import { Compare, comparable } from "./Compare";
+
+/**
+ * The cross each tradition's shelf wears (chosen side by side on
+ * /compare.html): the nearest of the fourteen where its own mark is not drawn
+ * yet (Luther's rose for the Lutherans, the cross and flame for the Methodists).
+ */
+export const TRADITION_CROSS: Record<Tradition, OrnamentName> = {
+  early: "labarum",
+  catholic: "crucifix-rayed",
+  lutheran: "cross-formee",
+  reformed: "cross-calvary",
+  anglican: "cross-celtic",
+  orthodox: "crucifix-orthodox",
+  baptist: "cross",
+  methodist: "cross-flory",
+};
+
+/** The traditions as plaques, each its cross over its name, taking you to its shelf; one with nothing shown is dimmed. */
+function Plaques({ shown }: { shown: Work[] }) {
+  return (
+    <nav aria-label="Traditions" className="grid grid-cols-4 gap-3 @4xl:grid-cols-8">
+      {TRADITIONS.map((t) => {
+        const n = shown.filter((w) => w.tradition === t.id).length;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            disabled={!n}
+            onClick={() => document.querySelector(`[data-tradition="${t.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            className="flex flex-col items-center gap-2 rounded-xl bg-card/40 px-2 py-4 text-center ring-1 ring-border/60 transition-colors hover:bg-card hover:ring-border disabled:opacity-40 disabled:hover:bg-card/40"
+          >
+            <Ornament name={TRADITION_CROSS[t.id]} label={ORNAMENTS[TRADITION_CROSS[t.id]].title} className="h-14 text-foreground" />
+            <span className="font-garamond text-base leading-tight">{t.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
 
 /** A request to open a work at a place: from a note or bookmark in Notebooks, or the palette. */
 export type WorkPlace = { work: string; part: string; section: number; para?: number };
@@ -144,7 +184,8 @@ function Shelves({ works, onOpen }: { works: Work[]; onOpen: (w: Work) => void }
             <Input id="library-find" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a work or words" aria-label="Find a work, or words in your works" />
             <FilterPanel facets={facets} value={filters} onChange={setFilters} />
           </div>
-          <div className="min-w-0 space-y-10">
+          <div className="@container min-w-0 space-y-10">
+            <Plaques shown={shown} />
             <ActiveFilters facets={facets} value={filters} onChange={setFilters} />
             <InTheTexts works={mine} query={query} />
             {!shown.length && query.trim().length < 3 && (

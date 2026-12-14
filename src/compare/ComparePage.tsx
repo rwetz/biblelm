@@ -7,15 +7,12 @@
 // Comparative versioning: the task at hand, in two versions side by side,
 // the preferred one marked and why. The page is reset for each task, so it
 // only ever shows the current pairs; earlier rounds live in git (the glass
-// round is commit 2a2a484, heavy chapters the round before the crosses). The versions are the real components, so the one
+// round is commit 2a2a484, heavy chapters e91124a, the crosses 04b2031). The versions are the real components, so the one
 // chosen goes into the app as it is here.
 
-import { cn, Icon, Segmented, useTheme } from "@nexis/design";
-import { useMemo } from "react";
-import { Dither } from "@/art/Art";
-import { CROSS_INK, crossDrawing, type CrossInk, type CrossName } from "@/art/crosses";
-import { drawingSrc } from "@/art/ornaments";
+import { cn, Icon, Segmented } from "@nexis/design";
 import { CLASSIC, SCHEMES, useScheme } from "@/app/scheme";
+import { BookSetting, Catchword, CentreRefs, ChapterTurn, Initial, Marginalia, ShelfCrosses, Tailpiece } from "./PrintedBible";
 
 // ── the page's frame ─────────────────────────────────────────────────────────
 
@@ -65,46 +62,79 @@ function Pair({ n, title, where, a, b, pick, why, stack = false }: { n: number; 
 
 // ── the page ─────────────────────────────────────────────────────────────────
 
-const ROUND = "Crosses and crucifixes";
+const ROUND = "The printed Bible";
 
-/** One cross in one ink, dithered live as an Ornament is, large and at the sizes the app draws it. */
-function Cross({ name, ink }: { name: CrossName; ink: CrossInk }) {
-  const dark = useTheme().resolvedMode === "dark";
-  const d = useMemo(() => crossDrawing(name, ink), [name, ink]);
-  const src = useMemo(() => drawingSrc(d, dark), [d, dark]);
-  const at = (className: string) => <Dither key={className} src={src} algo="atkinson" dot={1} focusY={50} reveal={false} className={cn("shrink-0 text-foreground", className)} style={{ aspectRatio: `${d.w} / ${d.h}` }} />;
-  const wide = d.w > d.h * 1.5;
-  return (
-    <div className="flex items-end justify-center gap-8 rounded-2xl bg-card/40 px-4 py-6">
-      {at(wide ? "w-80" : "h-48")}
-      {at(wide ? "w-40" : "h-20")}
-      {at(wide ? "w-24" : "h-9")}
-      {at(wide ? "w-14" : "h-5")}
-    </div>
-  );
-}
-
-/** Each pair: what it is, where the app puts it, and why the chosen ink. */
-const CANDIDATES: { name: CrossName; title: string; where: string; why: string }[] = [
-  { name: "cross-calvary", title: "Calvary cross", where: "the Latin cross on three steps; the palette's Scripture group", why: "The steps are solid blocks, and the carved shading keeps them one stair at 20 px, where hatching turns the three into a grey smear." },
-  { name: "cross-celtic", title: "Celtic cross", where: "the high cross with its ring; the timeline's eras", why: "Hatched, the ring reads as stone and stays apart from the arms it crosses; carved, ring and arms dither to one dark disc at small sizes." },
-  { name: "cross-jerusalem", title: "Jerusalem cross", where: "the cross potent with four crosslets; the palette's Canon group", why: "The four small crosses are thin, and only the carved edge keeps them whole at the palette's 16 px; hatched they drop out." },
-  { name: "cross-patriarchal", title: "Patriarchal cross", where: "two bars, the upper for the title; a book's mark in the reader", why: "Close to the sidebar's budded cross in weight and shading, so it sits beside it in the reader's rotation without a change of hand." },
-  { name: "cross-orthodox", title: "Orthodox cross", where: "three bars, the footrest slanting; the reader and the timeline", why: "The slanted footrest is what makes it Orthodox, and the carved edge draws that slant crisply; the hatching's own diagonal fights it." },
-  { name: "cross-maltese", title: "Maltese cross", where: "eight points; a book's mark in the reader", why: "Its broad arrowheads hold the hatching well, and the lighter fill shows the notches between the points, which carved shading fills in." },
-  { name: "cross-flory", title: "Cross flory", where: "lilies at the ends; the end of a study in Topics", why: "The lilies are small curls; carved they keep a dark edge and read as flowers at 40 px, hatched they go to lace." },
-  { name: "cross-formee", title: "Cross formée", where: "arms broad at the ends; a book's mark in the reader", why: "A big simple silhouette, the cross most like a printer's mark; carved it has the weight of the sidebar's cross." },
-  { name: "cross-crosslet", title: "Cross crosslet", where: "each arm crossed again; a book's mark in the reader", why: "Eight short bars need their edges more than their fill: carved keeps the gaps between the bars open." },
-  { name: "cross-tau", title: "Tau with the serpent", where: "Ezekiel's mark and the brazen serpent; the reader and the timeline", why: "The serpent is dark ink over the cross; on a hatched tau it stands out, on a carved one it sinks into the shading." },
-  { name: "labarum", title: "Labarum", where: "Chi-Rho with Alpha and Omega in a ring; the reader and the timeline", why: "The letters are small and solid; a carved Chi-Rho behind them stays quieter than the hatching, so Alpha and Omega still read." },
-  { name: "crucifix-orthodox", title: "Orthodox crucifix", where: "the body on the three-bar cross, with a nimbus; a book's mark in the reader", why: "The body is drawn pale and needs a dark ground behind it; the carved cross gives one, the hatched cross is too light for the figure to show." },
-  { name: "crucifix-rayed", title: "Crucifix on Golgotha", where: "light behind the cross, the skull on the hill; a book's mark in the reader", why: "Same reason as the Orthodox crucifix: the pale body against a dark carved cross, and the rays read as light only against a solid cross." },
-  { name: "fleuron-cross", title: "Fleuron with a cross", where: "every other break between sections, beside the plain fleuron", why: "It sits next to the carved fleuron it alternates with, so it should be cut the same way." },
+/** Each pair: what it is, where it goes, both versions and why the chosen one. */
+const PAIRS: { title: string; where: string; a: Version; b: Version; pick: Pick; why: string }[] = [
+  {
+    title: "Centre-column references",
+    where: "Read, two columns: the cross references beside their verses",
+    a: { name: "centre column", note: "A narrow column between the two of text, ruled on both sides, the book's cross at its head. Three references a verse, each level with its verse and pushed down only when the one above needs the room.", render: () => <CentreRefs rails="centre" /> },
+    b: { name: "outer margins", note: "Each column's references in its own outer margin, two a verse. The text keeps its full gutter, and a reference is always on the side of its verse.", render: () => <CentreRefs rails="outer" /> },
+    pick: "a",
+    why: "It is the reference Bible's own page, and one column serves both, so the text gives up one narrow strip instead of two margins. B reads more easily on a narrow window and is the fallback there; A wants about 70 rem.",
+  },
+  {
+    title: "Catchwords and folios",
+    where: "Read: the foot of every chapter",
+    a: { name: "catchword", note: "The next chapter's first word at the bottom right, in italic, as the printers set it; it is the link to turn. A folio in small capitals in the middle: St John · i.", render: () => <Catchword kind="catchword" /> },
+    b: { name: "preview", note: "The next chapter's first verses, fading out under a small-capital label, the whole a link.", render: () => <Catchword kind="preview" /> },
+    pick: "a",
+    why: "One word says enough to want the next page, and it does not compete with the chapter just ended. B reads as a feed teaser, and it puts more Scripture on the page than the chapter you are in.",
+  },
+  {
+    title: "Tailpieces",
+    where: "Read: the last chapter of each book",
+    a: { name: "taper", note: "The book's last paragraph narrows to a point (two floats cut on the slant), then the book's cross and \u201cThe end of the Gospel according to St John\u201d in small capitals.", render: () => <Tailpiece kind="taper" /> },
+    b: { name: "finis", note: "The paragraph set as usual, then the cross large between hairlines and Finis in blackletter.", render: () => <Tailpiece kind="finis" /> },
+    pick: "a",
+    why: "The cul-de-lampe is the moment a printed book says it is ending, and it ends on the words, not after them. B is handsome but louder than the last verse; Finis is also Latin the KJV never uses.",
+  },
+  {
+    title: "Initials for chapters without a picture",
+    where: "Read: the drop cap where a chapter has no plate or painting",
+    a: { name: "woodcut block", note: "The letter cut out of a black block, ringed, the evangelist's beast dithered in the ground behind it. Ink only, never the accent.", render: () => <Initial kind="block" /> },
+    b: { name: "open frame", note: "The rubricated blackletter capital in a ruled square, the same beast faint behind it: today's cap, framed.", render: () => <Initial kind="open" /> },
+    pick: "a",
+    why: "A chapter without art gets a picture of its own in the one place it costs no text, and the block reads at a glance as a different kind of chapter opening from the rubric cap over a plate. B stays closer to today's page, but beside a chapter that opens with a plate it reads as the same cap with a box round it.",
+  },
+  {
+    title: "One setting for Read and the Library",
+    where: "Read: running head, figures and justification from the Library's reader",
+    a: { name: "printed", note: "Scroll it. A running head in small capitals over a rule once the masthead has gone by, verse numbers in old-style Garamond italic, the columns justified and hyphenated.", render: () => <BookSetting kind="printed" /> },
+    b: { name: "screen", note: "Today's Read: ragged columns, sans verse numbers, and a short centred label once the masthead has gone.", render: () => <BookSetting kind="screen" /> },
+    pick: "a",
+    why: "Read and the Library then look like two books from one press. The Garamond figures stop the verse numbers shouting in the middle of a line, which matters more now there are two columns of them.",
+  },
+  {
+    title: "A cross for each tradition",
+    where: "Library: the shelves, and later the reader's masthead",
+    a: { name: "beside the name", note: "Each shelf's cross small beside its heading and line. Labarum for the early Church, the rayed crucifix for Catholic, formée for Lutheran, the plain Calvary cross for Reformed, Celtic for Anglican, the Orthodox crucifix, the budded cross for Baptist, flory for Methodist.", render: () => <ShelfCrosses kind="beside" /> },
+    b: { name: "plaques", note: "The same crosses large, each over its tradition's name on a card of its own.", render: () => <ShelfCrosses kind="plaque" /> },
+    pick: "a",
+    why: "A marks a shelf without becoming another set of cards on a page already made of cards. Lutheran and Methodist have marks of their own (Luther's rose, the cross and flame) that are worth drawing; formée and flory stand in.",
+  },
+  {
+    title: "Turning a chapter",
+    where: "Read: moving to the next or previous chapter",
+    a: { name: "inked in", note: "The new chapter appears under dots of paper that thin out from the top over 0.65 s, the dither's own language. Fixed in place, so nothing moves under your eye.", render: () => <ChapterTurn kind="ink" /> },
+    b: { name: "fade", note: "A quarter-second crossfade with a small rise, the kit's ordinary page change.", render: () => <ChapterTurn kind="fade" /> },
+    pick: "a",
+    why: "It is the same gesture as the search haze and the plates resolving, so the app moves in one way. Under reduced motion or the battery saver it should fall back to B's crossfade without the rise.",
+  },
+  {
+    title: "Marginalia",
+    where: "Read, two columns: your notes and highlights beside their verses",
+    a: { name: "in the margin", note: "Each note in the outer margin of its column, level with its verse, in italic after a small pointing hand in rubric; the highlight stays in the text.", render: () => <Marginalia kind="margin" /> },
+    b: { name: "at the foot", note: "A rubric letter in the text where each note is, and the notes gathered under the chapter in two columns, like footnotes.", render: () => <Marginalia kind="foot" /> },
+    pick: "a",
+    why: "Notes beside the words are how people annotate a real Bible, and you see them without leaving the line. B is the narrow-window fallback, and the one to print.",
+  },
 ];
 
 export function ComparePage() {
   const [scheme, setScheme] = useScheme();
-  const pairs = CANDIDATES.map((c, i) => ({ title: c.title, el: <CrossPair key={c.name} n={i + 1} {...c} /> }));
+  const pairs = PAIRS.map((p, i) => ({ title: p.title, el: <Pair key={p.title} n={i + 1} {...p} stack /> }));
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto max-w-[110rem] space-y-16 px-6 py-10">
@@ -112,7 +142,7 @@ export function ComparePage() {
           <div className="space-y-2">
             <h1 className="font-blackletter text-6xl">Comparative versioning</h1>
             <p className="max-w-3xl font-garamond text-xl leading-snug text-muted-foreground">
-              {ROUND}: each drawn in two inks, carved (A, shaded inside a solid edge like the sidebar's budded cross) and engraved (B, hatched inside a heavier edge), dithered live at four sizes. The chosen one is ringed and starred, with why under each pair.
+              {ROUND}: what the two-column chapters have room for now, taken from the reference Bibles printers made. Two versions of each on the real text, references and art; the chosen one is ringed and starred, with why under each pair.
             </p>
           </div>
           <Segmented label="Scheme" size="sm" value={scheme} onChange={setScheme} segments={SCHEMES.filter((s) => CLASSIC.includes(s.id)).map((s) => ({ id: s.id, label: s.label }))} />
@@ -129,21 +159,5 @@ export function ComparePage() {
         {pairs.map((p) => p.el)}
       </div>
     </div>
-  );
-}
-
-// ── the pairs ────────────────────────────────────────────────────────────────
-
-function CrossPair({ n, name, title, where, why }: { n: number; name: CrossName; title: string; where: string; why: string }) {
-  return (
-    <Pair
-      n={n}
-      title={title}
-      where={where}
-      a={{ name: "carved", note: "Dotted shading inside a solid edge, lit from the upper left.", render: () => <Cross name={name} ink="carved" /> }}
-      b={{ name: "engraved", note: "Diagonal hatching inside a heavier edge, like a line engraving.", render: () => <Cross name={name} ink="engraved" /> }}
-      pick={CROSS_INK[name] === "carved" ? "a" : "b"}
-      why={why}
-    />
   );
 }
