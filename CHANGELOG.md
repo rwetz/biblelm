@@ -6,6 +6,8 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+## [2.5.0] — 2026-12-13
+
 ### Added
 
 - Fourteen crosses and crucifixes among the ornaments, drawn here (`src/art/crosses.ts`): Calvary, Celtic, Jerusalem, patriarchal, Orthodox, Maltese, flory, formée, crosslet, the tau with the brazen serpent, the labarum, an Orthodox crucifix, a crucifix on Golgotha, and a fleuron with a cross. The reader's mark beside the title and in the sidebar is now each book's own cross, taking turns through the canon; every other break between sections carries the small cross; the palette's Canon and Scripture groups, the timeline's eras and the end of a study wear them too. Each is drawn in two inks, carved and engraved, side by side on `/compare.html`.
