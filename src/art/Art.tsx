@@ -110,11 +110,11 @@ export function Engraving({
 }
 
 /** A plate beside its passage, with its caption, as in an illustrated Bible. */
-export function PlateFigure({ plate, onOpenRef, className }: { plate: Plate; onOpenRef?: () => void; className?: string }) {
+export function PlateFigure({ plate, onOpenRef, className, style }: { plate: Plate; onOpenRef?: () => void; className?: string; style?: React.CSSProperties }) {
   const openLook = useStudy((s) => s.openLook);
   const look = () => openLook({ kind: "plate", id: plate.id });
   return (
-    <figure className={cn("my-6 break-inside-avoid", className)}>
+    <figure className={cn("my-6 break-inside-avoid", className)} style={style}>
       {/* Never wider than the scan itself: stretching a small plate is what blurs it. Click to look at it full window. */}
       <button type="button" onClick={look} aria-label={`Look at ${plate.title}`} className="block w-full cursor-zoom-in">
         <Engraving plate={plate} className="mx-auto w-full" style={{ maxWidth: `min(34rem, ${plate.full.width}px)` }} />

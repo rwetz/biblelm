@@ -6,6 +6,12 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Changed
+
+- Heavy chapters, chosen side by side on John 1: the book's title is a masthead at the top left, larger, beside the evangelist's dithered mark; a chapter's lead picture (its painting, else its first plate) is set in the text, in the middle of two columns with the text round it where there is room, else after its verse, and its other pictures follow their verses; paintings dissolve on all four sides; a Gospel's portrait closes its first chapter at the bottom right, its last verses wrapping round it; the two columns round a centred picture are balanced by measured height.
+- Two columns are the default, and are turned on once for settings saved before; the button is drawn as a page in two columns of text rather than a sidebar.
+- Home's search box keeps its typing haze inside its rounded ends.
+
 ## [2.5.0] — 2026-12-13
 
 ### Added

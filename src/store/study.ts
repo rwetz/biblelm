@@ -150,6 +150,8 @@ export interface BeforeSubRosa {
 export const ALL_SHELVES: Shelf[] = SHELVES.map((s) => s.id);
 
 const KEY = "biblelm:study";
+/** Set once two columns have been turned on for settings saved before they were the default. */
+const COLUMNS_ONCE = "biblelm:columns-default";
 const DEFAULTS = {
   page: "home" as Page,
   translation: "kjv",
@@ -158,7 +160,7 @@ const DEFAULTS = {
   illustrations: "full" as Illustrations,
   face: "garamond" as ReadingFace,
   textSize: 18,
-  columns: false,
+  columns: true,
   redLetter: true,
   ornaments: true,
   compact: false,
@@ -206,6 +208,10 @@ function load(): typeof DEFAULTS {
     const raw = localStorage.getItem(KEY);
     const saved = raw ? JSON.parse(raw) : {};
     const { glassScope: _scope, glassStyle: _style, glassColor: _color, glassOpacity: _opacity, ...rest } = saved;
+    // Two columns became the default (2026-12); turn them on once for
+    // settings saved before, then leave the choice to the reader.
+    if (raw && !localStorage.getItem(COLUMNS_ONCE)) rest.columns = true;
+    localStorage.setItem(COLUMNS_ONCE, "1");
     if (_scope !== undefined) {
       migrateGlass(saved);
       // Once: drop the old fields so a later launch doesn't migrate again.

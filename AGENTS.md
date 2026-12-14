@@ -68,8 +68,10 @@ scripts/data|art/   offline builders (pnpm data); outputs are git-ignored
 - **Art**: a plate beside its passage is a positive engraving (`.engraving`),
   never dithered, and only in the chapter it depicts. A painting is kept as
   painted (resized only) and dotted only where it dissolves (`Painting`,
-  `src/art/painting.ts`); it opens its chapter as a frontispiece, never between
-  verses. Words over a hero band need a painting in colour. Heroes, corner plates,
+  `src/art/painting.ts`), on all four sides. A chapter's lead picture (its
+  painting, else its first plate) is set in its text, in the middle of two
+  columns with the text round it where there is room, else after the verse
+  it shows; one rule for every chapter (`Chapter` in ReadView.tsx). Words over a hero band need a painting in colour. Heroes, corner plates,
   the sidebar vignette and empty-state spots are 1-bit, dithered live at their
   drawn size by `Dither` (`src/art/dither.ts`). Never under body text above 8%
   opacity, never in the accent colour (the `CrossLoader` is live progress, not

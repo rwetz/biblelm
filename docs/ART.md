@@ -102,6 +102,25 @@ illustrated study Bibles.
 > bands. Tissot's watercolours were left out: the Brooklyn Museum's rights for
 > its scans could not be confirmed.
 
+> **As built (2026-12, paintings in the text):** chosen by comparative
+> versioning on John 1, then made one rule for every chapter with art. A
+> chapter's lead picture (its painting, else its first Doré plate) no longer
+> opens it as a frontispiece. In two columns, with room for about 12rem of text
+> beside it and a chapter of 2,400 characters or more, it sits in the middle of
+> the page and both columns run round it (`Chapter` in `ReadView.tsx`, a float
+> cut into each column; the halves are balanced by measured height, cut at a
+> verse, and if they end above the picture's foot it falls back). Otherwise,
+> and for every other picture, it is set right after the verse it shows:
+> across the columns, or at column width inside a half when the lead is
+> centred (Matthew 27's seven plates). Side by side and the interlinear set
+> the painting above the text. It dissolves on all four
+> sides. A Gospel's evangelist portrait moved from over the title into the last
+> verses of the first chapter, floated at the bottom right of the last column
+> with the text wrapping round it (`TailFloat`; set a verse later at a time,
+> measured, until the text no longer runs on under it, then the columns are
+> balanced again), and the title became a masthead
+> at the top left beside the evangelist's dithered mark.
+
 > **As built (William Hole, tall frontispieces):** two book illustrations by
 > William Hole (1846-1917) joined the paintings: Ruth in the field of Boaz
 > (Ruth 2) and Samuel and Eli (1 Samuel 3). They come from Rev. Peter Sharpe's

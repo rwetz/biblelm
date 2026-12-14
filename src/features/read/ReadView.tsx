@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   Badge,
   Button,
@@ -19,8 +19,8 @@ import {
   TooltipTrigger,
   cn,
 } from "@nexis/design";
-import { Dither, DitherHero, Engraving, Fleuron, Ornament, PlateFigure, usePaintings, usePlates } from "@/art/Art";
-import { evangelistFor, paintingCredit, paintingsInChapter, platesInBook, platesInChapter, plateCredit, plateUrl, type Painting } from "@/lib/art";
+import { Dither, Engraving, Fleuron, heroArt, Ornament, Painting as PaintingArt, PlateFigure, usePaintings, usePlates } from "@/art/Art";
+import { evangelistFor, paintingCredit, paintingsInChapter, platesInBook, platesInChapter, plateCredit, plateUrl, type Painting, type Plate } from "@/lib/art";
 import { loadTranslation, runs, type Run, type Translation, type Verse } from "@/lib/bible";
 import { isHebrew, loadInterlinear, type BookWords } from "@/lib/interlinear";
 import { BOOKS, book as bookOf, bookName, formatRef, SHELVES, type Ref } from "@/lib/canon";
@@ -31,7 +31,6 @@ import { EVANGELIST, ORNAMENTS } from "@/art/ornaments";
 import { BookPicker } from "./BookPicker";
 import { TranslationPicker } from "./TranslationPicker";
 import { VersePanel } from "./VersePanel";
-import { ReadCrumbs } from "@/glass/ReadHeader";
 import { SizeHud, SizeStepper } from "@/glass/TextSize";
 
 /** Which of the toolbar's pickers is open; the crumbs over a frontispiece open them too. */
@@ -125,6 +124,7 @@ export function ReadView() {
   // A headpiece opens a book and a tailpiece closes it, as in a printed Bible.
   const firstChapter = location.chapter === chapters[0];
   const lastChapter = location.chapter === chapters[chapters.length - 1];
+  const portrait = evangelistFor(plates, bookId);
 
   return (
     <div className="@container/reader relative flex min-h-0 flex-1" data-reading-face={face} style={{ ["--scripture-size" as string]: `${textSize / 16}rem` }}>
@@ -133,40 +133,44 @@ export function ReadView() {
         {/* The text and what sits in it stay still; the toolbar above is glass (Nexis R6.17). */}
         <GlassScope glass={false}>
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
-          {chapterPaintings.length > 0 && <Frontispiece key={`${bookId}.${location.chapter}`} paintings={chapterPaintings} place={{ translation: main.sourceOf(bookId).abbr, book: bookName(bookId), chapter: location.chapter }} onPicker={setPicker} />}
           <article
             className="mx-auto px-(--gutter) pb-24 pt-(--page-top)"
             style={{ maxWidth: columnsOf(ts!, bookId).length > 1 ? "none" : columns ? "68rem" : "42rem" }}
           >
-            <header className="mb-8 text-center">
-              {firstChapter && <BookHead bookId={bookId} plates={plates} />}
+            <header className="mb-8">
+              {/* A book without an evangelist opens with the vine; a Gospel's portrait closes its first chapter instead. */}
+              {firstChapter && !portrait && <Ornament name="vine" className="mx-auto mb-5 w-full max-w-[26rem]" />}
               {b && b.shelf !== "protestant" && (
                 <Badge variant="outline" className="mb-3">{SHELVES.find((s) => s.id === b.shelf)?.label}</Badge>
               )}
-              <h1 className="font-blackletter text-5xl leading-tight text-foreground">{bookName(bookId)}</h1>
-              <div className="mt-2 flex items-center justify-center gap-3 font-garamond text-lg italic text-muted-foreground">
-                {EVANGELIST[bookId] && <Ornament name={EVANGELIST[bookId]} label={ORNAMENTS[EVANGELIST[bookId]].title} className="h-11" />}
-                {bookId === "Ps" ? `Psalm ${location.chapter}` : `Chapter ${location.chapter}`}
-                {EVANGELIST[bookId] && <span className="w-11" />}
-              </div>
+              <Masthead bookId={bookId} chapter={location.chapter} />
             </header>
 
+            {/* Side by side and the interlinear set the painting above the text; plain reading sets it in the text. */}
+            {chapterPaintings.length > 0 && (columnsOf(ts!, bookId).length > 1 || interlinear) && (
+              <ChapterPainting paintings={chapterPaintings} at={0} onAt={() => {}} className="mx-auto mb-8 w-[min(100%,30rem)]" />
+            )}
             {columnsOf(ts!, bookId).length > 1 ? (
               <Parallel ts={columnsOf(ts!, bookId)} bookId={bookId} chapter={location.chapter} picked={picked} onPick={onPick} />
             ) : interlinear ? (
               <Interlinear verses={verses} bookId={bookId} chapter={location.chapter} picked={picked} onPick={onPick} />
             ) : (
               <Chapter
+                key={`${bookId}.${location.chapter}`}
                 verses={verses}
+                paintings={chapterPaintings}
                 plates={chapterPlates}
                 columns={columns}
                 picked={picked}
                 onPick={onPick}
                 onPlateRef={(r) => read(r, { select: true })}
                 capArt={platesInBook(plates, bookId)[0]?.thumb}
+                portrait={firstChapter ? portrait : undefined}
               />
             )}
 
+            {/* In plain reading the portrait sits in the last verses (Chapter); side by side and the interlinear close with it here. */}
+            {firstChapter && portrait && (columnsOf(ts!, bookId).length > 1 || interlinear) && <Tailpiece portrait={portrait} />}
             {lastChapter ? <Ornament name="urn" className="mx-auto my-10 h-20 text-muted-foreground" /> : <Fleuron />}
             <nav className="flex items-center justify-between text-sm">
               <Button variant="ghost" size="sm" onClick={() => chapterStep(-1)}>
@@ -189,49 +193,76 @@ export function ReadView() {
 }
 
 /**
- * A book's first chapter opens with a headpiece: the evangelist's portrait
- * over a Gospel (a sixteenth-century woodcut, each with his symbol), else the
- * vine.
+ * The book's title at the top left, as a masthead: big blackletter, the
+ * chapter under it, and for a Gospel its evangelist's dithered mark beside it.
  */
-function BookHead({ bookId, plates }: { bookId: string; plates: ReturnType<typeof usePlates> }) {
-  const evangelist = evangelistFor(plates, bookId);
-  if (!evangelist) return <Ornament name="vine" className="mx-auto mb-5 w-full max-w-[26rem]" />;
+function Masthead({ bookId, chapter }: { bookId: string; chapter: number }) {
+  const mark = EVANGELIST[bookId];
   return (
-    <figure className="mx-auto mb-5 w-36">
-      <Engraving plate={evangelist} size="thumb" className="mx-auto w-full" />
-      <figcaption className="mt-1 font-garamond text-xs italic text-muted-foreground">{evangelist.title}, {plateCredit(evangelist)}</figcaption>
+    <div className="flex items-center gap-4 @3xl:gap-5">
+      {mark && <Ornament name={mark} label={ORNAMENTS[mark].title} className="h-16 @3xl:h-24" />}
+      <div className="min-w-0">
+        <h1 className="font-blackletter text-5xl leading-none text-foreground @3xl:text-7xl">{bookName(bookId)}</h1>
+        <p className="mt-1 font-garamond text-lg italic text-muted-foreground @3xl:text-xl">{bookId === "Ps" ? `Psalm ${chapter}` : `Chapter ${chapter}`}</p>
+      </div>
+    </div>
+  );
+}
+
+/** A Gospel's first chapter closes with its evangelist's portrait at the bottom right (a sixteenth-century woodcut, each with his symbol). */
+function Tailpiece({ portrait }: { portrait: Plate }) {
+  return (
+    <figure className="ml-auto mt-10 w-36 @3xl:w-40">
+      <Engraving plate={portrait} size="thumb" className="w-full" />
+      <figcaption className="mt-1 text-right font-garamond text-xs italic text-muted-foreground">{portrait.title}, {plateCredit(portrait)}</figcaption>
     </figure>
   );
 }
 
 /**
- * A chapter a painting depicts opens with it: the painting kept whole in the
- * middle, dissolving into the page above the chapter title. Several (Matthew
- * 26 has three) take turns by the dots under the caption.
+ * The same portrait set into the chapter's last verses, at the bottom right
+ * of the last column with the text wrapping round it. Spans, as it sits
+ * inside a paragraph.
  */
-/** A chapter's painting breaks into dots at its left and right sides, as the Gallery's does. */
-const SIDES = { left: 0.1, right: 0.1 };
+function TailFloat({ portrait }: { portrait: Plate }) {
+  return (
+    <span className="float-right mb-1 ml-5 mt-1.5 block w-36 @3xl:w-40" data-tail role="figure" aria-label={`${portrait.title}, ${plateCredit(portrait)}`}>
+      <Engraving plate={portrait} size="thumb" className="block w-full" />
+      <span className="mt-1 block text-right font-garamond text-xs leading-snug italic text-muted-foreground">{portrait.title}, {plateCredit(portrait)}</span>
+    </span>
+  );
+}
 
-function Frontispiece({ paintings, place, onPicker }: { paintings: Painting[]; place: { translation: string; book: string; chapter: number }; onPicker: (p: Picker) => void }) {
-  const [i, setI] = useState(0);
+/** About how much text runs beside the portrait, in characters: the first guess at where it is set into the last verses. */
+const TAIL_CHARS = 340;
+
+/** A chapter's painting dissolves into the page on all four sides. */
+const FOUR_SIDES = { top: 0.1, right: 0.14, bottom: 0.1, left: 0.14 };
+
+/**
+ * A painting of the chapter, kept as painted in the middle and dotted where
+ * it dissolves, with its caption. Several (Matthew 26 has three) take turns
+ * by the dots under the caption.
+ */
+function ChapterPainting({ paintings, at, onAt, className, style }: { paintings: Painting[]; at: number; onAt: (i: number) => void; className?: string; style?: React.CSSProperties }) {
   const openLook = useStudy((s) => s.openLook);
   const read = useStudy((s) => s.read);
-  const p = paintings[Math.min(i, paintings.length - 1)];
-  // A wide canvas is windowed on its light and dissolves from below its
-  // middle. A tall one (a book illustration, its figures often at the foot)
-  // would lose its subject that way, so it is shown whole, in a taller band,
-  // only its lowest edge dissolving into the page.
-  const tall = p.full.height > p.full.width * 1.05;
+  const mode = useStudy((s) => s.illustrations);
+  if (mode !== "full") return null;
+  const p = paintings[Math.min(at, paintings.length - 1)];
+  const art = heroArt(p);
   return (
-    <div className="relative">
-      {tall ? (
-        <DitherHero key={p.id} hero={p} height="clamp(20rem, 74vh, 52rem)" width="72rem" minShown={1} fadeFrom={86} fade={SIDES} caption={false} />
-      ) : (
-        <DitherHero key={p.id} hero={p} height="clamp(15rem, 54vh, 40rem)" width="72rem" fadeFrom={62} fade={SIDES} caption={false} />
-      )}
-      {/* Where you are, on glass over the painting; a crumb opens its picker. */}
-      <ReadCrumbs {...place} onPick={(what) => what !== "chapter" && onPicker(what)} className="absolute left-(--gutter) top-3 z-10" />
-      <div className="relative z-10 mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-(--gutter) text-center text-xs text-muted-foreground">
+    <figure className={className} style={style}>
+      <PaintingArt
+        key={p.id}
+        src={art.src}
+        dot={2}
+        look={{ colour: art.colour, focusX: art.focusX, focusY: art.focusY, edges: FOUR_SIDES, shadow: art.shadow, grain: 0.06 }}
+        label={art.label}
+        className="w-full"
+        style={{ aspectRatio: `${p.full.width} / ${p.full.height}` }}
+      />
+      <figcaption className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center text-xs text-muted-foreground">
         <button type="button" className="font-garamond text-sm italic text-foreground hover:underline" onClick={() => openLook({ kind: "painting", id: p.id })}>
           {p.title}
         </button>
@@ -251,29 +282,63 @@ function Frontispiece({ paintings, place, onPicker }: { paintings: Painting[]; p
                 key={q.id}
                 type="button"
                 role="tab"
-                aria-selected={k === i}
+                aria-selected={k === at}
                 aria-label={q.title}
-                onClick={() => setI(k)}
-                className={cn("size-2 rounded-full", k === i ? "bg-brand" : "bg-muted-foreground/40 hover:bg-muted-foreground")}
+                onClick={() => onAt(k)}
+                className={cn("size-2 rounded-full", k === at ? "bg-brand" : "bg-muted-foreground/40 hover:bg-muted-foreground")}
               />
             ))}
           </span>
         )}
-      </div>
-    </div>
+      </figcaption>
+    </figure>
   );
 }
 
+/** An element's width, kept current. */
+function useWidth(ref: React.RefObject<HTMLElement | null>): number {
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return w;
+}
+
+/** How a chapter's lead picture sits in two columns of text: in the middle with the text round it, and where. */
+const CENTRE = {
+  /** The picture's width, in rem: a tall one narrower than a wide one. */
+  width: (d: { width: number; height: number }) => (d.height > d.width ? 22 : 26),
+  /** How far into the text it starts, in rem, so a few lines run full width above it. */
+  down: 9,
+  /** Room for the caption under it, in rem. */
+  caption: 3.5,
+  /** The column gap (3rem, as `.scripture.columns`) and the clear space between painting and text. */
+  gap: 3,
+  margin: 1.25,
+  /** The narrowest text beside it, in rem, before it falls back to a spread. */
+  minText: 12,
+  /** The least text, in characters, worth wrapping round it (a column must run past the picture's foot). */
+  minChars: 2400,
+};
+
 function Chapter({
   verses,
+  paintings,
   plates,
   columns,
   picked,
   onPick,
   onPlateRef,
   capArt,
+  portrait,
 }: {
   verses: Verse[];
+  /** The chapter's paintings; with its plates, set in the text (see `lead`). */
+  paintings: Painting[];
   plates: ReturnType<typeof usePlates>;
   columns: boolean;
   picked: Set<number>;
@@ -281,6 +346,8 @@ function Chapter({
   onPlateRef: (r: Ref) => void;
   /** A plate of this book, dithered small under the chapter's initial. */
   capArt?: { file: string; dir?: string; width: number; height: number };
+  /** A Gospel's evangelist, closing its first chapter in the last verses (TailFloat). */
+  portrait?: Plate;
 }) {
   const notebook = useNotebooks((s) => s.active);
   const notes = useNotebooks((s) => s.notes);
@@ -288,10 +355,13 @@ function Chapter({
   const hl = useMemo(() => new Set(highlights.filter((h) => h.notebook === notebook).map((h) => h.ref)), [highlights, notebook]);
 
   // Paragraphs follow the pilcrows; a chapter without any is one paragraph.
-  // A paragraph also breaks after a verse that has a plate, so the plate sits
-  // right after the verse it depicts rather than at the end of a long block.
-  const anchor = (p: (typeof plates)[number]) => p.ref?.verseEnd ?? p.ref?.verse;
-  const plateVerses = useMemo(() => new Set(plates.map(anchor)), [plates]);
+  // A paragraph also breaks after a verse that has a picture, so the picture
+  // sits right after the verse it depicts rather than at the end of a long block.
+  const anchor = (p: { ref: Ref | null }) => p.ref?.verseEnd ?? p.ref?.verse;
+  const [at, setAt] = useState(0);
+  const painting = paintings[Math.min(at, paintings.length - 1)];
+  const paintingVerse = paintings[0] ? anchor(paintings[0]) : undefined;
+  const plateVerses = useMemo(() => new Set([...plates.map(anchor), paintingVerse]), [plates, paintingVerse]);
   const paras = useMemo(() => {
     const out: Verse[][] = [];
     let breakNext = false;
@@ -304,37 +374,180 @@ function Chapter({
   }, [verses, plateVerses]);
 
   // Plates sit after the paragraph holding the verse they depict.
-  const platesAfter = (p: Verse[]) => plates.filter((pl) => pl.ref && p[p.length - 1]?.verse === anchor(pl));
+  // (The lead plate is left out while it sits in the middle of the page.)
+  const platesAfter = (p: Verse[]) => plates.filter((pl) => pl.ref && p[p.length - 1]?.verse === anchor(pl) && !(centre && pl === leadPlate));
 
+  const box = useRef<HTMLDivElement>(null);
+  const width = useWidth(box);
+
+  // The verse the portrait is set before: far enough from the end that the
+  // last lines run down beside it.
+  // A first guess by length; measured below, and moved a verse later at a
+  // time while the last lines still run on under it.
+  const tailStart = useMemo(() => {
+    let n = 0;
+    for (let i = verses.length - 1; i >= 0; i--) {
+      n += verses[i].raw.length;
+      if (n >= TAIL_CHARS) return i;
+    }
+    return 0;
+  }, [verses]);
+  const [tail, setTail] = useState({ key: "", shift: 0, done: false });
+  const tailVerse = portrait ? verses[Math.min(verses.length - 1, tailStart + tail.shift)]?.verse : undefined;
+
+  const para = (p: Verse[], pi: number) => (
+    <Fragment key={pi}>
+      <p className="mb-4">
+        {p.map((v, vi) => {
+          const osis = `${v.book}.${v.chapter}.${v.verse}`;
+          const first = pi === 0 && vi === 0;
+          // A note is marked once, where each of its runs of verses ends.
+          const hasNote = notebook && notes.some((n) => n.notebook === notebook && noteEndsAt(n, osis));
+          return (
+            <Fragment key={v.verse}>
+            {portrait && v.verse === tailVerse && <TailFloat portrait={portrait} />}
+            <span
+              data-v={v.verse}
+              data-active={picked.has(v.verse)}
+              data-hl={hl.has(osis)}
+              onMouseDown={noTextSelect}
+              onClick={(e) => onPick(v, e)}
+              className="cursor-pointer"
+            >
+              <VerseText number={v.verse} raw={v.raw} dropcap={first} capArt={first && capArt ? plateUrl(capArt) : undefined} />
+              {hasNote && <Icon name="note" size="xs" className="mx-0.5 inline align-baseline text-brand" />}{" "}
+            </span>
+            </Fragment>
+          );
+        })}
+      </p>
+      {platesAfter(p).map((pl) => (
+        <PlateFigure key={pl.id} plate={pl} onOpenRef={() => pl.ref && onPlateRef(pl.ref)} className="[column-span:all]" />
+      ))}
+    </Fragment>
+  );
+
+  // Every chapter with art is laid out the same way. Its lead picture (its
+  // painting, else its first plate) sits in the middle of the page in two
+  // columns with room on either side, both columns running round it, as in an
+  // illustrated Bible. Every other picture, and the lead where there is no
+  // room, is set across the columns right after the verse it shows.
+  const leadPlate = painting ? undefined : plates.find((pl) => pl.ref);
+  const dims = painting?.full ?? leadPlate?.full;
+  const rem = 16;
+  const W = dims ? CENTRE.width(dims) : 0;
+  const hole = W / 2 - CENTRE.gap / 2 + CENTRE.margin;
+  const chars = verses.reduce((n, v) => n + v.raw.length, 0);
+  const H = dims ? (W * dims.height) / dims.width + CENTRE.caption : 0;
+  // Measured below: what the layout was keyed on when the text proved too short to run past the picture.
+  const [short, setShort] = useState("");
+  const textSize = useStudy((s) => s.textSize);
+  const face = useStudy((s) => s.face);
+  const key = `${Math.round(width)}|${textSize}|${face}|${verses.length}|${at}`;
+  const centre = !!dims && columns && chars >= CENTRE.minChars && width >= (CENTRE.gap + 2 * (hole + CENTRE.minText)) * rem && short !== key;
+
+  // The left column takes verses until it is at least as tall as the right:
+  // a binary search over where to cut, measured before paint, again whenever
+  // the width, the text size or the painting changes.
+  const left = useRef<HTMLDivElement>(null);
+  const right = useRef<HTMLDivElement>(null);
+  const [cut, setCut] = useState(-1);
+  // `gaps`: each cut tried, and how much taller the left column was there.
+  const search = useRef({ key: "", lo: 0, hi: 0, gaps: new Map<number, number>(), done: false });
+  useLayoutEffect(() => {
+    if (!centre) return;
+    const s = search.current;
+    // Again once the portrait has moved: where it sits changes the right column's height.
+    const searchKey = `${key}|${tail.shift}`;
+    if (s.key !== searchKey) {
+      Object.assign(s, { key: searchKey, lo: 1, hi: verses.length - 1, gaps: new Map(), done: false });
+      setCut(Math.floor((s.lo + s.hi) / 2));
+      return;
+    }
+    if (!left.current || !right.current || s.done) return;
+    const gap = left.current.offsetHeight - right.current.offsetHeight;
+    s.gaps.set(cut, gap);
+    // Narrow the search by this cut, unless it has already closed.
+    if (s.lo < s.hi) {
+      if (gap < 0) s.lo = cut + 1;
+      else s.hi = cut;
+      if (s.lo < s.hi) return setCut(Math.floor((s.lo + s.hi) / 2));
+    }
+    // `k` is the first cut where the left is at least as tall. That can leave
+    // it a long verse over, so one verse back is tried, and kept if it ends
+    // closer.
+    const k = s.lo;
+    if (!s.gaps.has(k)) return setCut(k);
+    if (k > 1 && s.gaps.get(k)! > 0 && !s.gaps.has(k - 1)) return setCut(k - 1);
+    const best = s.gaps.has(k - 1) && Math.abs(s.gaps.get(k - 1)!) < Math.abs(s.gaps.get(k)!) ? k - 1 : k;
+    if (best !== cut) return setCut(best);
+    s.done = true;
+    // Balanced: if the columns end above the picture's foot, set it after its verse instead.
+    if (left.current.offsetHeight < (CENTRE.down + H) * rem) setShort(key);
+  });
+
+  // Once the columns are balanced: does the text end above the portrait's foot?
+  useLayoutEffect(() => {
+    if (!portrait || !box.current || (centre && !search.current.done)) return;
+    const k = `${key}|${centre}`;
+    if (tail.key !== k) return setTail({ key: k, shift: 0, done: false });
+    if (tail.done) return;
+    const fig = box.current.querySelector("[data-tail]");
+    const vs = box.current.querySelectorAll("[data-v]");
+    const rects = vs[vs.length - 1]?.getClientRects();
+    if (!fig || !rects?.length) return setTail({ ...tail, done: true });
+    const over = rects[rects.length - 1].bottom - fig.getBoundingClientRect().bottom;
+    const line = parseFloat(getComputedStyle(vs[vs.length - 1]).lineHeight) || 28;
+    if (over > line / 2 && tailStart + tail.shift < verses.length - 1) setTail({ ...tail, shift: tail.shift + 1 });
+    else setTail({ ...tail, done: true });
+  });
+
+  if (centre) {
+    // Paragraphs on each side of the cut; one it falls inside runs on at the top of the right column.
+    const k = cut < 0 ? Math.floor(verses.length / 2) : cut;
+    const halves: [Verse[][], Verse[][]] = [[], []];
+    let n = 0;
+    for (const p of paras) {
+      const a = p.slice(0, Math.max(0, k - n));
+      const b = p.slice(a.length);
+      if (a.length) halves[0].push(a);
+      if (b.length) halves[1].push(b);
+      n += p.length;
+    }
+    const place = { className: "absolute left-1/2 my-0 -translate-x-1/2", style: { top: `${CENTRE.down}rem`, width: `${W}rem` } };
+    // One float from the top, the text wrapping only round its lower part, so
+    // the drop cap (a float too) still sits on the first line.
+    const cutout = (side: "left" | "right") => (
+      <div aria-hidden style={{ float: side, width: `${hole}rem`, height: `${CENTRE.down + H}rem`, shapeOutside: `inset(${CENTRE.down}rem 0 0 0)` }} />
+    );
+    return (
+      <div ref={box} className="scripture relative grid grid-cols-2 items-start" style={{ columnGap: `${CENTRE.gap}rem` }}>
+        <div ref={left} className="flow-root">
+          {cutout("right")}
+          {halves[0].map(para)}
+        </div>
+        <div ref={right} className="flow-root">
+          {cutout("left")}
+          {halves[1].map((p, i) => para(p, halves[0].length + i))}
+        </div>
+        {painting ? (
+          <ChapterPainting paintings={paintings} at={at} onAt={setAt} {...place} />
+        ) : (
+          leadPlate && <PlateFigure plate={leadPlate} onOpenRef={() => leadPlate.ref && onPlateRef(leadPlate.ref)} {...place} />
+        )}
+      </div>
+    );
+  }
+
+  // Otherwise it is set across the columns right after the verse it shows.
   return (
-    <div className={cn("scripture", columns && "columns")}>
+    <div ref={box} className={cn("scripture", columns && "columns")}>
       {paras.map((p, pi) => (
         <Fragment key={pi}>
-          <p className="mb-4">
-            {p.map((v, vi) => {
-              const osis = `${v.book}.${v.chapter}.${v.verse}`;
-              const first = pi === 0 && vi === 0;
-              // A note is marked once, where each of its runs of verses ends.
-              const hasNote = notebook && notes.some((n) => n.notebook === notebook && noteEndsAt(n, osis));
-              return (
-                <span
-                  key={v.verse}
-                  data-v={v.verse}
-                  data-active={picked.has(v.verse)}
-                  data-hl={hl.has(osis)}
-                  onMouseDown={noTextSelect}
-                  onClick={(e) => onPick(v, e)}
-                  className="cursor-pointer"
-                >
-                  <VerseText number={v.verse} raw={v.raw} dropcap={first} capArt={first && capArt ? plateUrl(capArt) : undefined} />
-                  {hasNote && <Icon name="note" size="xs" className="mx-0.5 inline align-baseline text-brand" />}{" "}
-                </span>
-              );
-            })}
-          </p>
-          {platesAfter(p).map((pl) => (
-            <PlateFigure key={pl.id} plate={pl} onOpenRef={() => pl.ref && onPlateRef(pl.ref)} className="[column-span:all]" />
-          ))}
+          {para(p, pi)}
+          {painting && p[p.length - 1]?.verse === paintingVerse && (
+            <ChapterPainting paintings={paintings} at={at} onAt={setAt} className="mx-auto my-6 w-[min(100%,30rem)] [column-span:all]" />
+          )}
         </Fragment>
       ))}
     </div>
@@ -547,7 +760,7 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
         <TooltipTrigger asChild>
           <span tabIndex={solo ? -1 : 0} className="hidden @xl:inline-flex">
             <Button variant={columns && solo ? "secondary" : "ghost"} size="icon-sm" aria-label="Two columns" aria-pressed={columns && solo} disabled={!solo} onClick={() => set({ columns: !columns })}>
-              <Icon name="layout-left" />
+              <PageColumns />
             </Button>
           </span>
         </TooltipTrigger>
@@ -590,6 +803,18 @@ export function DataMissing({ message }: { message: string }) {
         <p className="mt-2 font-mono text-xs text-muted-foreground">{message}</p>
       </div>
     </div>
+  );
+}
+
+/**
+ * A page set in two columns of text: the kit's `text-columns` glyph, drawn
+ * here until a kit release carries it (nexis-design APP-FINDINGS 18).
+ */
+function PageColumns() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" aria-hidden>
+      <path d="M2 3.5h5M2 6h5M2 8.5h5M2 11h5M2 13.5h3.5M9 3.5h5M9 6h5M9 8.5h5M9 11h5M9 13.5h3.5" />
+    </svg>
   );
 }
 
