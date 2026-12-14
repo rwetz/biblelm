@@ -51,7 +51,8 @@ export function SearchField({ reading, readings = true, translation, onSearch, v
   const { q, setQ, submit } = useQuery(onSearch, value, onValueChange);
   return (
     <form onSubmit={submit} className="flex w-full max-w-xl flex-col items-center gap-3">
-      <div className="relative w-full">
+      {/* Rounded as the field is, so the haze laid over it (rounded-[inherit]) stays inside its pill. */}
+      <div className="relative w-full rounded-full">
       <GlassField
         icon="search"
         aria-label="Search the Scriptures"
