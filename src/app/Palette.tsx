@@ -14,7 +14,47 @@ import { Icon, cn, rankCommands, useReducedMotion, type PaletteCommand } from "@
 import { Ornament } from "@/art/Art";
 import type { OrnamentName } from "@/art/ornaments";
 import { formatRef, parseRef, type Ref } from "@/lib/canon";
+import { useIndex, useTranslation } from "@/lib/hooks";
+import { semanticSearch } from "@/lib/semantic";
 import { useStudy } from "@/store/study";
+
+/** The group of verses near in meaning to a phrase typed in the palette. */
+const LIKE = "Verses like this";
+
+/**
+ * Verses near in meaning to what is typed, once it reads as a phrase (three
+ * words or more, so a command name does not wake the finder), a moment after
+ * typing stops. Their order is kept and drawn as clarity, never a score.
+ */
+function useVersesLike(query: string, open: boolean, read: (r: Ref, o?: { select?: boolean }) => void): Ranked {
+  const shelves = useStudy((s) => s.shelves);
+  const translation = useStudy((s) => s.translation);
+  const [t] = useTranslation(translation);
+  const [index] = useIndex();
+  const [hits, setHits] = useState<{ q: string; verses: number[] }>({ q: "", verses: [] });
+  const q = query.trim();
+  const phrase = open && q.split(/\s+/).length >= 3 && q.length >= 10 && !/\d/.test(q);
+  useEffect(() => {
+    if (!phrase) return;
+    let live = true;
+    const id = setTimeout(() => {
+      semanticSearch(q, new Set(shelves), 5).then((h) => live && setHits({ q, verses: h.map((x) => x.verse) }), () => {});
+    }, 280);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [q, phrase, shelves]);
+  if (!phrase || hits.q !== q || !t || !index) return [];
+  const cs: PaletteCommand[] = hits.verses.flatMap((v) => {
+    const r = index.ref(v);
+    const text = t.verse(r)?.text;
+    if (!text) return [];
+    const short = text.length > 72 ? `${text.slice(0, 72).replace(/\s+\S*$/, "")}…` : text;
+    return [{ id: `like:${index.refs[v]}`, label: `${formatRef(r)}  ${short}`, group: LIKE, icon: "quote" as const, run: () => read(r, { select: true }) }];
+  });
+  return cs.length ? ([[LIKE, cs.map((c) => ({ c, indices: [] as number[] }))]] as unknown as Ranked) : [];
+}
 
 /** Which ornament marks each group of commands. */
 export const GROUP_ORNAMENT: Record<string, OrnamentName> = {
@@ -29,6 +69,7 @@ export const GROUP_ORNAMENT: Record<string, OrnamentName> = {
   Art: "fleuron",
   Lab: "ophan",
   Scripture: "cross-calvary",
+  [LIKE]: "lamp",
 };
 
 const TRY = ["dark mode", "learn by heart", "two columns", "red letter", "interlinear", "export notes", "studies for young men", "text size", "your name", "ornaments"];
@@ -108,11 +149,12 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
   const hint = useTypedHint(open && !query, reduced);
   const read = useStudy((s) => s.read);
   const searchFor = useStudy((s) => s.searchFor);
+  const like = useVersesLike(query, open, read);
   const groups = useMemo(() => {
     const found = tidy(rankCommands(commands, query), query);
     const matched = found.reduce((n, [, items]) => n + items.length, 0);
-    return [...scriptureCommands(query, matched, { read, searchFor }), ...found] as Ranked;
-  }, [commands, query, read, searchFor]);
+    return [...scriptureCommands(query, matched, { read, searchFor }), ...found, ...like] as Ranked;
+  }, [commands, query, read, searchFor, like]);
   const flat = useMemo(() => groups.flatMap(([, items]) => items.map((x) => x.c)), [groups]);
   // The compass resolves as the list narrows: faint at rest, whole on one match.
   const level = !query ? 0.3 : flat.length === 0 ? 0.08 : Math.min(1, 0.45 + 0.55 * (1 - Math.min(1, flat.length / 24)));
@@ -199,7 +241,7 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
                     {GROUP_ORNAMENT[group] && <Ornament name={GROUP_ORNAMENT[group]} className="h-4" reveal={false} />}
                     {group}
                   </m.div>
-                  {items.map(({ c, indices }) => {
+                  {items.map(({ c, indices }, n) => {
                     i++;
                     const k = i;
                     const on = k === active;
@@ -213,7 +255,7 @@ export function Palette({ open, onOpenChange, commands }: { open: boolean; onOpe
                         onClick={() => run(c)}
                         className={cn("relative flex w-full items-center gap-3 rounded-palette-item px-2.5 py-2 text-left text-sm", on ? "text-foreground" : "text-foreground/80")}
                         initial={reduced ? false : { opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
+                        animate={{ opacity: group === LIKE ? 1 - (0.55 * n) / Math.max(1, items.length - 1) : 1, y: 0 }}
                         transition={{ delay: reduced ? 0 : Math.min(k, 12) * 0.012, duration: 0.18 }}
                       >
                         {on && <m.span layoutId="palette-active" className="absolute inset-0 -z-10 rounded-palette-item bg-accent" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}

@@ -204,6 +204,7 @@ At the time Sub Rosa shipped, Axon text support was still awaiting a published r
 - [x] M22 Axon Lab showcase, native checkpoints and passage connections ([plan and remaining work](AXON-ML-PLAN.md))
 - [x] The Library: catechisms, confessions and theology by tradition, browsed, installed and read on their own page (STUDY.md, DATA.md)
 - [ ] Pin and provision a published Axon release in the desktop app
+- [x] The machine, everywhere: the space of meaning drawn in every part of the app and three new Lab rooms, chosen side by side on `/compare.html` (ML.md, As built: the space of meaning)
 
 ## What changed from the plan
 

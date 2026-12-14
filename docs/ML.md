@@ -147,6 +147,27 @@ The Lab keeps training, inference and export. Two upgrades:
   sampling temperature playground, side-by-side "model completion vs real
   verse" with the real verse always shown.
 
+### As built: the space of meaning (2026-12)
+
+The embeddings search uses are also drawn, everywhere a reader might want to
+see what lies near what (CHANGELOG, Unreleased). `src/lib/space.ts` loads the
+int8 vectors on the main thread and projects every verse of the 66 books onto
+the three directions in which the seven parts of the Bible (Law to
+Apocalyptic) differ most: between-class PCA of the parts' means, by power
+iteration. Plain PCA of all verses was tried first and gave one featureless
+ball. Each verse's distance from the middle is then set by rank (cube root),
+keeping its direction, so the points fill the ball evenly; a query is moved the
+same way. It is a straight projection of the real vectors, not a learned
+layout. `src/art/DitherGL.tsx` draws a three.js scene a few hundred dots wide
+and blue-noise dithers every frame in the page's ink, as the turning seal is;
+marks for what is picked go on a crisp canvas over it, in the accent. three.js
+is imported only when one is shown; drawing stops off screen and holds still
+under reduced motion. `embedText` (semantic.ts) returns a query's vector for
+the Lab's stations and for placing a query in the space. The subject turns in
+Read are one minus the cosine of neighbouring verses (`src/lib/turns.ts`), the
+sharpest about one in twelve, none side by side. Notebook themes are k-means on
+the noted verses, named by topic votes with misspelt twins (sheperd) passed over.
+
 ## Current division of work
 
 The study surfaces use local embeddings, deterministic retrieval and optional

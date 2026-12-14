@@ -40,6 +40,7 @@ import { PageMark } from "@/art/SidebarArt";
 import { SubRosaSettings } from "./SubRosaPanel";
 import { PrintedSettings } from "./PrintedSettings";
 import { findSettings, locateSetting, SETTINGS, type ChapterId } from "./sections";
+import { TabletsPlate, useWaking, WakingLattice } from "./MachinePlates";
 import { onPageRequest } from "@/lib/pageEvents";
 
 /** The chapter last open, so Settings comes back where you left it. */
@@ -262,6 +263,9 @@ function Reading() {
         <Row id="Red letter" description="The words of Christ in red, in the KJV and WEB.">
           <Switch aria-label="Red letter" checked={study.redLetter} onCheckedChange={(redLetter) => study.set({ redLetter })} />
         </Row>
+        <Row id="Where the subject turns" description="A red pilcrow before the verses where a chapter moves furthest in meaning from the verse before, about one in twelve, as an old printer marked a new paragraph. Found by search by meaning; a guide, not a division of the text.">
+          <Switch aria-label="Where the subject turns" checked={study.turns} onCheckedChange={(turns) => study.set({ turns })} />
+        </Row>
         <Row id="Two columns" label="Two columns, like a printed Bible">
           <Switch aria-label="Two columns" checked={study.columns} onCheckedChange={(columns) => study.set({ columns })} />
         </Row>
@@ -410,6 +414,7 @@ function Appearance() {
 
 function Machine() {
   const study = useStudy();
+  const waking = useWaking();
   const [jev, setJev] = useState<boolean | null>(null);
   const [bypass, setBypass] = useState(false);
   useEffect(() => {
@@ -417,6 +422,8 @@ function Machine() {
   }, []);
   return (
     <>
+      {/* The chapter's plate: the finder's twelve reading layers, engraved. */}
+      <TabletsPlate className="-mt-2 mb-2 h-60 w-full max-w-md" />
       <Group id="lab" title="The Lab">
         <Row id="Lab in the sidebar" description="Lessons on how words, chance and the finders behave. Off keeps the sidebar to study.">
           <Switch aria-label="Lab in the sidebar" checked={study.showLab} onCheckedChange={(showLab) => study.set({ showLab })} />
@@ -425,8 +432,9 @@ function Machine() {
 
       <Group id="meaning" title="Search by meaning">
         <Row id="Semantic search" description="Finds verses by meaning, with a small embedding model (bge-small, MIT) that runs on this computer. Nothing you search for leaves it, and it works without the internet.">
-          <span className="text-xs text-success">Always on</span>
+          <span className={waking === "ready" ? "text-xs text-success" : "text-xs text-muted-foreground"}>{waking === "ready" ? "Ready" : waking === "failed" ? "Unavailable" : "Waking"}</span>
         </Row>
+        {waking !== "failed" && <WakingLattice waking={waking === "waking"} className="my-2 h-48 w-full max-w-sm" />}
       </Group>
 
       <Group id="jev" title="Jev">

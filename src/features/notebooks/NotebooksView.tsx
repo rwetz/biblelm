@@ -41,6 +41,7 @@ import { NoteBody } from "./NoteBody";
 import { LibraryNotes } from "./LibraryNotes";
 import { SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
+import { NotebookThemes } from "./Themes";
 import { onPageRequest } from "@/lib/pageEvents";
 
 const label = (osis: string) => {
@@ -253,6 +254,8 @@ function NotebookDetail({ nb }: { nb: Notebook }) {
           </div>
         </div>
       </header>
+
+      <NotebookThemes verses={[...notes.filter((n) => n.notebook === nb.id).map((n) => n.start), ...hls.map((h) => h.ref)]} onOpen={openInReader} />
 
       <div className="mt-8 flex items-center gap-3">
         <SectionLabel className="flex-1">{mine.length} {mine.length === 1 ? "note" : "notes"}</SectionLabel>

@@ -45,6 +45,8 @@ interface StudyState {
   notesAt: NotesAt;
   /** Words of Christ in red, where the translation marks them. */
   redLetter: boolean;
+  /** In the reader, a rubric pilcrow where the subject turns most sharply, found by meaning (src/lib/turns.ts). */
+  turns: boolean;
   /** The hand-drawn dithered ornaments (headpieces, page marks, the sidebar's). */
   ornaments: boolean;
   /** Tighter margins and spacing, for a small screen or a preference for more on it. */
@@ -130,7 +132,7 @@ interface StudyState {
   answerQuiz: (q: Question, right: boolean) => void;
   /** Go under the rose (every shelf comes on, silently) or come back out (the shelves you had). */
   setSubRosa: (on: boolean, theme?: { themeId: string; mode: string }) => BeforeSubRosa | null;
-  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "refsColumn" | "bookEnd" | "notesAt" | "redLetter" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate" | "devDate" | "devSpirit" | "devOutlines" | "quiz" | "glassPlaces" | "glassTintColor" | "glassImageAt" | "glassSize" | "glassBehind" | "glassSetups">>) => void;
+  set: (patch: Partial<Pick<StudyState, "translation" | "parallel" | "shelves" | "illustrations" | "face" | "textSize" | "columns" | "refsColumn" | "bookEnd" | "notesAt" | "redLetter" | "turns" | "ornaments" | "compact" | "sidebarFolded" | "saver" | "showLab" | "name" | "welcomed" | "interlinear" | "devMode" | "devHero" | "devPlate" | "devDate" | "devSpirit" | "devOutlines" | "quiz" | "glassPlaces" | "glassTintColor" | "glassImageAt" | "glassSize" | "glassBehind" | "glassSetups">>) => void;
 }
 
 export type CabinetShelf = "room" | "library" | "dossiers" | "symbols" | "lodge" | "bestiary" | "numbers" | "quiz" | "beside";
@@ -173,6 +175,7 @@ const DEFAULTS = {
   bookEnd: "finis" as BookEnd,
   notesAt: "margin" as NotesAt,
   redLetter: true,
+  turns: false,
   ornaments: true,
   compact: false,
   sidebarFolded: false,
@@ -242,8 +245,8 @@ function load(): typeof DEFAULTS {
 
 function save(s: StudyState) {
   try {
-    const { translation, parallel, shelves, illustrations, face, textSize, columns, refsColumn, bookEnd, notesAt, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups } = s;
-    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, refsColumn, bookEnd, notesAt, redLetter, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups }));
+    const { translation, parallel, shelves, illustrations, face, textSize, columns, refsColumn, bookEnd, notesAt, redLetter, turns, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups } = s;
+    localStorage.setItem(KEY, JSON.stringify({ translation, parallel, shelves, illustrations, face, textSize, columns, refsColumn, bookEnd, notesAt, redLetter, turns, ornaments, compact, sidebarFolded, saver, showLab, name, welcomed, interlinear, location, history, subRosa, beforeSubRosa, cabinet, quiz, devMode, devHero, devPlate, devDate, devSpirit, devOutlines, glassPlaces, glassTintColor, glassImageAt, glassSize, glassBehind, glassSetups }));
   } catch {
     // Storage blocked: preferences just won't persist.
   }

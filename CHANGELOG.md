@@ -14,6 +14,17 @@ All notable changes to BibleLM. Format based on
 - Your notes beside their verses in the margin, after a small pointing hand, or gathered at the foot of the chapter, each marked by a letter. Chosen in Settings, The printed page; the margin falls back to the foot when the window is too narrow for it.
 - Settings, The printed page shows each of its three choices in both looks, in small, with your translation and face.
 - The Library opens on its eight traditions as plaques, each its cross over its name, that take you to its shelf.
+- The machine, everywhere, chosen side by side on `/compare.html`. Every drawing is search's own embeddings; nearness is drawn as clarity, never printed:
+  - Three new Lab rooms, three.js loaded only when shown and dithered as the art is. The space of meaning: all 31,102 verses of the 66 books as a turning cloud, book names where their verses gather, a search lighting what it finds with lines from where your words land, any point clicked to read it and walk to its nearest, and a part of the Bible to light. The web of Scripture: the 1,189 chapters in a ring, the 1,800 strongest cross references arching over it; point at a book to light its references and see the books it is read with most. How a sentence becomes a place: your words cut into word pieces, read into 384 numbers, placed among the verses and their nearest found, and a bench for two sentences, how alike they are and the verses that walk from one to the other.
+  - The Lab opens on the space of meaning itself, turning, with a card for each room under it, each a small drawing of its own data.
+  - Home: under the plate, the verse of the day among the verses nearest it in meaning, as a turning constellation, each a way into the reader.
+  - Search: over the results by meaning, the whole Bible as one band, darker where the verses found gather.
+  - The verse panel: Near in meaning, six verses in full, each fainter than the one before.
+  - Read: a red pilcrow where a chapter's subject turns most sharply, about one in twelve verses. Off by default; Settings, Reading, or the palette.
+  - Daily: stepping stones from the first lesson to the Gospel, verse by verse, each near in meaning to the last.
+  - Notebooks: what a notebook keeps returning to, its noted verses in two or three themes, each named by the topic its verses share.
+  - The palette: Verses like this, under the commands, once what you type reads as a phrase.
+  - Settings, Machine help: twelve engraved tablets at the head of the chapter, and under Search by meaning a lattice of the reader's layers, a pulse climbing it while it wakes.
 
 ### Changed
 

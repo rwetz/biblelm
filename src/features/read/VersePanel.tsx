@@ -238,6 +238,7 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
                 </Button>
               </div>
               <Topics vi={vi} onOpen={(t) => openTopic(t.name)} />
+              <NearInMeaning key={`near/${vi}/${shelves.join(",")}`} vi={vi} index={index} main={main} shelves={shelves} onNavigate={onNavigate} />
               <Similar key={`${vi}/${main.meta.id}/${shelves.join(",")}`} vi={vi} index={index} main={main} shelves={shelves} onNavigate={onNavigate} />
               <Recall key={`recall/${vi}`} vi={vi} index={index} onNavigate={onNavigate} />
             </>
@@ -596,6 +597,38 @@ function Topics({ vi, onOpen }: { vi: number; onOpen: (t: Topic) => void }) {
           </button>
         ))}
       </div>
+    </section>
+  );
+}
+
+/**
+ * The verses nearest this one in meaning, found as search finds them, set in
+ * full, each a little fainter than the one before: rank as clarity, never a
+ * score. Quietly absent when search by meaning cannot load.
+ */
+function NearInMeaning({ vi, index, main, shelves, onNavigate }: { vi: number; index: VerseIndex; main: Translation; shelves: Shelf[]; onNavigate: (r: Ref) => void }) {
+  const [near, setNear] = useState<Ref[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    moreLikeThis(vi, new Set(shelves), 6).then(
+      (hits) => live && setNear(hits.map((h) => index.ref(h.verse)).filter((r) => !!main.verse(r))),
+      () => live && setNear([]),
+    );
+    return () => {
+      live = false;
+    };
+  }, [vi, index, main, shelves]);
+  if (near && !near.length) return null;
+  return (
+    <section className="space-y-2" aria-label="Near in meaning">
+      <SectionLabel>Near in meaning</SectionLabel>
+      {!near && <Spinner />}
+      {near?.map((r, n) => (
+        <button key={osisOf(r)} type="button" onClick={() => onNavigate(r)} className="block w-full rounded-md p-1.5 text-left hover:bg-muted" style={{ opacity: 1 - (0.6 * n) / Math.max(1, near.length - 1) }}>
+          <span className="text-xs font-semibold text-brand">{formatRef(r)}</span>
+          <span className="mt-0.5 block font-garamond text-sm leading-snug text-foreground/85">{main.verse(r)?.text}</span>
+        </button>
+      ))}
     </section>
   );
 }

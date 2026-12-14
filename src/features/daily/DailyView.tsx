@@ -1,6 +1,7 @@
 // Daily: the habits of a reading life in one place. The Daily Office for
 // today (1979 Book of Common Prayer), a painting to look at, the plans you
-// follow, and the verses you are learning by heart (FSRS).
+// follow, the verses you are learning by heart (FSRS), and a thread of
+// verses near in meaning from the first lesson to the Gospel (Thread.tsx).
 
 import { now } from "@/lib/clock";
 import { useEffect, useMemo, useState } from "react";
@@ -18,6 +19,7 @@ import { useNotebooks } from "@/store/notebooks";
 import { useStudy } from "@/store/study";
 import { VerseText } from "@/features/read/ReadView";
 import { PageMark } from "@/art/SidebarArt";
+import { Thread } from "./Thread";
 
 export function DailyView() {
   const translation = useStudy((s) => s.translation);
@@ -57,6 +59,7 @@ export function DailyView() {
       </DitherHero>
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-(--gutter) pb-20 pt-6 md:grid-cols-[1fr_18rem]">
         <div className="space-y-10">
+          <Thread readings={readings} t={t} />
           <Plans t={t} />
           <ByHeart t={t} />
         </div>

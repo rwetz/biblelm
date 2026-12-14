@@ -71,6 +71,12 @@ export async function semanticSearch(text: string, shelves: ReadonlySet<Shelf>, 
   return (await call<{ results: Hit[] }>({ kind: "query", text, k, allow }, [allow.buffer])).results;
 }
 
+/** A text's embedding, as search makes it (384 numbers, unit length): for drawing how the machine reads, never for ranking here. */
+export async function embedText(text: string): Promise<Float32Array> {
+  await initSemantic();
+  return (await call<{ vector: Float32Array }>({ kind: "embed", text })).vector;
+}
+
 export async function moreLikeThis(verse: number, shelves: ReadonlySet<Shelf>, k = 12): Promise<Hit[]> {
   await initSemantic();
   const allow = await allowMask(shelves);

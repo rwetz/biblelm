@@ -8,6 +8,7 @@ type Meta = { model: string; dim: number; count: number; scale: number; query: s
 type Req =
   | { id: number; kind: "init"; base: string }
   | { id: number; kind: "query"; text: string; k: number; allow?: Uint8Array }
+  | { id: number; kind: "embed"; text: string }
   | { id: number; kind: "like"; verse: number; k: number; allow?: Uint8Array }
   | { id: number; kind: "similarity"; verses: number[] }
   | { id: number; kind: "between"; a: number; b: number; steps: number; allow?: Uint8Array }
@@ -72,6 +73,12 @@ self.onmessage = async (e: MessageEvent<Req>) => {
     if (r.kind === "query") {
       const out = await extract(meta.query + r.text, { pooling: "cls", normalize: true });
       return self.postMessage({ id: r.id, ok: true, results: topK(out.data as Float32Array, r.k, r.allow) });
+    }
+    if (r.kind === "embed") {
+      // A query's own vector, for the Lab to draw: the same embedding search uses.
+      const out = await extract(meta.query + r.text, { pooling: "cls", normalize: true });
+      const vector = Float32Array.from(out.data as Float32Array);
+      return self.postMessage({ id: r.id, ok: true, vector }, { transfer: [vector.buffer] });
     }
     if (r.kind === "like") {
       const q = Float32Array.from(vecs.subarray(r.verse * meta.dim, (r.verse + 1) * meta.dim), (x) => x / meta!.scale);

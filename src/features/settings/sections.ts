@@ -54,6 +54,7 @@ export const SETTINGS: SettingsChapter[] = [
           { label: "Reading face", keywords: ["font", "typeface", "garamond", "crimson", "source serif", "fell", "gothic", "blackletter"] },
           { label: "Text size", keywords: ["font size", "bigger", "smaller", "zoom"] },
           { label: "Red letter", keywords: ["words of christ", "jesus", "red"] },
+          { label: "Where the subject turns", keywords: ["pilcrow", "paragraph", "meaning", "sections", "turns"] },
           { label: "Two columns", keywords: ["columns", "layout", "printed bible"] },
         ],
       },

@@ -463,6 +463,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       { id: "interlinear", label: study.interlinear ? "Read without the Hebrew and Greek" : "Read interlinear (Hebrew and Greek)", group: "Read", icon: "text", keywords: ["greek", "hebrew", "original", "strongs"], run: () => { study.set({ interlinear: !study.interlinear }); if (study.page !== "read") study.go("read"); } },
       { id: "look-today", label: "Look: today's painting", group: "Art", icon: "image", keywords: ["caravaggio", "rembrandt", "visio divina", "gallery"], run: async () => { const lect = await loadLectionary().catch(() => null); const p = paintingForDay(study.subRosa ? [...paintingsCache, ...(await loadRosePaintings())] : paintingsCache, now(), lect ? readingsFor(lect) : []); if (p) study.openLook({ kind: "painting", id: p.id }); } },
       { id: "columns", label: study.columns ? "Read in one column" : "Read in two columns", group: "Read", icon: "split-vertical", run: () => study.set({ columns: !study.columns }) },
+      { id: "turns", label: study.turns ? "Hide where the subject turns" : "Mark where the subject turns", group: "Read", icon: "text", keywords: ["pilcrow", "paragraph", "meaning", "sections"], run: () => study.set({ turns: !study.turns }) },
       { id: "red-letter", label: study.redLetter ? "Words of Christ in black" : "Words of Christ in red", group: "Read", icon: "quote", keywords: ["red letter", "jesus"], run: () => study.set({ redLetter: !study.redLetter }) },
       { id: "bigger", label: "Larger text", group: "Read", icon: "zoom-in", run: () => study.set({ textSize: Math.min(28, study.textSize + 1) }) },
       { id: "smaller", label: "Smaller text", group: "Read", icon: "zoom-out", run: () => study.set({ textSize: Math.max(14, study.textSize - 1) }) },
@@ -555,12 +556,12 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
     const settings: PaletteCommand[] = SETTINGS.flatMap((c) =>
       c.groups.filter((g) => g.id !== "art").flatMap((g) => g.settings.map((x) => setting(x.label, [...(x.keywords ?? []), c.label.toLowerCase()]))),
     );
-    const lab: PaletteCommand[] = ([["home", "Front page"], ["zipf", "Zipf's law"], ["codes", "The Bible codes, honestly"], ["retrieval", "Retrieval workshop"]] as const satisfies readonly (readonly [LabPlace, string])[]).map(([t, name]) => ({
+    const lab: PaletteCommand[] = ([["home", "Front page"], ["meaning", "The space of meaning"], ["web", "The web of Scripture"], ["zipf", "Zipf's law"], ["codes", "The Bible codes, honestly"], ["retrieval", "Retrieval workshop"], ["sentence", "How a sentence becomes a place"]] as const satisfies readonly (readonly [LabPlace, string])[]).map(([t, name]) => ({
       id: `lab-${t}`,
       label: `Lab: ${name}`,
       group: "Lab",
       icon: "brain" as const,
-      keywords: t === "retrieval" ? ["search", "benchmark", "meaning", "topic", "compare", "recall"] : t === "codes" ? ["els", "equidistant", "moby-dick", "chance"] : t === "zipf" ? ["word frequency", "rank", "statistics"] : ["lessons", "machine"],
+      keywords: t === "meaning" ? ["embedding", "cloud", "3d", "map", "nearest", "clusters"] : t === "web" ? ["cross references", "ring", "arcs", "graph", "links"] : t === "sentence" ? ["tokens", "embedding", "vector", "encoder", "how search works", "between"] : t === "retrieval" ? ["search", "benchmark", "meaning", "topic", "compare", "recall"] : t === "codes" ? ["els", "equidistant", "moby-dick", "chance"] : t === "zipf" ? ["word frequency", "rank", "statistics"] : ["lessons", "machine"],
       run: () => { study.go("lab"); sendToPage("biblelm:lab-tab", t); },
     }));
     const layout: PaletteCommand[] = [

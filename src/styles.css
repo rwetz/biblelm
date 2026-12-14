@@ -225,6 +225,13 @@ html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
   top: -0.4em;
 }
 
+/* Where the subject turns (Settings, Reading): a rubric pilcrow before the verse, as an old printer marked a new paragraph. */
+.scripture .turn-mark {
+  color: var(--brand);
+  font-family: var(--font-garamond);
+  margin-right: 0.15em;
+}
+
 /* ── Engraved art ─────────────────────────────────────────────────────── */
 
 /* A Doré plate is a positive grayscale engraving. On Vellum it multiplies

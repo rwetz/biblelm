@@ -25,6 +25,7 @@ import { loadTranslation, runs, type Run, type Translation, type Verse } from "@
 import { isHebrew, loadInterlinear, type BookWords } from "@/lib/interlinear";
 import { BOOKS, book as bookOf, bookName, formatRef, SHELVES, type Ref, type Shelf } from "@/lib/canon";
 import { useCatalog, useTranslations } from "@/lib/hooks";
+import { useTurns } from "@/lib/turns";
 import { noteEndsAt, useNotebooks } from "@/store/notebooks";
 import { useStudy } from "@/store/study";
 import { EVANGELIST, ORNAMENTS, type OrnamentName } from "@/art/ornaments";
@@ -478,6 +479,9 @@ function Chapter({
     return m;
   }, [here]);
 
+  // Where the subject turns most sharply, marked as a printer marked a new paragraph (a setting).
+  const turnsOn = useStudy((s) => s.turns);
+  const turns = useTurns(all[0]?.book ?? "", all[0]?.chapter ?? 0, useMemo(() => all.map((v) => v.verse), [all]), turnsOn);
   const verseSpan = (v: Verse, first: boolean) => {
     const osis = `${v.book}.${v.chapter}.${v.verse}`;
     // With no notes shown beside or under the chapter, a note is marked once, where each of its runs of verses ends.
@@ -486,6 +490,7 @@ function Chapter({
       <Fragment key={v.verse}>
         {portrait && v.verse === tailVerse && <TailFloat portrait={portrait} />}
         <span data-v={v.verse} data-active={picked.has(v.verse)} data-hl={hl.has(osis)} onMouseDown={noTextSelect} onClick={(e) => onPick(v, e)} className="cursor-pointer">
+          {turns.has(v.verse) && <span className="turn-mark" title="The subject turns here">¶</span>}
           <VerseText number={v.verse} raw={v.raw} dropcap={first} capFrame={first ? capFrame : undefined} capArt={first && capArt && !capFrame ? plateUrl(capArt) : undefined} />
           {foot && letters.get(v.verse) && <sup className="ml-0.5 font-garamond text-[0.7em] italic text-brand">{letters.get(v.verse)!.join(",")}</sup>}
           {hasNote && <Icon name="note" size="xs" className="mx-0.5 inline align-baseline text-brand" />}{" "}

@@ -7,6 +7,7 @@ import { book, bookName, formatRef, type Ref } from "@/lib/canon";
 import { useIndex, useTopics, useTranslation } from "@/lib/hooks";
 import { hasWords, search, type SearchResult } from "@/lib/search";
 import { fuse, semanticSearch, type Hit } from "@/lib/semantic";
+import { CanonRibbon } from "./Ribbon";
 import { findTopics, loadTopics, votedVerses } from "@/lib/topics";
 import { jevAvailable, rerank } from "@/lib/jev";
 import { useStudy, shelfSet } from "@/store/study";
@@ -387,6 +388,7 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
           <Spinner /> Loading the embedding model (first search only)
         </div>
       )}
+      {hits && <CanonRibbon hits={hits.map((h) => h.verse)} index={index} />}
       {error && <p className="mt-2 text-xs text-muted-foreground">Search by meaning is unavailable.<DevHint cmd="data:embed" /></p>}
       <div className="mt-2">
         {hits?.map((h) => {
