@@ -316,6 +316,18 @@ top-right, masked with a soft radial edge. Static, low contrast.
 > A page's views are numbered sections everywhere (`src/app/Sections.tsx`):
 > the Lab, Topics, the Atlas, the Gallery.
 
+> **As built (crosses):** fourteen crosses and crucifixes drawn by hand in
+> `src/art/crosses.ts` (merged into `ORNAMENTS`), after the old heraldic and
+> devotional forms, which belong to no one; nothing is traced, so no credit
+> is owed. Each is drawn in two inks, carved (shading inside a solid edge,
+> like the budded cross) and engraved (hatched inside a heavier edge);
+> `CROSS_INK` holds the one the app uses, chosen on `/compare.html`. The
+> reader's page mark is the book's own cross (`bookCross` in
+> `SidebarArt.tsx`, `READ_CROSSES` in turn through the canon, the budded
+> cross first), the fleuron alternates with `fleuron-cross`, and the palette,
+> the timeline's eras and a study's end take the others. The garden pack's
+> cross fleury stays for the Axon page; `cross-flory` is the drawn one.
+
 > **As built (review fixes):** a corner plate is never under text. `PlatePage`
 > pads its centred column by `max(0, column + 2 × plate − page)`, which is
 > nothing on a wide window, and Topics shows its plate only on the empty

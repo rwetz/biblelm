@@ -25,10 +25,10 @@ export const GROUP_ORNAMENT: Record<string, OrnamentName> = {
   Study: "chi-rho",
   Notebooks: "quill",
   Translation: "tetragrammaton",
-  Canon: "ihs",
+  Canon: "cross-jerusalem",
   Art: "fleuron",
   Lab: "ophan",
-  Scripture: "cross",
+  Scripture: "cross-calvary",
 };
 
 const TRY = ["dark mode", "learn by heart", "two columns", "red letter", "interlinear", "export notes", "studies for young men", "text size", "your name", "ornaments"];

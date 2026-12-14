@@ -114,7 +114,7 @@ function Study({ s, t, index }: { s: Struggle; t: Translation; index: VerseIndex
         ))}
       </section>
 
-      <Ornament name="fleuron" className="mx-auto my-10 h-5 text-muted-foreground" />
+      <Ornament name="cross-flory" className="mx-auto my-10 h-10 text-muted-foreground" />
 
       <div className="grid gap-10 md:grid-cols-2">
         <section>

@@ -529,7 +529,7 @@ function FamilyTree({ person, byId, onSelect }: { person: Person; byId: Map<stri
 // ── timeline ────────────────────────────────────────────────────────────────
 
 /** An ornament for each era, in order: creation's sun, the patriarchs' wanderings, Egypt's lamp, and on. */
-const ERA_ORNAMENTS: OrnamentName[] = ["sun", "compass", "lamp", "fleuron", "urn", "wheels", "tetragrammaton", "ihs", "chi-rho", "cross"];
+const ERA_ORNAMENTS: OrnamentName[] = ["sun", "compass", "lamp", "fleuron", "urn", "wheels", "tetragrammaton", "cross-tau", "ihs", "chi-rho", "cross", "labarum", "cross-celtic", "cross-orthodox"];
 
 function Timeline({ people, onPerson }: { people: Person[]; onPerson: (id: string) => void }) {
   const [hover, setHover] = useState<string | null>(null);

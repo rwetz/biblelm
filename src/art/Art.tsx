@@ -3,7 +3,7 @@
 // small and decorative (corner plates, the sidebar vignette, empty-state spots)
 // is dithered live in the theme's ink, so it never brings its own paper.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn, useTheme } from "@nexis/design";
 import { formatRef } from "@/lib/canon";
 import { heroArtist, heroSrcUrl, heroUrl, loadHeroes, loadLiterary, loadPaintings, loadPlates, loadRoseHeroes, loadRosePaintings, loadRosePlates, pagePlate, paintingCredit, paintingUrl, plateCredit, plateUrl, rotation, type Hero, type Painting as PaintingData, type Plate } from "@/lib/art";
@@ -781,7 +781,10 @@ export function Ornament({
  */
 export function Fleuron({ name, className }: { name?: OrnamentName; className?: string }) {
   const rose = useStudy((s) => s.subRosa);
-  const mark = name ?? (rose ? "rule-thorn" : "fleuron");
+  // Every other break carries a small cross between the leaves, by where it sits on the page.
+  const id = useId();
+  const crossed = [...id].reduce((h, c) => h + c.charCodeAt(0), 0) % 2 === 1;
+  const mark = name ?? (rose ? "rule-thorn" : crossed ? "fleuron-cross" : "fleuron");
   const o = ORNAMENTS[mark];
   const rule = o.w / o.h > 2.5;
   return (

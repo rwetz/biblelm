@@ -13,6 +13,7 @@ import { verseOfTheDay } from "@/features/home/HomeView";
 import { cn } from "@nexis/design";
 import { Dither, Ornament, usePlates } from "./Art";
 import type { OrnamentName } from "./ornaments";
+import { READ_CROSSES } from "./crosses";
 
 const ORDER = new Map(BOOKS.map((b, i) => [b.osis, i]));
 
@@ -131,8 +132,12 @@ export const PAGE_ORNAMENT: Record<string, OrnamentName> = {
   library: "angel",
 };
 
-/** Daily is the sun by day and the lamp after five. */
-const pageOrnament = (page: string): OrnamentName => (page === "daily" && new Date().getHours() >= 17 ? "lamp" : PAGE_ORNAMENT[page] ?? "fleuron");
+/** The reader's cross for a book: each book keeps its own, the crosses taking turns through the canon. */
+export const bookCross = (book: string): OrnamentName => READ_CROSSES[(ORDER.get(book) ?? 0) % READ_CROSSES.length];
+
+/** Daily is the sun by day and the lamp after five; the reader wears the book's cross. */
+const pageOrnament = (page: string, book?: string): OrnamentName =>
+  page === "daily" && new Date().getHours() >= 17 ? "lamp" : page === "read" && book ? bookCross(book) : PAGE_ORNAMENT[page] ?? "fleuron";
 
 /**
  * The sidebar's ornament: the current page's mark, dithered large in the open
@@ -141,6 +146,7 @@ const pageOrnament = (page: string): OrnamentName => (page === "daily" && new Da
  */
 export function SidebarOrnament() {
   const page = useStudy((s) => s.page);
+  const book = useStudy((s) => s.location.book);
   const ref = useRef<HTMLDivElement>(null);
   const [mid, setMid] = useState<number | null>(null);
   // Centred in the measured gap between the last nav item and the vignette, so
@@ -183,12 +189,13 @@ export function SidebarOrnament() {
       className={cn("pointer-events-none absolute inset-x-0 flex -translate-y-1/2 justify-center", mid === null && "hidden")}
       style={{ top: mid ?? 0 }}
     >
-      <Ornament key={page} name={pageOrnament(page)} className="w-20 text-sidebar-foreground opacity-70" />
+      <Ornament key={pageOrnament(page, book)} name={pageOrnament(page, book)} className="w-20 text-sidebar-foreground opacity-70" />
     </div>
   );
 }
 
 /** A page title's ornament, set before the blackletter. */
 export function PageMark({ page, className }: { page: string; className?: string }) {
-  return <Ornament name={pageOrnament(page)} className={cn("h-9 text-muted-foreground", className)} />;
+  const book = useStudy((s) => s.location.book);
+  return <Ornament name={pageOrnament(page, book)} className={cn("h-9 text-muted-foreground", className)} />;
 }

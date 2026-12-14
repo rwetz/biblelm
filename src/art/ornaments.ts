@@ -4,8 +4,10 @@
 // `ornamentSrc` turns those into grays for the scheme: dark ink on white by
 // day, light on black by night, where Dither draws the lit dots instead.
 // The cabinet's symbols are drawn in sigils.ts and merged in here, and so are
-// the Medieval Garden pack's vines, rules and flourishes (garden.ts).
+// the Medieval Garden pack's vines, rules and flourishes (garden.ts), and
+// the crosses and crucifixes (crosses.ts).
 
+import { CROSSES, type CrossName } from "./crosses";
 import { GARDEN, type GardenName } from "./garden";
 import { SIGILS, type SigilName } from "./sigils";
 
@@ -38,7 +40,8 @@ export type OrnamentName =
   | "eye"
   | "square-compasses"
   | SigilName
-  | GardenName;
+  | GardenName
+  | CrossName;
 
 /** Ink density 0..1 as a gray for this scheme. */
 type Ink = (density: number) => string;
@@ -118,6 +121,7 @@ const star = (k: Ink, down = false) => {
 const DRAWINGS: Record<OrnamentName, Drawing> = {
   ...SIGILS,
   ...GARDEN,
+  ...CROSSES,
   // A printer's flower: a bud between two curling leaves, between rules of dots.
   fleuron: {
     w: 120,
@@ -625,7 +629,11 @@ const halo = (k: Ink, w: number, h: number) =>
  * With `glow` it stands in a halo of ink (the cabinet's symbols and seals).
  */
 export function ornamentSrc(name: OrnamentName, dark: boolean, glow = false): string {
-  const d = DRAWINGS[name];
+  return drawingSrc(DRAWINGS[name], dark, glow);
+}
+
+/** Any drawing in ornament form as an SVG data URL (the compare page's versions not in ORNAMENTS). */
+export function drawingSrc(d: Drawing, dark: boolean, glow = false): string {
   const k: Ink = (density) => {
     const x = Math.max(0, Math.min(1, density));
     const v = Math.round(255 * (dark ? x : 1 - x));
