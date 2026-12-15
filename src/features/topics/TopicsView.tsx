@@ -47,7 +47,7 @@ export function TopicsView() {
     <div className="relative isolate flex min-h-0 flex-1 flex-col">
       {/* The plate keeps the empty index company; once a topic opens, its verses run where the plate would be. */}
       {tab === "topics" && !topic && <CornerPlate plate={plate} corner="br" />}
-      <DitherHero hero={mercy} height="8.5rem" clearLeft fadeFrom={30} caption={false}>
+      <DitherHero hero={mercy} height="8.5rem" clearLeft minShown={0.3} fadeFrom={30} caption={false}>
       <div className="mx-auto flex h-full w-full max-w-6xl items-end gap-4 px-(--gutter) pb-3 pt-8">
         <div className="art-words">
           <h1 className="flex items-center gap-3 font-blackletter text-4xl"><PageMark page="topics" />Topics</h1>
@@ -143,7 +143,14 @@ type Size = "any" | "broad" | "focused";
 type Sort = "passages" | "az";
 
 /** A to Z with names that start with a letter first, so the index opens on "Abba", not "10 Commandments" and "2012". */
-const lettersFirst = (a: Topic, b: Topic) => Number(!/^[a-z]/i.test(a.name)) - Number(!/^[a-z]/i.test(b.name)) || a.name.localeCompare(b.name);
+/** The themes people most often come to Scripture with, as a way into the index. */
+const WAY_IN = ["love", "faith", "hope", "prayer", "forgiveness", "grace", "peace", "fear", "anxiety", "worry", "salvation", "joy", "patience", "wisdom", "strength", "comfort", "humility", "marriage", "death", "heaven", "suffering", "trust", "thankfulness", "healing"];
+
+/** A topic's name as filed: "A Healthy Marriage" under H, as an index files it. */
+const filed = (name: string) => name.replace(/^(a|an|the)\s+/i, "");
+const lettersFirst = (a: Topic, b: Topic) => Number(!/^[a-z]/i.test(a.name)) - Number(!/^[a-z]/i.test(b.name)) || filed(a.name).localeCompare(filed(b.name));
+/** OpenBible writes the possessive without its apostrophe ("a mans character"). */
+const topicLabel = (name: string) => name.replace(/\b(man|woman|men|women|children)s\b/gi, "$1's");
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -205,6 +212,12 @@ function TopicIndex({ t, index }: { t: Translation; index: VerseIndex }) {
   }, [topics, places, kinds, filter, kind, where, size, sort]);
 
   const current = topics?.find((x) => x.name === sel) ?? null;
+  // Before a topic is chosen, a way in: the themes people most often come to Scripture with, where the
+  // filters keep them (OpenBible's own counts and votes favour odd modern topics, so a fixed list).
+  const broadest = useMemo(() => {
+    const have = new Map(list.map((x) => [x.name.toLowerCase(), x]));
+    return WAY_IN.flatMap((n) => have.get(n) ?? []);
+  }, [list]);
   const extra = Number(!!where) + Number(size !== "any") + Number(sort !== "az");
   const clear = () => {
     setFilter("");
@@ -285,7 +298,7 @@ function TopicIndex({ t, index }: { t: Translation; index: VerseIndex }) {
                 onClick={() => openTopic(x.name)}
                 className={cn("flex h-[30px] w-full items-center gap-2 px-4 text-left text-sm capitalize hover:bg-muted", sel === x.name && "bg-accent text-foreground")}
               >
-                <span className="flex-1 truncate">{x.name}</span>
+                <span className="flex-1 truncate">{topicLabel(x.name)}</span>
                 <span className="font-mono text-micro text-muted-foreground">{x.p.length / 3}</span>
               </button>
             );
@@ -296,7 +309,17 @@ function TopicIndex({ t, index }: { t: Translation; index: VerseIndex }) {
         {current ? (
           <TopicDetail topic={current} t={t} index={index} kind={kinds?.tags[current.name]?.[0]} place={places?.get(current.name)} />
         ) : (
-          <p className="text-sm text-muted-foreground">Choose a topic. The list is OpenBible.info's topical Bible (CC-BY), with its passages ranked by reader votes.</p>
+          <div className="max-w-3xl space-y-4">
+            <h2 className="font-garamond text-2xl">Where many begin</h2>
+            <div className="flex flex-wrap gap-2">
+              {broadest.map((x) => (
+                <Button key={x.name} variant="outline" size="sm" className="capitalize" onClick={() => openTopic(x.name)}>
+                  {topicLabel(x.name)}
+                </Button>
+              ))}
+            </div>
+            <p className="text-sm text-muted-foreground">Or choose one from the list. The list is OpenBible.info's topical Bible (CC-BY), with its passages ranked by reader votes.</p>
+          </div>
         )}
       </div>
     </div>
@@ -308,7 +331,7 @@ function TopicDetail({ topic, t, index, kind, place }: { topic: Topic; t: Transl
   const [n, setN] = useState(25);
   return (
     <div className="max-w-3xl">
-      <h2 className="font-garamond text-3xl capitalize">{topic.name}</h2>
+      <h2 className="font-garamond text-3xl capitalize">{topicLabel(topic.name)}</h2>
       <p className="mt-1 text-xs text-muted-foreground">
         {kind && <span className="text-foreground/80">{KIND_LABELS[kind] ?? kind}</span>}
         {kind && " · "}

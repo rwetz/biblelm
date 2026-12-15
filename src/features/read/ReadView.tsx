@@ -34,7 +34,7 @@ import { chapterNotes, Finis, FootNotes, FramedCap, gloss, InkIn, MarginNote, no
 import { BookPicker } from "./BookPicker";
 import { TranslationPicker } from "./TranslationPicker";
 import { VersePanel } from "./VersePanel";
-import { SizeHud, SizeStepper } from "@/glass/TextSize";
+import { SizeHud, SizeStepper, SIZES } from "@/glass/TextSize";
 
 /** Which of the toolbar's pickers is open; the crumbs over a frontispiece open them too. */
 type Picker = "book" | "translation" | null;
@@ -389,7 +389,7 @@ function Chapter({
   capArt,
   capFrame,
   portrait,
-  refs,
+  refs: refsWanted,
   notesAt,
   taper,
 }: {
@@ -422,9 +422,11 @@ function Chapter({
   const book = all[0]?.book ?? "";
   const chapterNo = all[0]?.chapter ?? 0;
   const here = useMemo(() => chapterNotes(notes, notebook, book, chapterNo), [notes, notebook, book, chapterNo]);
-  const refsOf = useChapterRefs(verses, refs);
+  const refsOf = useChapterRefs(verses, refsWanted);
   const page = useRef<HTMLDivElement>(null);
   const pageWidth = useWidth(page);
+  // The references need two columns to stand between: a page narrow enough to set one column (styles.css, 40rem) sets none.
+  const refs = refsWanted && (pageWidth === 0 || pageWidth > 40 * 16);
   const highlights = useNotebooks((s) => s.highlights);
   const hl = useMemo(() => new Set(highlights.filter((h) => h.notebook === notebook).map((h) => h.ref)), [highlights, notebook]);
 
@@ -837,7 +839,7 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
       </Tooltip>
       <ToolbarSpacer />
       <TranslationPicker catalog={catalog ?? []} source={t.sourceOf(bookId)} value={translation} onChange={(id) => set({ translation: id })} {...opens("translation")} />
-      <div className="hidden @3xl:flex">
+      <div className="hidden @4xl:flex">
         <SizeStepper value={textSize} onChange={(px) => set({ textSize: px })} hud={false} />
       </div>
       <DropdownMenu>
@@ -891,7 +893,7 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
       {/* A narrow column (the verse panel open in a small window) folds the rest in here. */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" className="@xl:hidden" aria-label="More reading options">
+          <Button variant="ghost" size="icon-sm" className="@4xl:hidden" aria-label="More reading options">
             <Icon name="more" />
           </Button>
         </DropdownMenuTrigger>
@@ -901,6 +903,12 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => chapterStep(1)}>
             <Icon name="chevron-right" /> Next chapter
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={(e) => { e.preventDefault(); set({ textSize: Math.min(SIZES.max, textSize + 1) }); }}>
+            <Icon name="add" /> Larger text ({textSize} px)
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={(e) => { e.preventDefault(); set({ textSize: Math.max(SIZES.min, textSize - 1) }); }}>
+            <Icon name="minus" /> Smaller text
           </DropdownMenuItem>
           <DropdownMenuCheckboxItem checked={interlinear && solo} disabled={!solo} onCheckedChange={(on) => set({ interlinear: on })}>
             Interlinear (Hebrew and Greek)

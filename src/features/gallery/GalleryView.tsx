@@ -4,7 +4,8 @@
 // the glass at its foot; the pages turn on a glass toolbar that says where you
 // are in words.
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@nexis/design";
 import { DitherHero, Engraving, usePaintings, usePlates } from "@/art/Art";
 import { byBibleOrder, pagePainting, paintingCredit, paintingUrl, plateCredit, type Painting, type Plate } from "@/lib/art";
 import { bookName, formatRef } from "@/lib/canon";
@@ -12,11 +13,12 @@ import { useStudy } from "@/store/study";
 import { PageMark } from "@/art/SidebarArt";
 import { Sections } from "@/app/Sections";
 import { Choice, SearchField } from "@/app/controls";
-import { GalleryCard, GalleryPager } from "@/glass/GalleryTile";
+import { GalleryCard } from "@/glass/GalleryTile";
 import { useStuck } from "@/glass/PaneBar";
 
 type Show = "paintings" | "plates";
-const PAGE_SIZE = 12;
+/** Cards drawn at first, and added each time the foot of the grid comes near. */
+const PAGE_SIZE = 24;
 const DETAILS = new Set(["empty notebook", "ophan", "living creature"]);
 
 export function GalleryView() {
@@ -30,7 +32,7 @@ export function GalleryView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <DitherHero hero={hero} height="clamp(7rem, 17vh, 10rem)" clearLeft fadeFrom={36} caption={false}>
+      <DitherHero hero={hero} height="clamp(7rem, 17vh, 10rem)" clearLeft minShown={0.3} fadeFrom={36} caption={false}>
         <div className="mx-auto flex w-full max-w-6xl flex-1 items-end gap-4 px-(--gutter) pb-4">
           <div className="art-words">
             <h1 className="flex items-center gap-3 font-blackletter text-5xl"><PageMark page="gallery" />Gallery</h1>
@@ -75,14 +77,17 @@ function GalleryCollection({ items, label }: { items: (Painting | Plate)[]; labe
     const match = `${it.title} ${maker} ${it.ref ? formatRef(it.ref) : ""}`.toLocaleLowerCase();
     return (!book || book === (it.ref?.book ?? "unlinked")) && (!artist || artist === maker) && (!search || match.includes(search));
   }), [items, book, artist, search]);
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-  const start = (current - 1) * PAGE_SIZE;
+  // One scrolling wall rather than pages: more cards come as its foot nears.
+  const count = Math.min(filtered.length, page * PAGE_SIZE);
   const [mark, stuck] = useStuck();
-  const step = (next: number) => {
-    setPage(next);
-    top.current?.scrollIntoView({ block: "start" });
-  };
+  const foot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = foot.current;
+    if (!el || count >= filtered.length || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setPage((p) => p + 1), { rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [count, filtered.length, setPage]);
 
   return (
     <div ref={top} className="mx-auto w-full max-w-6xl px-(--gutter) pb-12">
@@ -95,15 +100,12 @@ function GalleryCollection({ items, label }: { items: (Painting | Plate)[]; labe
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-ui text-muted-foreground" aria-live="polite">
-            {filtered.length ? `${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length} ${filtered.length === 1 ? label.slice(0, -1) : label}` : `No ${label} found`}
+            {filtered.length ? `${filtered.length} ${filtered.length === 1 ? label.slice(0, -1) : label}` : `No ${label} found`}
           </p>
-          {pages > 1 && (
-            <GalleryPager page={current - 1} pages={pages} onPage={(p) => step(p + 1)} />
-          )}
         </div>
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-4 pt-4">
-        {filtered.slice(start, start + PAGE_SIZE).map((it) => {
+        {filtered.slice(0, count).map((it) => {
           const painting = "medium" in it ? it : null;
           return (
             <GalleryCard
@@ -127,6 +129,11 @@ function GalleryCollection({ items, label }: { items: (Painting | Plate)[]; labe
           );
         })}
       </div>
+      {count < filtered.length && (
+        <div ref={foot} className="flex justify-center pt-6">
+          <Button variant="outline" size="sm" onClick={() => setPage((p) => p + 1)}>Show more</Button>
+        </div>
+      )}
     </div>
   );
 }

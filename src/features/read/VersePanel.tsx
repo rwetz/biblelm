@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { clarity } from "@/art/ml";
+import { distinctNear } from "@/lib/space";
 import { citationIndex, citingVerse, type Citing } from "@/lib/workRefs";
 import { loadPart, paraKind, useWorkCatalogue } from "@/lib/works";
 import { useWorks } from "@/store/works";
@@ -33,7 +35,7 @@ import { onPageRequest } from "@/lib/pageEvents";
 // of squeezing it to a ribbon (the reader is the `reader` container).
 export const PANEL = cn(
   "flex w-[clamp(18rem,34vw,25rem)] shrink-0 flex-col border-l border-border/60 bg-card/60",
-  "@max-[60rem]/reader:absolute @max-[60rem]/reader:top-11 @max-[60rem]/reader:bottom-0 @max-[60rem]/reader:right-0 @max-[60rem]/reader:z-30 @max-[60rem]/reader:bg-card @max-[60rem]/reader:shadow-xl",
+  "@max-[44rem]/reader:absolute @max-[44rem]/reader:top-11 @max-[44rem]/reader:bottom-0 @max-[44rem]/reader:right-0 @max-[44rem]/reader:z-30 @max-[44rem]/reader:bg-card @max-[44rem]/reader:shadow-xl",
 );
 
 const label = (osis: string) => {
@@ -610,8 +612,11 @@ function NearInMeaning({ vi, index, main, shelves, onNavigate }: { vi: number; i
   const [near, setNear] = useState<Ref[] | null>(null);
   useEffect(() => {
     let live = true;
-    moreLikeThis(vi, new Set(shelves), 6).then(
-      (hits) => live && setNear(hits.map((h) => index.ref(h.verse)).filter((r) => !!main.verse(r))),
+    const here = index.ref(vi);
+    moreLikeThis(vi, new Set(shelves), 14).then(
+      (hits) =>
+        live &&
+        setNear(distinctNear(hits.map((h) => index.ref(h.verse)), (r) => { const t = main.verse(r)?.text; return t ? { ...r, text: t } : undefined; }, here, 6)),
       () => live && setNear([]),
     );
     return () => {
@@ -624,7 +629,7 @@ function NearInMeaning({ vi, index, main, shelves, onNavigate }: { vi: number; i
       <SectionLabel>Near in meaning</SectionLabel>
       {!near && <Spinner />}
       {near?.map((r, n) => (
-        <button key={osisOf(r)} type="button" onClick={() => onNavigate(r)} className="block w-full rounded-md p-1.5 text-left hover:bg-muted" style={{ opacity: 1 - (0.6 * n) / Math.max(1, near.length - 1) }}>
+        <button key={osisOf(r)} type="button" onClick={() => onNavigate(r)} className="block w-full rounded-md p-1.5 text-left hover:bg-muted" style={{ opacity: clarity(n, near.length) }}>
           <span className="text-xs font-semibold text-brand">{formatRef(r)}</span>
           <span className="mt-0.5 block font-garamond text-sm leading-snug text-foreground/85">{main.verse(r)?.text}</span>
         </button>

@@ -68,7 +68,7 @@ export interface Ref {
 }
 
 // A dangling dash ("Gen 1:1-", half typed) reads as the verse alone.
-const REF_RE = /^\s*((?:[123]\s*)?[a-z][a-z .]*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–]\s*(\d+)?)?)?\s*$/i;
+const REF_RE = /^\s*((?:[123]\s*)?[a-z][a-z .]*?)\s*(\d+)(?:(?:\s*[:.]\s*|\s+)(\d+)(?:\s*[-–]\s*(\d+)?)?)?\s*$/i;
 
 /** Books of one chapter, where "Jude 3" means verse 3, as it is usually cited. */
 const ONE_CHAPTER = new Set(["Obad", "Phlm", "2John", "3John", "Jude", "EpJer", "PrAzar", "Sus", "Bel", "PrMan", "AddPs"]);

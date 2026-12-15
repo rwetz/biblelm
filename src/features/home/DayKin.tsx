@@ -16,7 +16,7 @@ import { clarity, cloudWorld, mark } from "@/art/ml";
 import { loadIndex } from "@/lib/bible";
 import { formatRef, type Ref } from "@/lib/canon";
 import { useTranslation } from "@/lib/hooks";
-import { nearest, useCanon, useLoaded, usePartsSpace, useVectors } from "@/lib/space";
+import { distinctNear, nearest, useCanon, useLoaded, usePartsSpace, useVectors } from "@/lib/space";
 import { useStudy } from "@/store/study";
 
 /** True once the element has come within a screen of the window. */
@@ -53,7 +53,11 @@ function Constellation({ verse }: { verse: Ref }) {
   const canon = useCanon();
   const x = useVectors();
   const seed = index?.of(`${verse.book}.${verse.chapter}.${verse.verse}`);
-  const kin = useMemo(() => (x && canon && seed !== undefined ? nearest(x, seed, 8, (j) => !!canon[j]) : []), [x, canon, seed]);
+  const kin = useMemo(() => {
+    if (!x || !canon || !index || !t || seed === undefined) return [];
+    const at = (k: { verse: number }) => { const r = index.ref(k.verse); const text = t.verse(r)?.text; return text ? { ...r, text } : undefined; };
+    return distinctNear(nearest(x, seed, 20, (j) => !!canon[j]), at, verse, 8);
+  }, [x, canon, seed, index, t, verse]);
   if (!index || !space || !canon || !t || seed === undefined) return <div className="h-80" />;
   const p = space.proj;
   const c = [p[seed * 3], p[seed * 3 + 1], p[seed * 3 + 2]];
@@ -61,6 +65,16 @@ function Constellation({ verse }: { verse: Ref }) {
   const near = (i: number): [number, number, number] => [(p[i * 3] - c[0]) * Z, (p[i * 3 + 1] - c[1]) * Z, (p[i * 3 + 2] - c[2]) * Z];
   const label = (i: number) => formatRef(index.ref(i));
   const text = (i: number) => t.verse(index.ref(i))?.text ?? "";
+  // The verse of the day to the end of its sentence (Romans 8:38 runs on into 8:39), three verses more at most.
+  let last = verse.verse;
+  let said = text(seed);
+  while (!/[.?!]["')\u2019]*\s*$/.test(said) && last < verse.verse + 3) {
+    const more = t.verse({ ...verse, verse: last + 1 })?.text;
+    if (!more) break;
+    said += " " + more;
+    last++;
+  }
+  const shown: Ref = last > verse.verse ? { ...verse, verseEnd: last } : verse;
 
   return (
     <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_20rem]">
@@ -96,15 +110,15 @@ function Constellation({ verse }: { verse: Ref }) {
             ctx.lineTo(s[0], s[1]);
             ctx.stroke();
             ctx.globalAlpha = 1;
-            mark(ctx, s[0], s[1], ink, 2.5, n < 4 ? label(k.verse) : undefined);
+            mark(ctx, s[0], s[1], ink, 2.5, n < 5 ? label(k.verse) : undefined);
           });
           if (s0) mark(ctx, s0[0], s0[1], accent, 5);
         }}
       />
       <div className="space-y-4">
         <button type="button" onClick={() => read(verse, { select: true })} className="block space-y-1 text-left">
-          <span className="block font-garamond text-xs uppercase tracking-[0.16em] text-muted-foreground">The verse of the day, {formatRef(verse)}</span>
-          <span className="block font-garamond text-lg leading-snug hover:text-brand">{text(seed)}</span>
+          <span className="block font-garamond text-xs uppercase tracking-[0.16em] text-muted-foreground">The verse of the day, {formatRef(shown)}</span>
+          <span className="block font-garamond text-lg leading-snug hover:text-brand">{said}</span>
         </button>
         <div className="space-y-1">
           <p className="font-garamond text-sm italic text-muted-foreground">Around it, the verses nearest in meaning:</p>

@@ -203,17 +203,21 @@ export function ScriptureMap({ t, index }: { t: Translation; index: VerseIndex }
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         const minN = deep ? 5 : 24;
+        // Each name once, where most of it gathers (bins come largest first), and never cut by the edge.
+        const named = new Set<string>();
         for (const b of [...bins.values()].sort((a, z) => z.n - a.n)) {
           if (b.n < minN) break;
           const [top, count] = [...b.by.entries()].sort((a, z) => z[1] - a[1])[0];
           if (count / b.n < 0.22) continue;
           const [bk, ch] = top.split(".");
           const label = deep ? `${bookName(bk)} ${ch}` : bookName(bk);
+          if (named.has(label)) continue;
           const x = b.sx / b.n, y = b.sy / b.n;
           const tw = ctx.measureText(label).width + 12;
           const r: Box = [x - tw / 2, y - 10, x + tw / 2, y + 10];
-          if (!free(r)) continue;
+          if (r[0] < 4 || r[1] < 4 || r[2] > size.w - 4 || r[3] > size.h - 4 || !free(r)) continue;
           placed.push(r);
+          named.add(label);
           halo(label, x, y, fg);
           if (placed.length > 40) break;
         }

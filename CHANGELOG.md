@@ -16,7 +16,7 @@ All notable changes to BibleLM. Format based on
 - The Library opens on its eight traditions as plaques, each its cross over its name, that take you to its shelf.
 - The machine, everywhere, chosen side by side on `/compare.html`. Every drawing is search's own embeddings; nearness is drawn as clarity, never printed:
   - Three new Lab rooms, three.js loaded only when shown and dithered as the art is. The space of meaning: all 31,102 verses of the 66 books as a turning cloud, book names where their verses gather, a search lighting what it finds with lines from where your words land, any point clicked to read it and walk to its nearest, and a part of the Bible to light. The web of Scripture: the 1,189 chapters in a ring, the 1,800 strongest cross references arching over it; point at a book to light its references and see the books it is read with most. How a sentence becomes a place: your words cut into word pieces, read into 384 numbers, placed among the verses and their nearest found, and a bench for two sentences, how alike they are and the verses that walk from one to the other.
-  - The Lab opens on the space of meaning itself, turning, with a card for each room under it, each a small drawing of its own data.
+  - The Lab opens, as before, on its engraving turning every half minute, filling the window; under it a card for each room, each a small drawing of its own data, the space of meaning turning in its own.
   - Home: under the plate, the verse of the day among the verses nearest it in meaning, as a turning constellation, each a way into the reader.
   - Search: over the results by meaning, the whole Bible as one band, darker where the verses found gather.
   - The verse panel: Near in meaning, six verses in full, each fainter than the one before.
@@ -31,6 +31,25 @@ All notable changes to BibleLM. Format based on
 - Heavy chapters, chosen side by side on John 1: the book's title is a masthead at the top left, larger, beside the evangelist's dithered mark; a chapter's lead picture (its painting, else its first plate) is set in the text, in the middle of two columns with the text round it where there is room, else after its verse, and its other pictures follow their verses; paintings dissolve on all four sides; a Gospel's portrait closes its first chapter at the bottom right, its last verses wrapping round it; the two columns round a centred picture are balanced by measured height.
 - Two columns are the default, and are turned on once for settings saved before; the button is drawn as a page in two columns of text rather than a sidebar.
 - Home's search box keeps its typing haze inside its rounded ends.
+
+### Fixed
+
+- Read: with the verse panel open in a small window, the text now drops to one column beside the panel instead of running under it, and the references between the columns step aside until there are two columns again. The toolbar no longer runs under the panel: text size folds into More reading options when room is short.
+- Library: the shelves stay inside their column, clear of the corner plate, and the kit's scrolling filter lists keep room for their bar beside the counts.
+- Topics, Map: each book is named once, where most of it gathers, and never cut by the edge.
+- Atlas: the Terra Sancta cartouche sits out in the Great Sea under the finder, the scale bar clear of the sources line, and zoom buttons stand at the map's corner; the map opens closer on the Holy Land.
+- The palette and search read a space between chapter and verse ("jn 3 16").
+
+### Changed (from a sweep of every page)
+
+- Lists drawn by nearness (Home, the verse panel, the Lab) fade far less, so the last is still easy to read; the verse panel's Near in meaning leaves out the chapter you are in and verses that say nearly what one already shown says, and so does Home.
+- Home: the verse of the day runs on to the end of its sentence (Romans 8:38 to 39), and more of its neighbours are named in the drawing.
+- Daily: each stepping stone follows on from the one before, and the band behind the title is never the painting to look at today.
+- Search: a division of the Bible clicked on the band keeps the results to it; the words of Christ stay in ink in results; plainer words for what finds them.
+- Topics: the index files names past a leading article ("A Healthy Marriage" under H), mends OpenBible's missing apostrophe ("A Man's Character"), and before a topic is chosen offers the themes many begin with. The Topics and Gallery banners crop wider.
+- Gallery: one wall that grows as you scroll instead of pages of twelve, with titles over two lines.
+- Verse panel: the word study gives one chip a word of the original, with the English words it is rendered by, and none for small words alone.
+- Notebooks: the empty page tells a notebook from a study sheet to print. Settings: edition hashes only in developer mode; the pilcrow's colour said rightly. Lab: the rooms in the dock in the order of the cards.
 
 ## [2.5.0] — 2026-12-13
 

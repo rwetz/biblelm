@@ -231,3 +231,29 @@ export function loadCanon(): Promise<Uint8Array> {
   return canon;
 }
 export const useCanon = () => useLoaded(loadCanon);
+
+/** The words of a verse, to tell near-duplicates apart. */
+const wordsOf = (s: string) => new Set(s.toLowerCase().match(/[a-z']+/g) ?? []);
+const overlap = (a: Set<string>, b: Set<string>) => {
+  let n = 0;
+  for (const w of a) if (b.has(w)) n++;
+  return n / Math.max(1, Math.min(a.size, b.size));
+};
+
+/**
+ * Of the nearest verses, in order, the first `k` worth showing: none from the
+ * chapter the reader is already in (the verse next door is not a find), and
+ * none that says nearly what one already kept says (Ezekiel 18:22 and 33:16).
+ */
+export function distinctNear<T>(items: T[], at: (t: T) => { book: string; chapter: number; text: string } | undefined, from: { book: string; chapter: number }, k: number): T[] {
+  const kept: { t: T; words: Set<string> }[] = [];
+  for (const t of items) {
+    const v = at(t);
+    if (!v || (v.book === from.book && v.chapter === from.chapter)) continue;
+    const words = wordsOf(v.text);
+    if (kept.some((o) => overlap(o.words, words) > 0.6)) continue;
+    kept.push({ t, words });
+    if (kept.length >= k) break;
+  }
+  return kept.map((o) => o.t);
+}

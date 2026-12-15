@@ -8,9 +8,10 @@
 // left and Revelation at the right, darker where the verses found gather, the
 // divisions named under it. It answers where in the Bible an answer lies
 // before a single result is read. The higher a verse ranks, the more ink it
-// lends; no number is printed.
+// lends; no number is printed. A division clicked keeps the results to it.
 
 import { useMemo } from "react";
+import { cn } from "@nexis/design";
 import { clarity, InkCanvas } from "@/art/ml";
 import type { VerseIndex } from "@/lib/bible";
 import { useCanon } from "@/lib/space";
@@ -24,7 +25,19 @@ const DIVISIONS: [string, string][] = [
   ["Rom.1.1", "Letters"],
 ];
 
-export function CanonRibbon({ hits, index }: { hits: readonly number[]; index: VerseIndex }) {
+export function CanonRibbon({
+  hits,
+  index,
+  part,
+  onPart,
+}: {
+  hits: readonly number[];
+  index: VerseIndex;
+  /** The division the results are kept to, by name. */
+  part?: string | null;
+  /** A division chosen (with the verses found in it), or null for the whole Bible. */
+  onPart?: (name: string | null, keep: Set<number> | null) => void;
+}) {
   const canon = useCanon();
   // Each verse of the 66 books by its place among them.
   const order = useMemo(() => {
@@ -57,13 +70,31 @@ export function CanonRibbon({ hits, index }: { hits: readonly number[]; index: V
           return g;
         }}
       />
-      <div className="relative h-5">
-        {DIVISIONS.map(([osis, name]) => {
+      <div className="relative h-6">
+        {DIVISIONS.map(([osis, name], k) => {
           const i = index.of(osis);
-          return i === undefined ? null : (
-            <span key={name} className="absolute font-garamond text-xs italic text-muted-foreground" style={{ left: `${(order.pos[i] / order.n) * 100}%` }}>
+          if (i === undefined) return null;
+          const from = order.pos[i];
+          const nextAt = k + 1 < DIVISIONS.length ? index.of(DIVISIONS[k + 1][0]) : undefined;
+          const to = nextAt === undefined ? order.n : order.pos[nextAt];
+          const keep = new Set(shown.filter((v) => order.pos[v] >= from && order.pos[v] < to));
+          const on = part === name;
+          return (
+            <button
+              key={name}
+              type="button"
+              disabled={!onPart || !keep.size}
+              aria-pressed={on}
+              title={on ? "Show results from the whole Bible" : `Show only results in the ${name}`}
+              onClick={() => onPart?.(on ? null : name, on ? null : keep)}
+              className={cn(
+                "absolute -translate-x-1 rounded px-1 font-garamond text-xs italic text-muted-foreground hover:text-foreground disabled:opacity-40",
+                on && "text-foreground underline decoration-brand underline-offset-4",
+              )}
+              style={{ left: `${(from / order.n) * 100}%` }}
+            >
               {name}
-            </span>
+            </button>
           );
         })}
       </div>

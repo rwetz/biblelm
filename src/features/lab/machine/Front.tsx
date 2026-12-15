@@ -19,7 +19,7 @@ import { zipf } from "@/lib/words";
 import { useWeb } from "./Rooms";
 
 /** The turning cloud filling its box, with `children` laid over it (they take no pointer, so dragging turns it). */
-export function MeaningHero({ className, children }: { className?: string; children?: React.ReactNode }) {
+export function MeaningHero({ className, children, opacity = 0.22, gain = 1.4 }: { className?: string; children?: React.ReactNode; opacity?: number; gain?: number }) {
   const space = usePartsSpace();
   const canon = useCanon();
   return (
@@ -29,10 +29,10 @@ export function MeaningHero({ className, children }: { className?: string; child
           label="Every verse of the Bible placed by its meaning, turning slowly"
           className="absolute inset-0"
           dot={2}
-          gain={1.4}
+          gain={gain}
           spin={0.05}
           deps={[space]}
-          build={(T) => cloudWorld(T, space.proj, 3, canon, { size: 0.01, opacity: 0.22, z: 2.6 })}
+          build={(T) => cloudWorld(T, space.proj, 3, canon, { size: 0.01, opacity, z: 2.6 })}
         />
       )}
       {children}
@@ -42,25 +42,9 @@ export function MeaningHero({ className, children }: { className?: string; child
 
 export type CardRoom = "meaning" | "web" | "sentence" | "zipf" | "codes" | "retrieval";
 
-const density = (proj: Float32Array, canon: Uint8Array, w: number, h: number, gain: number) => {
-  const g = new Float32Array(w * h);
-  for (let i = 0; i < canon.length; i++) {
-    if (!canon[i]) continue;
-    const x = Math.floor((proj[i * 3] / 2.4 + 0.5) * w);
-    const y = Math.floor((0.5 - proj[i * 3 + 1] / 2.4) * h);
-    if (x >= 0 && y >= 0 && x < w && y < h) g[y * w + x]++;
-  }
-  let max = 0;
-  for (const v of g) max = Math.max(max, v);
-  for (let i = 0; i < g.length; i++) g[i] = Math.sqrt(g[i] / (max || 1)) * gain;
-  return g;
-};
-
 /** Each room as a card with a live drawing of its own data. */
 export function RoomCards({ onOpen, className }: { onOpen: (r: CardRoom) => void; className?: string }) {
   const bible = useBible();
-  const space = usePartsSpace();
-  const canon = useCanon();
   const x = useVectors();
   const web = useWeb(260);
   const z = useMemo(() => (bible ? zipf(bible.t) : null), [bible]);
@@ -82,7 +66,8 @@ export function RoomCards({ onOpen, className }: { onOpen: (r: CardRoom) => void
         "meaning",
         "The space of meaning",
         "every verse placed by what it says",
-        space && canon ? <InkCanvas className="size-full" dot={2} deps={[space]} ink={(w, h) => density(space.proj, canon, w, h, 1.4)} /> : quiet,
+        // The turning cloud, small; it takes no pointer here, so the card opens on any click.
+        <MeaningHero className="pointer-events-none size-full" opacity={0.05} gain={1} />,
       )}
       {card(
         "web",

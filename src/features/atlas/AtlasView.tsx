@@ -6,7 +6,7 @@
 //   Hell      under the rose only: Botticelli's map of Dante's hell (HellMap).
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, SectionLabel,Spinner, cn } from "@nexis/design";
+import { Button, Icon, SectionLabel, Spinner, cn } from "@nexis/design";
 import { m } from "motion/react";
 import type { OrnamentName } from "@/art/ornaments";
 import { Ornament } from "@/art/Art";
@@ -246,20 +246,22 @@ function MapFurniture({ milesPer100px }: { milesPer100px: number }) {
   const nice = [5, 10, 25, 50, 100, 250, 500].find((n) => n >= milesPer100px * 0.6) ?? 500;
   const px = (nice / milesPer100px) * 100;
   return (
-    <div className="pointer-events-none absolute bottom-10 left-4 flex flex-col items-start gap-3">
-      {/* Sized in em from a font size that follows the map (cqmin), so it never outgrows it. */}
-      <div className="relative rounded-sm border border-foreground/40 bg-background/85 px-[1.25em] py-[0.5em] text-center shadow-sm backdrop-blur-[1px]" style={{ fontSize: "min(1rem, 3cqmin)" }}>
+    <>
+      {/* Out in the Great Sea under the finder, as the engravers set it, clear of the coast's names; sized in em
+          from a font size that follows the map (cqmin), so it never outgrows it. */}
+      <div className="pointer-events-none absolute left-4 top-20 rounded-sm border border-foreground/40 bg-background/85 px-[1.25em] py-[0.5em] text-center shadow-sm backdrop-blur-[1px]" style={{ fontSize: "min(1rem, 3cqmin)" }}>
         <span className="absolute inset-1 rounded-[1px] border border-foreground/20" />
         <p className="font-blackletter text-[1.5em] leading-none">Terra Sancta</p>
         <p className="mt-[0.15em] font-garamond text-[0.69em] italic text-muted-foreground">and the lands about it</p>
       </div>
-      <div className="flex flex-col gap-1">
+      {/* The scale stands clear of the sources line along the foot. */}
+      <div className="pointer-events-none absolute bottom-14 left-4 flex flex-col gap-1">
         <div className="flex" style={{ width: px }}>
           {[0, 1, 2, 3].map((i) => <span key={i} className={cn("h-1.5 flex-1 border border-foreground/60", i % 2 ? "bg-background" : "bg-foreground/70")} />)}
         </div>
         <span className="font-garamond text-caption italic text-muted-foreground">{nice} miles</span>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -268,8 +270,8 @@ export function EngravedMap({ land, places, selected, onSelect }: { land: Land; 
   const at = useMemo(() => project(land, W, H), [land]);
   // Open on the Holy Land; zoom out for Egypt, Mesopotamia and Paul's journeys.
   const [view, setView] = useState(() => {
-    const [cx, cy] = at(35.6, 32);
-    const w = 230;
+    const [cx, cy] = at(35.4, 31.9);
+    const w = 170;
     return { x: cx - w / 2, y: cy - (w * H) / W / 2, w, h: (w * H) / W };
   });
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
@@ -337,9 +339,19 @@ export function EngravedMap({ land, places, selected, onSelect }: { land: Land; 
       return { x: v.x + (v.w - w) * fx, y: v.y + (v.h - h) * fy, w, h };
     });
   };
+  // The buttons zoom about the middle of the view, as the wheel does about the pointer.
+  const zoomBy = (k: number) =>
+    setView((v) => {
+      const w = Math.min(W, Math.max(60, v.w * k)), h = (w * H) / W;
+      return { x: v.x + (v.w - w) / 2, y: v.y + (v.h - h) / 2, w, h };
+    });
   return (
     <>
     <MapFurniture milesPer100px={milesPer100px} />
+    <div className="absolute right-4 top-4 z-10 flex flex-col gap-1">
+      <Button variant="secondary" size="icon-sm" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1 / 1.4)}><Icon name="zoom-in" /></Button>
+      <Button variant="secondary" size="icon-sm" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1.4)}><Icon name="zoom-out" /></Button>
+    </div>
     <svg
       ref={svg}
       viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}

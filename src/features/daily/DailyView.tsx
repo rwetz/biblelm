@@ -33,10 +33,11 @@ export function DailyView() {
   // so it waits for the lectionary rather than changing under you.
   const readings = useMemo(() => (lect ? readingsFor(lect) : []), [lect]);
   const painting = useMemo(() => (lect === undefined ? undefined : paintingForDay(paintings, now(), readings)), [lect, paintings, readings]);
-  // The band behind the title is always a painting in colour: an etching's
-  // bright paper would sit under the words.
+  // The band behind the title is always a painting in colour (an etching's
+  // bright paper would sit under the words), and never the one to look at
+  // today beside the readings, so the page does not show one picture twice.
   const band = useMemo(
-    () => (!painting || painting.colour ? painting : paintingForDay(paintings.filter((p) => p.colour), now(), readings)),
+    () => (painting ? paintingForDay(paintings.filter((p) => p.colour && p.id !== painting.id), now(), readings) ?? painting : undefined),
     [painting, paintings, readings],
   );
   const office = lect ? officeFor(lect) : null;

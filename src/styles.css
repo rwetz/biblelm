@@ -215,6 +215,15 @@ html.light[data-glass-chrome] .nexis-glass-backdrop[data-kind="image"] > img {
 .scripture.printed {
   text-align: justify;
   hyphens: auto;
+  /* Short words broken less, and the last lines of a paragraph kept from rivers. */
+  hyphenate-limit-chars: 6 3 2;
+  text-wrap: pretty;
+}
+/* Two columns need room: a narrow page (the verse panel open in a small window) sets one. */
+@container page (max-width: 40rem) {
+  .scripture.columns {
+    columns: 1;
+  }
 }
 .scripture.printed .vnum {
   font-family: var(--scripture-face, var(--font-garamond));
@@ -478,6 +487,11 @@ html.light .art-words :is(h1, h2, p) {
   text-shadow: 0 0 2px var(--background), 0 0 6px var(--background), 0 0 14px var(--background);
 }
 
+/* By night a bright passage of paint (John Martin's foam) swallows light words: a soft shadow of the night under them. */
+html:not(.light) .art-words :is(h1, h2, p) {
+  text-shadow: 0 0 3px var(--background), 0 0 10px var(--background), 0 0 24px color-mix(in oklab, var(--background) 80%, transparent);
+}
+
 /*
  * Glass that carries words over a picture (the Gallery's card captions, the
  * Daily Office's pane) is too thin by day: over a dark canvas its dark words
@@ -712,4 +726,15 @@ html[data-contrast="high"] [data-glass-layer],
   [data-glass-layer] {
     display: none;
   }
+}
+
+/* The kit's filter lists scroll past eight options with no room for the bar, which then sits on the counts. */
+[data-slot="filter-panel"] .nexis-scrollbar {
+  scrollbar-gutter: stable;
+  padding-right: 0.375rem;
+}
+
+/* In a list of results the words of Christ stay in ink: in the accent they read as the result picked out. */
+.red-letter [data-search-results] .wj {
+  color: inherit;
 }

@@ -184,7 +184,8 @@ function Shelves({ works, onOpen }: { works: Work[]; onOpen: (w: Work) => void }
             <Input id="library-find" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a work or words" aria-label="Find a work, or words in your works" />
             <FilterPanel facets={facets} value={filters} onChange={setFilters} />
           </div>
-          <div className="@container min-w-0 space-y-10">
+          {/* The shelves scroll inside the column: the kit lets them run past it, here under the corner plate. */}
+          <div className="@container min-w-0 space-y-10 overflow-x-clip">
             <Plaques shown={shown} />
             <ActiveFilters facets={facets} value={filters} onChange={setFilters} />
             <InTheTexts works={mine} query={query} />

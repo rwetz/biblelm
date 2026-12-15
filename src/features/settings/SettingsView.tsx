@@ -263,7 +263,7 @@ function Reading() {
         <Row id="Red letter" description="The words of Christ in red, in the KJV and WEB.">
           <Switch aria-label="Red letter" checked={study.redLetter} onCheckedChange={(redLetter) => study.set({ redLetter })} />
         </Row>
-        <Row id="Where the subject turns" description="A red pilcrow before the verses where a chapter moves furthest in meaning from the verse before, about one in twelve, as an old printer marked a new paragraph. Found by search by meaning; a guide, not a division of the text.">
+        <Row id="Where the subject turns" description="A rubric pilcrow (gilt by night) before the verses where a chapter moves furthest in meaning from the verse before, about one in twelve, as an old printer marked a new paragraph. A guide, not a division of the text.">
           <Switch aria-label="Where the subject turns" checked={study.turns} onCheckedChange={(turns) => study.set({ turns })} />
         </Row>
         <Row id="Two columns" label="Two columns, like a printed Bible">
@@ -305,7 +305,7 @@ function Reading() {
                 <span className="block text-[11px] text-muted-foreground">
                   {t.books.length} books, {t.verses.toLocaleString()} verses · {t.licence} ·{" "}
                   <a href={t.source} target="_blank" rel="noreferrer" className="underline">eBible.org</a>
-                  {t.hash && (
+                  {t.hash && study.devMode && (
                     <span title="The first digits of the SHA-256 of the text: notes about a translation's wording record it, so they know which edition they were written against.">
                       {" "}· Edition <code className="font-mono">{t.hash}</code>
                     </span>

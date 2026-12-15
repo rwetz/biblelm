@@ -77,7 +77,7 @@ export function SearchView() {
 
   return (
     <PlatePage plate={plate} corner="br" hidePlate={typing}>
-      <div className="relative mx-auto w-full max-w-3xl px-(--gutter) pb-24 pt-(--page-top)">
+      <div data-search-results className="relative mx-auto w-full max-w-3xl px-(--gutter) pb-24 pt-(--page-top)">
         <h1 className="flex items-center gap-3 font-blackletter text-4xl"><PageMark page="search" />Search the Scriptures</h1>
         <p className="mt-1 text-sm text-muted-foreground">A reference, a word, a question, or what you are looking for in your own words.</p>
         <form
@@ -327,6 +327,8 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
   const [ranking, setRanking] = useState(false);
   /** The order as found, kept while the closest-first order is shown, so it can be put back. */
   const [asFound, setAsFound] = useState<typeof hits>(null);
+  /** A division of the Bible chosen on the ribbon, and the verses found in it. */
+  const [part, setPart] = useState<{ name: string; keep: Set<number> } | null>(null);
   useEffect(() => {
     jevAvailable().then(setJev);
   }, []);
@@ -336,6 +338,7 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
     setError(null);
     setLevels(null);
     setAsFound(null);
+    setPart(null);
     // Meaning, fused with the verses readers vote for under the topics the
     // query names (reciprocal rank fusion): neither list's scores are compared.
     const on = new Set(shelves);
@@ -385,20 +388,20 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
       </div>
       {!hits && !error && (
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <Spinner /> Loading the embedding model (first search only)
+          <Spinner /> Readying search by meaning (first search only)
         </div>
       )}
-      {hits && <CanonRibbon hits={hits.map((h) => h.verse)} index={index} />}
+      {hits && <CanonRibbon hits={hits.map((h) => h.verse)} index={index} part={part?.name} onPart={(name, keep) => setPart(name && keep ? { name, keep } : null)} />}
       {error && <p className="mt-2 text-xs text-muted-foreground">Search by meaning is unavailable.<DevHint cmd="data:embed" /></p>}
       <div className="mt-2">
-        {hits?.map((h) => {
+        {hits?.filter((h) => !part || part.keep.has(h.verse)).map((h) => {
           const r = index.ref(h.verse);
           const v = t.verse(r);
           const level = levels?.get(h.verse);
           return v ? (
             <div key={h.verse} className="flex items-start gap-1">
               {levels && (
-                <span className="mt-3 flex w-6 shrink-0 justify-center gap-0.5" title={level == null ? "Unsure" : `Relevance ${level} of 3`}>
+                <span className="mt-3 flex w-6 shrink-0 justify-center gap-0.5" title={level == null ? "Unsure" : ["", "Near the question", "Close to the question", "Answers the question"][level]}>
                   {[1, 2, 3].map((k) => (
                     <span key={k} className={cn("size-1 rounded-full", level != null && level >= k ? "bg-foreground/70" : "bg-foreground/15")} />
                   ))}
@@ -411,7 +414,7 @@ function Meaning({ query, t, index, onOpen }: { query: string; t: Translation; i
       </div>
       {hits && (
         <p className={cn("mt-2 px-3 text-caption text-muted-foreground")}>
-          Ranked by a small embedding model on this computer, which matches meaning rather than words. It can be wrong; the verses are the text.
+          Found by meaning rather than by words, on this computer. It can be wrong; the verses are the text.
         </p>
       )}
     </section>

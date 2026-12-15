@@ -74,13 +74,17 @@ function NotebookWorkspace() {
           </Button>
         </div>
         <Button variant="outline" size="sm" className="mx-4 mb-3 justify-start" onClick={() => openStudySheet()}>
-          <Icon name="document" /> Create study sheet
+          <Icon name="document" /> Study sheet to print
         </Button>
         <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
           {notebooks.map((b) => (
             <NotebookRow key={b.id} b={b} active={b.id === active} onClick={() => setActive(b.id)} />
           ))}
-          {loaded && !notebooks.length && <p className="px-2 py-4 text-sm text-muted-foreground">No studies yet. Each notebook keeps its own translations, canon and notes.</p>}
+          {loaded && !notebooks.length && (
+            <p className="px-2 py-4 text-sm text-muted-foreground">
+              No notebooks yet. A notebook keeps a study and its notes; a study sheet is one passage set on a page to print, for a class or a quiet hour.
+            </p>
+          )}
           {error && <p className="px-2 py-2 text-xs text-destructive">Could not read your notes: {error}. Nothing was overwritten.</p>}
         </div>
       </aside>

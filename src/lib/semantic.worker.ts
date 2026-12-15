@@ -101,7 +101,21 @@ self.onmessage = async (e: MessageEvent<Req>) => {
         }
         norm = Math.sqrt(norm) || 1;
         for (let d = 0; d < dim; d++) q[d] /= norm;
-        const next = topK(q, 8, r.allow).find((h) => !seen.has(h.verse));
+        // Of the nearest to this point on the line, the one that also follows on
+        // from the stone before (so the walk keeps its thread and does not leap to
+        // a verse that only shares a word with the line), and never the stone
+        // before's next-door neighbour.
+        const prev = path.length ? path[path.length - 1].verse : r.a;
+        const vp = vecs.subarray(prev * dim, (prev + 1) * dim);
+        const follows = (i: number) => {
+          let s = 0;
+          for (let d = 0; d < dim; d++) s += vp[d] * vecs![i * dim + d];
+          return s / (scale * scale);
+        };
+        const next = topK(q, 16, r.allow)
+          .filter((h) => !seen.has(h.verse) && Math.abs(h.verse - prev) > 3)
+          .map((h) => ({ ...h, by: h.score + 0.6 * follows(h.verse) }))
+          .sort((x, y) => y.by - x.by)[0];
         if (next) {
           seen.add(next.verse);
           path.push(next);

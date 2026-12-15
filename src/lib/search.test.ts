@@ -19,6 +19,8 @@ describe("parseRef", () => {
   it.each([
     ["John 3:16", "John 3:16"],
     ["jn 3:16", "John 3:16"],
+    ["jn 3 16", "John 3:16"],
+    ["rom 8 28-30", "Romans 8:28–30"],
     ["1 cor 13:4-7", "1 Corinthians 13:4–7"],
     ["1cor13:4", "1 Corinthians 13:4"],
     ["Ps 23", "Psalms 23"],

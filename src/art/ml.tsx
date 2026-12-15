@@ -82,7 +82,8 @@ export function VerseCard({ label, text, className, children }: { label: string;
 }
 
 /** How clearly the n-th of a ranked list is set: the first full ink, the last a third. Rank as clarity, never a number. */
-export const clarity = (i: number, n: number) => 1 - (0.66 * i) / Math.max(1, n - 1);
+/** How clear the n-th nearest of `n` is drawn: the farthest still easy to read. */
+export const clarity = (i: number, n: number) => 1 - (0.4 * i) / Math.max(1, n - 1);
 
 /**
  * The verses as a cloud of points, white on black (the dither makes them

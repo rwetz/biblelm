@@ -345,7 +345,8 @@ export function PlatePage({
   // by more than the plate is wide: past that the column already sits clear
   // of it, and more would only squeeze the text (a narrow window at a larger
   // interface size).
-  const clear = `clamp(0px, calc(${column} + 2 * ${PLATE_WIDTH} - 100%), ${PLATE_WIDTH})`;
+  // A gutter more than the plate, so a card never runs up against its edge.
+  const clear = `clamp(0px, calc(${column} + 2 * ${PLATE_WIDTH} + 2rem - 100%), calc(${PLATE_WIDTH} + 2rem))`;
   const pad = plate && !hidePlate && mode !== "off" ? (corner === "bl" ? { paddingLeft: clear } : { paddingRight: clear }) : undefined;
   return (
     <div className="relative isolate flex min-h-0 flex-1 flex-col" style={style}>

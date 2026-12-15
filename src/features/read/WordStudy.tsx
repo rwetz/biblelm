@@ -5,6 +5,9 @@ import { formatRef, parseOsis, type Ref } from "@/lib/canon";
 import { isHebrew, loadConcordance, loadLexicon, loadTags, relatedCodes, renderings, type LexEntry, type Tagged } from "@/lib/strongs";
 
 /** The tagged words of one verse; pick one to study its Hebrew or Greek. */
+/** English words too small to study alone. */
+const SMALL = new Set(["a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "and", "or", "but", "all", "it", "is", "be", "as", "that", "with", "from", "unto", "upon", "not", "no"]);
+
 export function VerseWords({ osis, t, onStudy }: { osis: string; t: Translation; onStudy: (code: string) => void }) {
   const [words, setWords] = useState<Tagged[] | null>(null);
   useEffect(() => {
@@ -16,11 +19,21 @@ export function VerseWords({ osis, t, onStudy }: { osis: string; t: Translation;
     };
   }, [osis, t.meta.id]);
   if (!t.meta.strongs || !words?.length) return null;
+  // One chip a word of the original: the English words it is rendered by
+  // together ("no strength"), and none for a small word alone ("of", "all"),
+  // which only rides along with a longer one.
+  const chips: [string, string][] = [];
+  for (const [w, c] of words) {
+    const had = chips.find((x) => x[1] === c);
+    if (had) had[0] = `${had[0]} ${w}`;
+    else chips.push([w, c]);
+  }
+  const shown = chips.map(([w, c]) => [w.split(" ").filter((x) => !SMALL.has(x.toLowerCase())).join(" "), c] as const).filter(([w]) => w);
   return (
     <section className="space-y-2">
       <SectionLabel>Word study · {t.meta.abbr}</SectionLabel>
       <div className="flex flex-wrap gap-1.5">
-        {words.map(([w, c], i) => (
+        {shown.map(([w, c], i) => (
           <button key={i} type="button" onClick={() => onStudy(c)} className="rounded-md bg-muted px-2 py-0.5 text-xs hover:bg-accent">
             {w} <span className="font-mono text-micro text-muted-foreground">{c}</span>
           </button>

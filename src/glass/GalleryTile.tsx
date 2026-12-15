@@ -40,7 +40,7 @@ export function GalleryCard({ src, media, title, byline, passage, focus, onLook,
     <GlassCard
       className={cn("h-72", className)}
       media={media ?? <Picture src={src!} focus={focus} />}
-      title={<span className="font-garamond text-lg">{title}</span>}
+      title={<span className="line-clamp-2 whitespace-normal font-garamond text-lg leading-tight" title={title}>{title}</span>}
       subtitle={<span className="font-garamond italic">{byline}</span>}
       action={<GlassButton size="sm" icon="expand" aria-label={`Look at ${title}`} onClick={onLook} />}
     >
