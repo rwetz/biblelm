@@ -106,7 +106,7 @@ export function hapax(t: Translation): { word: string; verse: Verse }[] {
 }
 
 /** Zipf: frequencies by rank, and the slope of log frequency on log rank (about -1). */
-export function zipf(t: Translation): { ranks: number[]; slope: number; words: string[] } {
+export function zipf(t: Translation): { ranks: number[]; slope: number; words: string[]; ranked: [string, number][] } {
   const c = counts(t);
   const sorted = [...c.total].sort((a, b) => b[1] - a[1]);
   const ranks = sorted.map(([, k]) => k);
@@ -117,7 +117,7 @@ export function zipf(t: Translation): { ranks: number[]; slope: number; words: s
     sx += x; sy += y; sxx += x * x; sxy += x * y; n++;
   }
   const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
-  return { ranks, slope, words: sorted.slice(0, 30).map(([w]) => w) };
+  return { ranks, slope, words: sorted.slice(0, 30).map(([w]) => w), ranked: sorted };
 }
 
 /**

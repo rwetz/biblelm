@@ -59,21 +59,23 @@ import { loadGlassImage } from "@/lib/glassImage";
 import { GlassRegions } from "@/app/GlassRegions";
 import { nextScheme, SCHEMES, useScheme } from "@/app/scheme";
 import { useSubRosa, useSubRosaSync } from "@/app/subrosa";
+import { Contents } from "./Contents";
 import { READING_FACES, useStudy, type Page } from "@/store/study";
 
 
-// The sidebar's groups stand apart by space alone, unlabelled.
+// The pages with their icons: the folded sidebar's rail and the palette's
+// page commands (open, the sidebar is Contents.tsx, in parts).
 const NAV: SidebarNavSection<Page>[] = [
   {
     items: [
       { id: "home", label: "Home", icon: "home" },
       { id: "read", label: "Read", icon: "document" },
       { id: "search", label: "Search", icon: "search" },
+      { id: "daily", label: "Daily", icon: "calendar" },
+      { id: "notebooks", label: "Notebooks", icon: "note" },
       { id: "topics", label: "Topics", icon: "nodes" },
       { id: "atlas", label: "Atlas", icon: "map" },
       { id: "gallery", label: "Gallery", icon: "image" },
-      { id: "daily", label: "Daily", icon: "calendar" },
-      { id: "notebooks", label: "Notebooks", icon: "note" },
       { id: "library", label: "Library", icon: "library" },
       { id: "cabinet", label: "Sub Rosa", icon: "incognito" },
     ],
@@ -302,7 +304,12 @@ export default function App() {
       />
       <div className="nexis-shell-body flex min-h-0 flex-1">
         <div data-glass-region="side" className="relative flex shrink-0">
-          <SidebarNav sections={nav} value={page} onChange={go} label="BibleLM" collapsed={narrow || folded} />
+          {/* Open, the sidebar is a book's contents (Contents.tsx); folded, the kit's icon rail. */}
+          {narrow || folded ? (
+            <SidebarNav sections={nav} value={page} onChange={go} label="BibleLM" collapsed />
+          ) : (
+            <Contents value={page} onChange={go} shown={(p) => shown(p, showLab, subRosa)} label="BibleLM" />
+          )}
           {!(narrow || folded) && <SidebarOrnament />}
           {!(narrow || folded) && <SidebarArt />}
         </div>

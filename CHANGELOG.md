@@ -17,7 +17,7 @@ All notable changes to BibleLM. Format based on
 - The machine, everywhere, chosen side by side on `/compare.html`. Every drawing is search's own embeddings; nearness is drawn as clarity, never printed:
   - Three new Lab rooms, three.js loaded only when shown and dithered as the art is. The space of meaning: all 31,102 verses of the 66 books as a turning cloud, book names where their verses gather, a search lighting what it finds with lines from where your words land, any point clicked to read it and walk to its nearest, and a part of the Bible to light. The web of Scripture: the 1,189 chapters in a ring, the 1,800 strongest cross references arching over it; point at a book to light its references and see the books it is read with most. How a sentence becomes a place: your words cut into word pieces, read into 384 numbers, placed among the verses and their nearest found, and a bench for two sentences, how alike they are and the verses that walk from one to the other.
   - The Lab opens, as before, on its engraving turning every half minute, filling the window; under it a card for each room, each a small drawing of its own data, the space of meaning turning in its own.
-  - Home: under the plate, the verse of the day among the verses nearest it in meaning, as a turning constellation, each a way into the reader.
+  - Daily: under the Office, the verse of the day among the verses nearest it in meaning, as a turning constellation, each a way into the reader.
   - Search: over the results by meaning, the whole Bible as one band, darker where the verses found gather.
   - The verse panel: Near in meaning, six verses in full, each fainter than the one before.
   - Read: a red pilcrow where a chapter's subject turns most sharply, about one in twelve verses. Off by default; Settings, Reading, or the palette.
@@ -28,6 +28,11 @@ All notable changes to BibleLM. Format based on
 
 ### Changed
 
+- The sidebar reads as a book's contents, chosen side by side on `/compare.html`: four parts under rubric numerals (The Word, The day, Study, Shelves), each page in Garamond with a gloss on hover; the Lab and Settings stand apart in a row after them. Folded, it is the icon rail, in the same order.
+- The Bible codes room opens already searched: Genesis and Moby-Dick as two facing pages, each with its word standing in a column of letters and its count against chance as two bars. Pick a word from seven or type one; a slider sets how far apart its letters may be.
+- The Zipf's law room sets the thirty commonest words as large as they are used, with a box to find any word's place on the line and Moby-Dick's line beside Scripture's. The data builder now counts Moby-Dick's words (`moby-dick-words.json`).
+- Home is its plate again, filling the window; the verse of the day among its kin moved to Daily.
+- A search box with nothing typed in it draws no dots.
 - Heavy chapters, chosen side by side on John 1: the book's title is a masthead at the top left, larger, beside the evangelist's dithered mark; a chapter's lead picture (its painting, else its first plate) is set in the text, in the middle of two columns with the text round it where there is room, else after its verse, and its other pictures follow their verses; paintings dissolve on all four sides; a Gospel's portrait closes its first chapter at the bottom right, its last verses wrapping round it; the two columns round a centred picture are balanced by measured height.
 - Two columns are the default, and are turned on once for settings saved before; the button is drawn as a page in two columns of text rather than a sidebar.
 - Home's search box keeps its typing haze inside its rounded ends.

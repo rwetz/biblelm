@@ -8,11 +8,10 @@ import { useCatalog } from "@/lib/hooks";
 import { useStudy } from "@/store/study";
 import { useQueryReading } from "@/features/search/JevReading";
 import { SearchField } from "@/glass/HomeSearch";
-import { DayKin } from "./DayKin";
 
 // A year of well-loved verses, one a day (the list is references only; the
-// words come from whichever translation you read). Home shows it under the
-// plate, among its kin (DayKin); the sidebar's plate follows it (SidebarArt).
+// words come from whichever translation you read). Daily shows it among its
+// kin (DayKin); the sidebar's plate follows it (SidebarArt).
 const DAILY = [
   "Gen.1.1", "Ps.23.1", "Ps.46.10", "Ps.119.105", "Ps.139.14", "Prov.3.5", "Isa.40.31", "Isa.41.10", "Isa.53.5",
   "Jer.29.11", "Lam.3.22", "Mic.6.8", "Matt.5.9", "Matt.6.33", "Matt.11.28", "Matt.28.20", "Mark.10.27", "Luke.1.37",
@@ -77,7 +76,6 @@ export function HomeView() {
           <p className="mt-2 h-4 w-full max-w-xl text-right font-garamond text-xs italic text-muted-foreground">{hero && heroArt(hero).credit}</p>
         </div>
       </DitherHero>
-      <DayKin verse={verseOfTheDay()} />
     </div>
   );
 }

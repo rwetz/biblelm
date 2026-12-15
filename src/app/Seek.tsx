@@ -46,7 +46,6 @@ export function Seek({ kind, over = false }: { kind: SeekKind; over?: boolean })
     const measure = document.createElement("canvas").getContext("2d");
     let w = 0, h = 0, cols = 0, rows = 0, ink = "currentColor";
     let CELL = 2, FULL = 28;
-    let focused = document.activeElement === input;
     let shown = 0; // the line or tide as drawn, easing toward its target
     let sparks: Spark[] = [];
     let rings: Ring[] = [];
@@ -66,7 +65,8 @@ export function Seek({ kind, over = false }: { kind: SeekKind; over?: boolean })
       ink = getComputedStyle(canvas).color;
       kick();
     };
-    const target = () => (input.value ? Math.max(0.08, Math.min(1, input.value.length / FULL)) : focused ? 0.06 : 0);
+    // Nothing typed, nothing drawn: a seed of dots in an empty box read as a speck of dirt at its edge.
+  const target = () => (input.value ? Math.max(0.08, Math.min(1, input.value.length / FULL)) : 0);
     const caret = () => {
       const style = getComputedStyle(input);
       const upTo = input.value.slice(0, input.selectionStart ?? input.value.length);
@@ -160,11 +160,9 @@ export function Seek({ kind, over = false }: { kind: SeekKind; over?: boolean })
       kick();
     };
     const focus = () => {
-      focused = true;
       kick();
     };
     const blur = () => {
-      focused = false;
       kick();
     };
 

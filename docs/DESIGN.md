@@ -101,6 +101,13 @@ Optional: a faint paper texture (noise at 3% opacity) on Vellum only.
 > rail without its art (`useNarrow` in App.tsx) and the title-bar search
 > narrows.
 
+> **As built (the Lab's lessons round):** open, the sidebar is a book's
+> contents (`src/app/Contents.tsx`), not the kit's `SidebarNav`: four parts
+> under rubric numerals, pages in Garamond with a gloss on hover, no icons,
+> and the Lab and Settings as a row of tools after the parts (not pinned to
+> the foot, so the ornament and vignette keep the room below). Folded it is
+> the kit's icon rail, in the same order, as a contents list cannot fold.
+
 > **As built (November polish):** when the verse panel floats, its top starts
 > below the toolbar so translation and chapter controls remain reachable.
 > The Gallery description is below the hero, on clear paper. Theme transition

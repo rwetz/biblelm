@@ -4,6 +4,8 @@
 // verses near in meaning from the first lesson to the Gospel (Thread.tsx).
 
 import { now } from "@/lib/clock";
+import { DayKin } from "@/features/home/DayKin";
+import { verseOfTheDay } from "@/features/home/HomeView";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Icon, SectionLabel, Spinner, cn } from "@nexis/design";
 import { DitherHero, usePaintings } from "@/art/Art";
@@ -58,6 +60,8 @@ export function DailyView() {
           <Office lect={lect} />
         </div>
       </DitherHero>
+      {/* The verse of the day among the verses nearest it in meaning (moved here from Home, which keeps its plate whole). */}
+      <DayKin verse={verseOfTheDay()} />
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-(--gutter) pb-20 pt-6 md:grid-cols-[1fr_18rem]">
         <div className="space-y-10">
           <Thread readings={readings} t={t} />

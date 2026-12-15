@@ -44,6 +44,7 @@ node scripts/data/check-semantic.mjs "your query"   # spot-check the index
 | `data/interlinear/<Book>.json` | interlinear | Every Hebrew (TAHOT, Leningrad Codex) and Greek (TAGNT, NA28 base text) word with transliteration, gloss, Strong's and grammar, keyed by KJV verse; 442,193 words, 26 MB |
 | `data/lectionary.json` | daily | The 1979 Book of Common Prayer's Daily Office Lectionary (public domain; JSON by Reuben Lillie, MIT): both years and the holy days |
 | `data/moby-dick.txt` | daily | Moby-Dick's letters only (Gutenberg, public domain): the control text for the Bible-codes lesson |
+| `data/moby-dick-words.json` | daily | Moby-Dick's words counted, commonest first: its line beside Scripture's in the Zipf's law lesson |
 | `data/communities.json` | graph | 347 communities in the cross-reference graph (Louvain at resolution 12, split into connected parts as Leiden requires), each with its central verses and the readers' topic that best covers it |
 | `data/allusions.json` | graph | 536 New Testament verses that quote the Old word for word (KJV), found by Smith-Waterman alignment seeded by rare shared three-word runs |
 | `art/paintings/*.jpg`, `paintings.json` | art/paintings | 36 paintings and etchings (Caravaggio, Rembrandt, Honthorst, de La Tour, John Martin) at 2000 px and 520 px, as painted: resized only. Each records whether it is in colour, how dark it is and where its light falls |

@@ -10,7 +10,8 @@
 //   Moby-Dick (Project Gutenberg #2701, public domain): the novel McKay and
 //   colleagues searched for "codes" to show Genesis is not special (IDEAS.md).
 //
-// Outputs (public/data): lectionary.json, moby-dick.txt (letters only).
+// Outputs (public/data): lectionary.json, moby-dick.txt (letters only),
+// moby-dick-words.json (its words counted, commonest first).
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -61,6 +62,12 @@ async function moby() {
   const p = join(ensureDir(OUT), "moby-dick.txt");
   writeFileSync(p, letters);
   console.log(`  moby-dick ${letters.length} letters ${kb(p)}`);
+  // Its words counted, commonest first, for Zipf's law beside the KJV's.
+  const counts = new Map();
+  for (const w of body.toLowerCase().replace(/[‘’]/g, "'").match(/[a-z]+(?:'[a-z]+)?/g) ?? []) counts.set(w, (counts.get(w) ?? 0) + 1);
+  const ranked = [...counts].sort((x, y) => y[1] - x[1]);
+  const q = writeJson("moby-dick-words.json", ranked);
+  console.log(`  moby-dick ${ranked.length} different words ${kb(q)}`);
 }
 
 console.log("daily");
