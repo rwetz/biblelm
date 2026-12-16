@@ -18,7 +18,7 @@ import { paintingUrl, plateUrl } from "@/lib/art";
 import { loadBestiary, loadSeals, rankLine, type Seal, type Spirit } from "@/lib/bestiary";
 import { formatRef } from "@/lib/canon";
 import { isoDay, now, shiftDay } from "@/lib/clock";
-import { churchDay, loadLectionary, officeFor } from "@/lib/lectionary";
+import { romanDay } from "@/lib/liturgy";
 import { omenOfTheDay, spiritOfTheDay } from "@/lib/omen";
 import { useStudy } from "@/store/study";
 import { ordinal, SealMark } from "@/features/cabinet/Bestiary";
@@ -47,14 +47,7 @@ export function DevTools() {
 function TheDay() {
   const { devDate, set, go } = useStudy();
   const day = devDate ?? isoDay(new Date());
-  const [label, setLabel] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    loadLectionary().then((l) => live && setLabel(churchDay(officeFor(l, now()).label)), () => {});
-    return () => {
-      live = false;
-    };
-  }, [devDate]);
+  const label = useMemo(() => romanDay(now()).name, [devDate]); // eslint-disable-line react-hooks/exhaustive-deps
   const omen = omenOfTheDay(now());
   const move = (n: number) => set({ devDate: shiftDay(day, n) });
   return (

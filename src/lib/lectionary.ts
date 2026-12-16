@@ -5,7 +5,8 @@
 
 import { now } from "./clock";
 import { getBinary } from "./bible";
-import { easterSunday, type Passage } from "./art";
+import { type Passage } from "./art";
+import { adventSunday, easterSunday, romanDay } from "./liturgy";
 import { parseRef, type Ref } from "./canon";
 
 export interface OfficeDay {
@@ -37,12 +38,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const dayNo = (d: Date) => Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86_400_000);
 const fromNo = (n: number) => new Date(n * 86_400_000);
 
-/** The First Sunday of Advent of year y. */
-export function adventSunday(y: number): Date {
-  const xmas = new Date(y, 11, 25);
-  const dow = xmas.getDay();
-  return new Date(y, 11, 25 - (dow === 0 ? 28 : 21 + dow));
-}
+export { adventSunday };
 
 /**
  * The Office for a date: which of the two years, the season's entry for the
@@ -136,12 +132,19 @@ export function lessonSpan(label: string): Passage | null {
   return { book: start.book, from: { chapter: start.chapter, verse: start.verse }, to };
 }
 
-/** Everything the Office reads on a day: the lessons first, then the psalms, morning and evening. */
+/**
+ * Everything read on a day: on the Roman calendar's major days the Mass
+ * readings first (src/lib/liturgy.ts), then the Office's lessons, then its
+ * psalms, morning and evening.
+ */
 export function readingsFor(l: Lectionary, date = now()): Passage[] {
   const { day, holy } = officeFor(l, date);
+  const mass = (romanDay(date).readings ?? []).flatMap((r) => [r.first, r.second, r.gospel]).filter((x): x is string => !!x);
   const e = holy ?? day;
-  if (!e) return [];
-  const labels = [...Object.values(e.lessons), ...Object.values(e.evening ?? {}), ...[...e.psalms.morning, ...e.psalms.evening].map((p) => `Ps ${p}`)];
+  const labels = [
+    ...mass,
+    ...(!e ? [] : [...Object.values(e.lessons), ...Object.values(e.evening ?? {}), ...[...e.psalms.morning, ...e.psalms.evening].map((p) => `Ps ${p}`)]),
+  ];
   return labels.map(lessonSpan).filter((p): p is Passage => !!p);
 }
 

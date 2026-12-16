@@ -205,6 +205,7 @@ At the time Sub Rosa shipped, Axon text support was still awaiting a published r
 - [x] The Library: catechisms, confessions and theology by tradition, browsed, installed and read on their own page (STUDY.md, DATA.md)
 - [ ] Pin and provision a published Axon release in the desktop app
 - [x] The machine, everywhere: the space of meaning drawn in every part of the app and three new Lab rooms, chosen side by side on `/compare.html` (ML.md, As built: the space of meaning)
+- [x] The Catholic church year: the Roman calendar's seasons, Sundays, solemnities, feasts and holy days of obligation, the Advent wreath, the O Antiphons, the Mass readings of the major days, and feast art and seasonal verses (STUDY.md, The church year)
 
 ## What changed from the plan
 

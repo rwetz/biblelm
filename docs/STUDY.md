@@ -204,6 +204,46 @@ dialog handles printing and PDF saving. See [the sheet specification](STUDY-SHEE
 > - **Gallery** and **Look**: every picture in Bible order; Look shows one
 >   picture full window beside its passage ("look, read, look again").
 
+## The church year
+
+> **As built:** the app's church year is the Roman (Catholic) calendar as kept
+> in the United States (`romanDay` in `src/lib/liturgy.ts`), all of it rules:
+>
+> - **Seasons and days.** Advent from the fourth Sunday before Christmas;
+>   Christmas Time to the Baptism of the Lord (Epiphany on the Sunday from 2
+>   to 8 January, the Baptism the Sunday after, or the Monday when Epiphany is
+>   the 7th or 8th); Ordinary Time counted from the Baptism and, after
+>   Pentecost, back from Christ the King as the 34th week; Lent from Ash
+>   Wednesday; the Triduum; Easter Time to Pentecost, with the Ascension on
+>   the Seventh Sunday of Easter. Sundays follow the A, B, C cycle.
+> - **Feasts.** The major days only: the solemnities and feasts of the General
+>   Roman Calendar and the US feast of Our Lady of Guadalupe, no memorials.
+>   Sundays of Advent, Lent and Easter, Holy Week, the Easter octave and the
+>   Lord's solemnities outrank them; a solemnity or a feast of the Lord takes
+>   an ordinary Sunday, another feast does not. Transfers: the Immaculate
+>   Conception off a Sunday to the Monday, Saint Joseph out of Holy Week to the
+>   Saturday before Palm Sunday, the Annunciation out of Holy Week and the
+>   octave to the Monday after Divine Mercy Sunday, a fixed solemnity on the
+>   Sacred Heart to the day before. Holy days of obligation by US rule (1
+>   January, 15 August and 1 November not on a Saturday or Monday).
+> - **Mass readings** on the major days and the Sundays of Advent are
+>   references from the Lectionary's table, typed in by hand and numbered as
+>   the King James Version numbers them; the words come from the translation
+>   you read. `readingsFor` puts them before the Office's, so the day's
+>   painting and Thread start from them.
+> - **Daily** opens on the day (season, colour, cycle, obligation); in Advent
+>   with an engraved wreath (`src/art/Wreath.tsx`, the rose candle hatched,
+>   since art never takes the accent), from 17 to 23 December with the O
+>   Antiphon (the Latin is ancient, the English a plain rendering made for
+>   BibleLM, labelled so) and its verses.
+> - **Art and the verse of the day.** A feast's plate leads Home
+>   (`seasonalHero`; eleven feast heroes were added to `scripts/art/heroes.mjs`)
+>   and a feast's painting leads Daily. In Advent, Christmas Time, Lent, the
+>   Triduum and Easter Time the verse of the day comes from that season's list
+>   (`SEASON_VERSES` in HomeView.tsx: his coming, birth, death, rising).
+> - **The Daily Office** stays the 1979 Book of Common Prayer's, labelled as
+>   such; only the day's name changed calendars.
+
 ## The Library
 
 > **As built:** not in the original plan. Catechisms, confessions and theology

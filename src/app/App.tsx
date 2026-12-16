@@ -48,7 +48,8 @@ import { CURIOS } from "@/lib/dossiers";
 import { Look } from "@/features/look/Look";
 import { ViewBoundary } from "./ViewBoundary";
 import type { LabPlace } from "@/features/lab/LabView";
-import { churchDay, loadLectionary, officeFor, readingsFor } from "@/lib/lectionary";
+import { loadLectionary, readingsFor } from "@/lib/lectionary";
+import { romanDay } from "@/lib/liturgy";
 import { SETTINGS, SHELF_WORDS } from "@/features/settings/sections";
 import { useNotebooks } from "@/store/notebooks";
 import { loadPaintings, loadRosePaintings, paintingForDay, paintingUrl, type Painting } from "@/lib/art";
@@ -379,25 +380,23 @@ function ModeToggle() {
 
 
 /**
- * Where today falls in the church year (the Daily Office's calendar, which
- * the Home plate follows too), opening Daily. Nothing until the calendar loads.
+ * Where today falls in the church year (the Roman calendar, src/lib/liturgy.ts,
+ * which the Home plate follows too), opening Daily.
  */
 function ChurchDay() {
   const go = useStudy((s) => s.go);
-  const day = useStudy((s) => (s.devMode ? s.devDate : null));
-  const [label, setLabel] = useState<string | null>(null);
+  const pretend = useStudy((s) => (s.devMode ? s.devDate : null));
+  const [day, setDay] = useState(() => romanDay());
   useEffect(() => {
-    let live = true;
-    const read = () => loadLectionary().then((l) => live && setLabel(churchDay(officeFor(l).label)), () => {});
-    read();
+    setDay(romanDay());
     // Past midnight the day turns over; look again each hour.
-    const timer = setInterval(read, 3_600_000);
-    return () => { live = false; clearInterval(timer); };
-  }, [day]);
-  if (!label) return null;
+    const timer = setInterval(() => setDay(romanDay()), 3_600_000);
+    return () => clearInterval(timer);
+  }, [pretend]);
   return (
     <button type="button" onClick={() => go("daily")} title="Today in the church year: open Daily" className="rounded px-1 hover:bg-muted/60">
-      <StatusItem icon="calendar">{label}</StatusItem>
+      {/* The shorter of its names: "Gaudete Sunday", "Christmas", "Good Friday". */}
+      <StatusItem icon="calendar">{day.also && day.also.length < day.name.length ? day.also : day.name}</StatusItem>
     </button>
   );
 }

@@ -157,6 +157,13 @@ illustrated study Bibles.
 > 83 days a year; on the rest the church-year choice stands. The shell's
 > glass backdrop still turns by the church year alone.
 
+> **As built (the Roman calendar):** Home's hero and Daily's painting now ask
+> `romanDay` (src/lib/liturgy.ts) first: a feast's own Doré plate (the Magi
+> at Epiphany, the Last Supper on Holy Thursday, the Crucifixion on Good
+> Friday, the Crowned Virgin at the Assumption) or painting (the Baptism,
+> Thomas on Divine Mercy Sunday, the Three Crosses), else the season's plate
+> as before. Eleven heroes were added for them in `scripts/art/heroes.mjs`.
+
 > **As built (heroes, revisited):** Doré heroes went back to being dithered
 > whole (`Dither`, Atkinson unless the hero names Bayer or blue noise), at a
 > finer 1.5 px dot: the full one-bit look reads better on the engravings than

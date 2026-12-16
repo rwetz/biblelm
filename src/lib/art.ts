@@ -7,6 +7,7 @@
 
 import { now } from "./clock";
 import { BOOKS, type Ref } from "./canon";
+import { easterSunday, romanDay } from "./liturgy";
 
 export interface PlateImage {
   file: string;
@@ -211,38 +212,23 @@ export const plateNumber =(all: Plate[], n: number) => all.find((p) => p.n === n
  */
 export const localDay = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 
-/** Tier 1: which hero to show on Home, following the church year. */
+/** The plate each season falls back to when its day has none of its own (or it is not built). */
+const SEASON_PLATES = { Advent: "dore-193", Christmas: "dore-194", Lent: "dore-196", Triduum: "dore-196", Easter: "dore-182", "Ordinary Time": "dore-001" } as const;
+
+/**
+ * Tier 1: which hero to show on Home, following the Roman calendar
+ * (src/lib/liturgy.ts): a feast's own plate (the Magi at Epiphany, the
+ * Crucifixion on Good Friday), else its season's (the Annunciation in Advent,
+ * the Nativity at Christmas, the Temptation in Lent, the Resurrection at
+ * Easter, the Creation of Light in Ordinary Time).
+ */
 export function seasonalHero(heroesList: Hero[], date = now()): Hero | undefined {
-  const by = (plate: string) => heroesList.find((h) => h.plate === plate);
-  const y = date.getFullYear();
-  const easter = easterSunday(y);
-  const day = localDay;
-  const t = day(date);
-  const christmas = day(new Date(y, 11, 25));
-  const xmasDow = new Date(y, 11, 25).getDay();
-  const advent = christmas - (xmasDow === 0 ? 28 : 21 + xmasDow); // fourth Sunday before Christmas
-  const ashWednesday = day(easter) - 46;
-  const pentecost = day(easter) + 49;
-  const pick =
-    t >= advent && t < christmas ? "dore-193" // The Annunciation
-    : t >= christmas || t <= day(new Date(y, 0, 6)) ? "dore-194" // The Nativity
-    : t >= ashWednesday && t < day(easter) ? "dore-196" // The Temptation of Jesus
-    : t >= day(easter) && t < pentecost ? "dore-182" // The Resurrection
-    : t >= pentecost && t < pentecost + 7 ? "dore-224" // The Descent of the Spirit
-    : "dore-001"; // The Creation of Light
-  return by(pick) ?? heroesList[0];
+  const by = (plate: string | undefined) => (plate ? heroesList.find((h) => h.plate === plate) : undefined);
+  const day = romanDay(date);
+  return by(day.plate) ?? by(SEASON_PLATES[day.season]) ?? heroesList[0];
 }
 
-/** Anonymous Gregorian algorithm (Meeus/Jones/Butcher). */
-export function easterSunday(y: number): Date {
-  const a = y % 19, b = Math.floor(y / 100), c = y % 100;
-  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
-  const m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const month = Math.floor((h + l - 7 * m + 114) / 31), dayOfMonth = ((h + l - 7 * m + 114) % 31) + 1;
-  return new Date(y, month - 1, dayOfMonth);
-}
+export { easterSunday };
 
 // ── Paintings (scripts/art/paintings.mjs) ───────────────────────────────
 
@@ -335,7 +321,11 @@ export function paintingForDay(all: Painting[], date = now(), readings: readonly
   // Under the rose (its paintings are loaded): no church year, one of its own each day.
   const rose = all.filter((p) => p.rose);
   if (rose.length) return rose[((t % rose.length) + rose.length) % rose.length];
-  // In the order the Office reads them, so the first lesson's picture leads.
+  // A feast with a painting of its own shows it (the Baptism, Thomas's Sunday, Good Friday).
+  const feast = romanDay(date).painting;
+  const own = feast ? all.find((p) => p.id === feast) : undefined;
+  if (own) return own;
+  // In the order the day reads them, so the first lesson's picture leads.
   const read = readings.flatMap((r) => all.filter((p) => inPassage(p.ref, r)));
   if (read.length) return read[0];
   const easter = day(easterSunday(y));

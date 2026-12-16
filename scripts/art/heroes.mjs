@@ -39,6 +39,18 @@ const HEROES = [
   { plate: "dore-236", title: "St. John at Patmos", algo: "blue" },
   { plate: "dore-241", title: "The New Jerusalem", algo: "atkinson" },
   { plate: "dore-097", title: "Elijah Taken Up in a Chariot of Fire", algo: "atkinson" },
+  // The feasts of the Roman calendar (src/lib/liturgy.ts).
+  { plate: "dore-161", title: "The Wise Men Guided by the Star", algo: "atkinson" }, // Epiphany
+  { plate: "dore-162", title: "The Flight Into Egypt", algo: "atkinson" }, // the Holy Family, the Innocents
+  { plate: "dore-170", title: "The Transfiguration", algo: "atkinson" },
+  { plate: "dore-172", title: "Entry of Jesus Into Jerusalem", algo: "atkinson" }, // Palm Sunday
+  { plate: "dore-174", title: "Jesus Praying in the Garden", algo: "atkinson" }, // Holy Week
+  { plate: "dore-179", title: "The Descent From the Cross", algo: "atkinson" }, // Holy Saturday
+  { plate: "dore-184", title: "The Baptism of Jesus", algo: "atkinson" },
+  { plate: "dore-189", title: "The Last Supper", algo: "atkinson" }, // Holy Thursday, Corpus Christi
+  { plate: "dore-192", title: "The Ascension", algo: "atkinson" },
+  { plate: "dore-210", title: "The Crucifixion", algo: "atkinson" }, // Good Friday, the Holy Cross
+  { plate: "dore-238", title: "The Crowned Virgin: A Vision of John", algo: "atkinson" }, // the Assumption
 ];
 
 const WIDTH = 720; // drawn at 2x with pixelated scaling: chunky, deliberate dots

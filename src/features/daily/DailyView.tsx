@@ -1,5 +1,6 @@
-// Daily: the habits of a reading life in one place. The Daily Office for
-// today (1979 Book of Common Prayer), a painting to look at, the plans you
+// Daily: the habits of a reading life in one place. Where today falls in the
+// Roman calendar (the wreath in Advent, the O Antiphons, the Mass readings of
+// the major days), the Daily Office for today (1979 Book of Common Prayer), a painting to look at, the plans you
 // follow, the verses you are learning by heart (FSRS), and a thread of
 // verses near in meaning from the first lesson to the Gospel (Thread.tsx).
 
@@ -14,6 +15,8 @@ import type { Translation } from "@/lib/bible";
 import { formatRef, parseOsis, type Ref } from "@/lib/canon";
 import { isDue, preview, type Card, type Grade } from "@/lib/fsrs";
 import { lessonRef, loadLectionary, officeFor, psalmRef, readingsFor, type Lectionary } from "@/lib/lectionary";
+import { adventWreath, oAntiphon, romanDay, type Readings, type Season } from "@/lib/liturgy";
+import { AdventWreath } from "@/art/Wreath";
 import { OfficeList, type OfficePart } from "@/glass/OfficeParts";
 import { PLANS, planDay, planDays, portionLabel, todayISO } from "@/lib/plans";
 import { useTranslation } from "@/lib/hooks";
@@ -42,7 +45,7 @@ export function DailyView() {
     () => (painting ? paintingForDay(paintings.filter((p) => p.colour && p.id !== painting.id), now(), readings) ?? painting : undefined),
     [painting, paintings, readings],
   );
-  const office = lect ? officeFor(lect) : null;
+  const roman = romanDay();
   const date = now().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -53,7 +56,7 @@ export function DailyView() {
           <h1 className="flex items-center gap-3 font-blackletter text-5xl"><PageMark page="daily" />Daily</h1>
           <p className="mt-1 font-garamond text-lg italic text-muted-foreground">
             {date}
-            {office?.label ? ` · ${office.label}` : ""}
+            {` · ${roman.name}`}
           </p>
           </div>
           {/* The day's psalms and lessons on one pane of glass over the painting, a line each. */}
@@ -64,6 +67,7 @@ export function DailyView() {
       <DayKin verse={verseOfTheDay()} />
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-(--gutter) pb-20 pt-6 md:grid-cols-[1fr_18rem]">
         <div className="space-y-10">
+          <ChurchYear />
           <Thread readings={readings} t={t} />
           <Plans t={t} />
           <ByHeart t={t} />
@@ -112,6 +116,96 @@ function Office({ lect }: { lect: Lectionary | null | undefined }) {
       }
       foot="From the Daily Office Lectionary of the 1979 Book of Common Prayer."
     />
+  );
+}
+
+const SEASON_LINE: Record<Season, string> = {
+  Advent: "Advent",
+  Christmas: "Christmas Time",
+  Lent: "Lent",
+  Triduum: "The Paschal Triduum",
+  Easter: "Easter Time",
+  "Ordinary Time": "Ordinary Time",
+};
+const PARTS: [keyof Readings, string][] = [["first", "First reading"], ["psalm", "Psalm"], ["second", "Second reading"], ["gospel", "Gospel"]];
+
+/**
+ * The day in the Roman calendar (src/lib/liturgy.ts): its name, season and
+ * colour, whether it is a holy day of obligation; in Advent the wreath and
+ * the days left to Christmas, from the 17th the day's O Antiphon; on the
+ * major days the Mass readings, each a way into Read.
+ */
+function ChurchYear() {
+  const read = useStudy((s) => s.read);
+  const day = romanDay();
+  const wreath = adventWreath();
+  const antiphon = oAntiphon();
+  const open = (label: string) => {
+    const r = lessonRef(label);
+    if (r) read(r, { select: !!r.verse });
+  };
+  const days = wreath && !wreath.christ ? wreath.daysToChristmas : 0;
+  return (
+    <section className="flex flex-wrap items-start gap-x-8 gap-y-4">
+      {wreath && <AdventWreath lit={wreath.lit} christ={wreath.christ} className="w-56 shrink-0 sm:w-64" />}
+      <div className="min-w-0 flex-1 basis-72">
+        <SectionLabel>
+          {SEASON_LINE[day.season]} · {day.colour}
+          {day.season !== "Ordinary Time" || day.rank !== "weekday" ? ` · Year ${day.cycle}` : ""}
+        </SectionLabel>
+        <h2 className="mt-1 font-garamond text-3xl leading-tight">{day.name}</h2>
+        {day.also && <p className="font-garamond text-lg italic text-muted-foreground">{day.also}</p>}
+        {(days > 0 || day.obligation) && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {days > 0 && (days === 1 ? "Christmas Eve: Christmas is tomorrow." : `${days} days to Christmas.`)}
+            {days > 0 && day.obligation && " "}
+            {day.obligation && "A holy day of obligation."}
+          </p>
+        )}
+        {antiphon && (
+          <figure className="mt-4 border-l border-border pl-4">
+            <p className="font-blackletter text-2xl">{antiphon.latin}</p>
+            <blockquote className="mt-1 font-garamond text-lg italic leading-snug">{antiphon.text}</blockquote>
+            <figcaption className="mt-2 flex flex-wrap gap-x-3 text-sm">
+              <span className="text-muted-foreground">The O Antiphon for today, from the Latin. From</span>
+              {antiphon.refs.map((r) => (
+                <button key={r} type="button" onClick={() => open(r)} className="font-garamond underline-offset-4 hover:underline">{r}</button>
+              ))}
+            </figcaption>
+          </figure>
+        )}
+        {day.readings && (
+          <div className="mt-4 space-y-3">
+            {day.readings.length > 1
+              ? // Several Masses (Christmas): one line each, first reading to Gospel.
+                day.readings.map((m, i) => (
+                  <div key={i} className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="w-28 shrink-0 font-garamond text-sm italic text-muted-foreground">{m.mass}</span>
+                    {PARTS.filter(([k]) => m[k]).map(([k, name]) => (
+                      <button key={k} type="button" title={name} onClick={() => open(m[k]!)} className="font-garamond text-lg underline-offset-4 hover:underline">{m[k]}</button>
+                    ))}
+                  </div>
+                ))
+              : day.readings.map((m, i) => (
+                  <div key={i}>
+                    <p className="font-garamond text-sm italic text-muted-foreground">{m.mass ?? "At Mass"}</p>
+                    <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
+                      {PARTS.filter(([k]) => m[k]).map(([k, name]) => (
+                        <div key={k} className="contents">
+                          <dt className="text-sm text-muted-foreground">{name}</dt>
+                          <dd>
+                            <button type="button" onClick={() => open(m[k]!)} className="font-garamond text-lg underline-offset-4 hover:underline">{m[k]}</button>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))}
+            <p className="text-caption text-muted-foreground">References from the Roman Lectionary's table of readings, numbered as in the King James Version.</p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
