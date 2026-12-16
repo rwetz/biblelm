@@ -159,3 +159,24 @@ body {
     scrollbar-color: var(--accent) var(--bg);
   }
 }
+
+/* The art row: the open picture comes through its dots and leaves the same
+   way (keyframes made in Gallery.tsx). Slices drift as the choice moves. */
+.art-frame {
+  transition: transform 1100ms var(--ease-settle);
+}
+.art-in {
+  -webkit-mask-size: 16px 16px;
+  mask-size: 16px 16px;
+  animation: art-in 900ms 140ms both;
+}
+.art-out {
+  -webkit-mask-size: 16px 16px;
+  mask-size: 16px 16px;
+  animation: art-out 650ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-frame { transition: none; }
+  .art-in { animation: none; }
+  .art-out { animation: none; visibility: hidden; }
+}

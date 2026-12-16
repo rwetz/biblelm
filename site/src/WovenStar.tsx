@@ -4,9 +4,12 @@
 // ║  2026                                ║
 // ╚══════════════════════════════════════╝
 
-// The app's mark made solid: seven flat bands woven into a {7/2} star, each
-// rising a little from one end to the other so every crossing goes over then
-// under. three.js draws it a few dozen dots across into a render target and a
+// The app's mark made solid: one flat ribbon drawn round the {7/2} star, as
+// the woven heptagram is. Each stretch rises then dips between its points, so
+// it goes over the first band it crosses and under the next. The ribbon has
+// bright edges and a dotted middle, and a black margin either side that the
+// post pass leaves empty: where one band passes over another it cuts the gap
+// the drawn mark has. three.js draws it a few dozen dots across into a render target and a
 // shader prints that through an 8 by 8 Bayer screen in the accent, so it is
 // the same ordered dot as the rest of the page. It turns slowly and turns
 // further as the page scrolls. Stopped off screen; one still frame when motion
@@ -32,6 +35,14 @@ void main() {
   vec4 c = texture2D(tScene, vUv);
   if (c.a < 0.5) discard;
   float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+  // The black margin round each band: the gap where one band crosses another.
+  if (lum < 0.006) discard;
+  // Edges are tagged half-green: printed near solid, as the drawn mark's are.
+  if (c.g < c.r * 0.75) {
+    if (0.86 + 0.14 * smoothstep(0.0, 0.5, c.r) < bayer8(gl_FragCoord.xy)) discard;
+    gl_FragColor = vec4(uInk, 1.0);
+    return;
+  }
   // Never quite empty inside the shape, so the shadowed side still reads.
   lum = 0.1 + 0.9 * smoothstep(0.0, 1.1, lum);
   if (lum < bayer8(gl_FragCoord.xy)) discard;
@@ -39,7 +50,84 @@ void main() {
 }
 `;
 
-export function WovenStar({ className = "", dot = 3 }: { className?: string; dot?: number }) {
+type Three = typeof import("three");
+
+/**
+ * The woven ribbon as one mesh. Across its width: margin, edge, middle, edge,
+ * margin, each a flat-coloured strip. Edge and middle are a closed slab with
+ * walls; the margins are thin sheets at the slab's centre, black, seen from
+ * either side.
+ */
+function ribbon(THREE: Three) {
+  const R = 1, W = 0.22, EDGE = 0.036, GAP = 0.045, T = 0.045, RISE = 0.1, N = 40;
+  const vx = Array.from({ length: 7 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 7;
+    return [R * Math.cos(a), R * Math.sin(a)] as const;
+  });
+  // The path visits every second point: 0, 2, 4, 6, 1, 3, 5.
+  const pts: { x: number; y: number; z: number; mx: number; my: number }[] = [];
+  for (let e = 0; e < 7; e++) {
+    const [ax, ay] = vx[(e * 2) % 7], [bx, by] = vx[(e * 2 + 2) % 7];
+    for (let s = 0; s < N; s++) {
+      const t = s / N;
+      // Over at the first crossing (t near .3), under at the second (near .7).
+      pts.push({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t, z: RISE * Math.sin(2 * Math.PI * t), mx: 0, my: 0 });
+    }
+  }
+  // Offset direction at each point, mitred at the star's points.
+  const L = pts.length;
+  const normal = (a: (typeof pts)[0], b: (typeof pts)[0]) => {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    return [-dy / d, dx / d];
+  };
+  for (let i = 0; i < L; i++) {
+    const [n1x, n1y] = normal(pts[(i - 1 + L) % L], pts[i]);
+    const [n2x, n2y] = normal(pts[i], pts[(i + 1) % L]);
+    let mx = n1x + n2x, my = n1y + n2y;
+    const m = Math.hypot(mx, my);
+    mx /= m;
+    my /= m;
+    const k = 1 / (mx * n1x + my * n1y);
+    pts[i].mx = mx * k;
+    pts[i].my = my * k;
+  }
+
+  const pos: number[] = [], col: number[] = [];
+  const at = (i: number, off: number, dz: number) => {
+    const p = pts[i % L];
+    return [p.x + p.mx * off, p.y + p.my * off, p.z + dz];
+  };
+  // A face's colour: grey for the middle and walls, black for the margin,
+  // and for an edge white with the green halved, which the post pass reads as
+  // "print solid" whatever the light.
+  const quad = (a: number[], b: number[], c: number[], d: number[], v: number) => {
+    pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (let k = 0; k < 6; k++) col.push(v < 0 ? 1 : v, v < 0 ? 0.5 : v, v < 0 ? 1 : v);
+  };
+  const h = W / 2;
+  const faces: [number, number, number][] = [
+    [-h, -h + EDGE, -1],
+    [-h + EDGE, h - EDGE, 0.6],
+    [h - EDGE, h, -1],
+  ];
+  for (let i = 0; i < L; i++) {
+    const j = i + 1;
+    for (const [o0, o1, v] of faces) {
+      quad(at(i, o0, T / 2), at(i, o1, T / 2), at(j, o1, T / 2), at(j, o0, T / 2), v);
+      quad(at(i, o1, -T / 2), at(i, o0, -T / 2), at(j, o0, -T / 2), at(j, o1, -T / 2), v);
+    }
+    for (const o of [-h, h]) quad(at(i, o, -T / 2), at(i, o, T / 2), at(j, o, T / 2), at(j, o, -T / 2), -1);
+    quad(at(i, -h - GAP, 0), at(i, -h, 0), at(j, -h, 0), at(j, -h - GAP, 0), 0);
+    quad(at(i, h, 0), at(i, h + GAP, 0), at(j, h + GAP, 0), at(j, h, 0), 0);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+export function WovenStar({ className = "", dot = 2 }: { className?: string; dot?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const still = useStill();
   const { theme } = useTheme();
@@ -74,28 +162,12 @@ export function WovenStar({ className = "", dot = 3 }: { className?: string; dot
       renderer.setClearColor(0x000000, 0);
       renderer.setPixelRatio(1);
 
-      // Seven bands, vertex i to vertex i + 2 of a heptagon.
       const scene = new THREE.Scene();
-      const R = 1;
-      const pts = Array.from({ length: 7 }, (_, i) => {
-        const a = -Math.PI / 2 + (i * 2 * Math.PI) / 7;
-        return new THREE.Vector3(R * Math.cos(a), R * Math.sin(a), 0);
-      });
-      const W = 0.17, T = 0.07;
-      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.15, flatShading: true });
-      const star = new THREE.Group();
-      for (let i = 0; i < 7; i++) {
-        const a = pts[i], b = pts[(i + 2) % 7];
-        const len = a.distanceTo(b) + W * 1.1;
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(len, W, T), mat);
-        bar.position.copy(a).add(b).multiplyScalar(0.5);
-        bar.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
-        // Rise along the band: one end over, the other under.
-        bar.rotateY(-Math.atan2(T * 2.4, len));
-        star.add(bar);
-      }
+      const geo = ribbon(THREE);
+      const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true });
+      const star = new THREE.Mesh(geo, mat);
       scene.add(star);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.22));
       const key = new THREE.DirectionalLight(0xffffff, 1.7);
       key.position.set(-3, 2.5, 2);
       scene.add(key);
@@ -184,7 +256,7 @@ export function WovenStar({ className = "", dot = 3 }: { className?: string; dot
         seen.disconnect();
         ro.disconnect();
         ink.current = null;
-        star.children.forEach((c) => (c as import("three").Mesh).geometry.dispose());
+        geo.dispose();
         mat.dispose();
         post.dispose();
         quad.geometry.dispose();

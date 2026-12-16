@@ -22,15 +22,20 @@ pnpm site:preview   # serve the build on :1432
   size and resolve dot by dot the first time they scroll into view
   (`src/Dither.tsx`). The Art carousel's open slice shows its picture
   undithered: an engraving as the reader sets it, a painting in its own
-  colours. Light dots on dark surfaces, ink dots on paper.
+  colours. Each picture is laid out at the open width and centred in its
+  slice, so opening widens a window rather than rescaling it. The picture
+  comes through its dots in Bayer order (CSS mask keyframes made in
+  `Gallery.tsx`), the one it leaves goes back the same way, and the slices
+  either side drift. Light dots on dark surfaces, ink dots on paper.
 - **Mark.** The app icon (`assets/app-icon.png`, copied to `public/mark.png`
   and `public/favicon.png`): a woven seven-pointed star in dots, drawn as a
   mask in the accent (`StarMark` in `src/ui.tsx`). The heptagram in the
   footer is the author's own mark.
 - **The woven star.** Finding's margin holds the same star in 3D
-  (`src/WovenStar.tsx`): seven bands woven into a {7/2} star, drawn a few
-  dozen dots across by three.js and printed through a Bayer screen in the
-  accent. It turns with the scroll. three.js is its own chunk, loaded when
+  (`src/WovenStar.tsx`): one ribbon drawn round the {7/2} star, over then
+  under at each crossing, drawn small by three.js and printed through a
+  Bayer screen in the accent, with solid edges and a dotted middle like the
+  icon and a gap cut where one band passes over another. It turns with the scroll. three.js is its own chunk, loaded when
   the star comes near the view.
 - **Colour dots.** Paintings in the Art carousel dither in their own colours
   (`colour` on `Dither`: each channel ordered-dithered to four levels);
