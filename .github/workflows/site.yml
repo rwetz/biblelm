@@ -33,12 +33,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     env:
       ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
@@ -59,5 +56,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist-site
+
+  # Its own job, as GitHub's starter has it: deploy-pages could not find an
+  # artifact uploaded earlier in the same job.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
