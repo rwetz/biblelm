@@ -41,6 +41,7 @@ All notable changes to BibleLM. Format based on
 
 ### Fixed
 
+- The sidebar's pages are named by the page alone ("Home", not "Home the day's plate"), with the gloss read as its description, so screen readers and the visual tests find them again.
 - Read: with the verse panel open in a small window, the text now drops to one column beside the panel instead of running under it, and the references between the columns step aside until there are two columns again. The toolbar no longer runs under the panel: text size folds into More reading options when room is short.
 - Library: the shelves stay inside their column, clear of the corner plate, and the kit's scrolling filter lists keep room for their bar beside the counts.
 - Topics, Map: each book is named once, where most of it gathers, and never cut by the edge.

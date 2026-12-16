@@ -85,6 +85,7 @@ export function Contents({ value, onChange, shown, label }: { value: Page; onCha
                     key={p.id}
                     type="button"
                     aria-current={on ? "page" : undefined}
+                    aria-describedby={`contents-gloss-${p.id}`}
                     onClick={() => onChange(p.id)}
                     className={cn(
                       "group flex h-8 w-full items-baseline gap-1.5 rounded-[10px] px-2.5 pt-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40",
@@ -93,7 +94,8 @@ export function Contents({ value, onChange, shown, label }: { value: Page; onCha
                   >
                     <span className="w-5 shrink-0" />
                     <span className="font-garamond text-lg leading-6">{p.label}</span>
-                    <span className="min-w-0 truncate font-garamond text-sm italic text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {/* Kept out of the name ("Home", not "Home the day's plate"), read as its description. */}
+                    <span id={`contents-gloss-${p.id}`} aria-hidden className="min-w-0 truncate font-garamond text-sm italic text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                       {p.gloss}
                     </span>
                   </button>
