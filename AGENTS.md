@@ -55,6 +55,7 @@ src/
   store/            study (prefs + place), notebooks (your notes)
 src-tauri/src/      lib.rs (window, power, menu), study.rs (notes, export, Jev)
 scripts/data|art/   offline builders (pnpm data); outputs are git-ignored
+site/              the landing site (pnpm site:dev); its own README.md
 ```
 
 ## Rules

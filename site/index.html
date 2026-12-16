@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  ╔══════════════════════════════════════╗
+  ║  Ryan Wetzstein                      ║
+  ║  Biblelm                             ║
+  ║  2026                                ║
+  ╚══════════════════════════════════════╝
+-->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BibleLM: an illustrated Bible to read slowly</title>
+    <meta
+      name="description"
+      content="A free, open-source study Bible for Windows and macOS. Six public-domain translations, all 241 of Doré's engravings beside their verses, paintings by Caravaggio and the old masters, and a search that knows what you mean."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <script>
+      // The saved theme before first paint, so the page never flashes the other one. Dark by default.
+      try {
+        if (localStorage.getItem("biblelm-site-theme") === "light") document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

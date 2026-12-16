@@ -1,0 +1,161 @@
+/* ╔══════════════════════════════════════╗
+   ║  Ryan Wetzstein                      ║
+   ║  Biblelm                             ║
+   ║  2026                                ║
+   ╚══════════════════════════════════════╝ */
+
+/* The landing site's tokens: the app's Nocturne (default) and Vellum, one
+   accent each, warm blacks only. The band is the one inverted surface. */
+
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg: #14110d;
+  --raised: #1b1712;
+  --panel: #27211a;
+  --ink: #e9e1d0;
+  --muted: #a69a86;
+  --rule: rgba(233, 225, 208, 0.1);
+  --rule-strong: rgba(233, 225, 208, 0.22);
+  --accent: #c9a24a;
+  --band-bg: #f5efe1;
+  --band-ink: #2a2118;
+  --band-muted: #6b5d4c;
+  --band-rule: rgba(42, 33, 24, 0.16);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f5efe1;
+  --raised: #fbf7ec;
+  --panel: #ebe2cd;
+  --ink: #2a2118;
+  --muted: #6b5d4c;
+  --rule: rgba(42, 33, 24, 0.12);
+  --rule-strong: rgba(42, 33, 24, 0.26);
+  --accent: #a3311d;
+  --band-bg: #14110d;
+  --band-ink: #e9e1d0;
+  --band-muted: #a69a86;
+  --band-rule: rgba(233, 225, 208, 0.12);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--raised);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-band: var(--band-bg);
+  --color-band-ink: var(--band-ink);
+  --color-band-muted: var(--band-muted);
+  --color-band-rule: var(--band-rule);
+  --font-black: "UnifrakturMaguntia", "EB Garamond Variable", serif;
+  --font-serif: "EB Garamond Variable", Georgia, serif;
+  --ease-settle: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-feature-settings: "onum", "kern", "liga";
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 500ms var(--ease-settle), color 500ms var(--ease-settle);
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Small capitals for every label and the navigation, widely spaced. */
+.caps {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.14em;
+  font-feature-settings: "c2sc", "smcp", "lnum";
+}
+
+/* Paper grain: fixed and inert, so it never repaints with the scroll. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* A plate kept as engraved (the gallery's open slice): positive, never dithered. */
+.engraving {
+  filter: sepia(0.35) contrast(1.05);
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .engraving {
+  mix-blend-mode: normal;
+  filter: sepia(0.4) brightness(0.86) contrast(1.08);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}
+
+/* The scrollbar in dots: a dotted rule for the track, and a thumb that is a
+   2 px checker of the accent (a 50% dither) inside an accent hairline,
+   filling in to 75% under the pointer. Square, like everything else.
+   Chromium and Safari take the ::-webkit rules; Firefox gets the plain
+   accent, since setting scrollbar-color would switch the others off. */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, var(--rule-strong) 1px, transparent 1.5px);
+  background-size: 14px 6px;
+  background-position: center;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--bg);
+  background-color: var(--bg);
+  background-image: repeating-conic-gradient(var(--accent) 0 25%, transparent 0 50%);
+  background-size: 4px 4px;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-image: repeating-conic-gradient(var(--accent) 0 25%, color-mix(in srgb, var(--accent) 55%, transparent) 0 50%);
+}
+::-webkit-scrollbar-corner {
+  background: var(--bg);
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--accent) var(--bg);
+  }
+}

@@ -43,3 +43,4 @@ tests/visual/__screenshots__/*-win32.png
 tests/visual/__screenshots__/*-darwin.png
 test-results/
 playwright-report/
+dist-site/
