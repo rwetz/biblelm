@@ -29,7 +29,10 @@ touching:
    atomically with 14 daily backups (`src-tauri/src/study.rs`). Loading never
    drops fields (`migrate` in `src/store/notebooks.ts`); a shape change bumps
    `VERSION` with a migration and a test.
-4. **Public domain (or CC-BY, credited) only**, provenance recorded.
+4. **Public domain (or CC BY, credited) only**, provenance recorded. One
+   exception, kept as it is: the Strong's dictionaries (Open Scriptures,
+   CC BY-SA) ship as their own file under that licence. Add no other
+   share-alike data; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 5. **No Python and no backend.** Rust only stores notes, keeps the window's
    place and makes the one opt-in network call (Jev). The Lab's GPT, and
    with it Python and Axon, was removed in 2.4; do not bring a generative

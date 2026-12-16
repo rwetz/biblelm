@@ -42,6 +42,7 @@ import { PrintedSettings } from "./PrintedSettings";
 import { findSettings, locateSetting, SETTINGS, type ChapterId } from "./sections";
 import { TabletsPlate, useWaking, WakingLattice } from "./MachinePlates";
 import { onPageRequest } from "@/lib/pageEvents";
+import NOTICES from "../../../THIRD-PARTY-NOTICES.md?raw";
 
 /** The chapter last open, so Settings comes back where you left it. */
 let lastChapter: ChapterId = "reading";
@@ -539,9 +540,39 @@ function About() {
           <li>Strong's dictionaries: Open Scriptures JSON edition, CC-BY-SA.</li>
           <li>Embeddings: BAAI bge-small-en-v1.5 (MIT).</li>
         </ul>
+        <Licences />
       </div>
     </Group>
     </>
+  );
+}
+
+/**
+ * The licence texts every copy must carry: THIRD-PARTY-NOTICES.md (texts, data,
+ * model, typefaces), bundled as text, and the libraries' notices that
+ * scripts/notices.mjs writes into the build, read only when opened.
+ */
+function Licences() {
+  const [code, setCode] = useState<string | null>(null);
+  const loadCode = () => {
+    if (code !== null) return;
+    fetch("/licenses/code.txt")
+      .then((r) => (r.ok ? r.text() : Promise.reject()))
+      .then((t) => (t.startsWith("BibleLM:") ? t : Promise.reject()))
+      .then(setCode, () => setCode("The libraries' notices are written into the build by pnpm build."));
+  };
+  const pre = "mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 font-mono text-[11px] leading-relaxed";
+  return (
+    <div data-setting="Licences" className="space-y-2 pt-2 text-xs text-muted-foreground">
+      <details>
+        <summary className="cursor-pointer">Licences for texts, data, pictures, the model and the typefaces</summary>
+        <pre className={pre}>{NOTICES}</pre>
+      </details>
+      <details onToggle={(e) => e.currentTarget.open && loadCode()}>
+        <summary className="cursor-pointer">Licences for the software libraries</summary>
+        <pre className={pre}>{code ?? "Loading"}</pre>
+      </details>
+    </div>
   );
 }
 

@@ -8,6 +8,7 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- Licences in Settings, Credits: the full notices for the texts, data, pictures, model and typefaces ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)), and every JavaScript library's licence text, which `pnpm build` writes into the build (`scripts/notices.mjs`), so each installer carries what MIT, OFL and the Creative Commons licences require. The licence policy now records the Strong's dictionaries as the one CC BY-SA file, kept separate under that licence.
 - Read is set as a printed Bible, chosen side by side on `/compare.html`: a running head in small capitals once the title has scrolled away, verse numbers in the reading face's old-style italic, justified and hyphenated text, a folio at the foot of every chapter with the next chapter's first word as its catchword (click it to turn the page), a framed initial for chapters with no picture, and each new chapter inked in from dots of paper.
 - The cross references in a column between the two columns of text, two a verse, each level with its verse, as a reference Bible prints them. On by default; Settings, The printed page turns it off.
 - A book's ending: the book's cross and Finis, or its last verses narrowing to a point over "The end of" the book. Chosen in Settings, The printed page.

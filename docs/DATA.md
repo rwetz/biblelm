@@ -57,7 +57,11 @@ Met's and the Rijksmuseum's CC0 releases ([painting-credits.md](painting-credits
 places CC BY 4.0 (OpenBible.info); people and the interlinear CC BY 4.0
 (STEPBible, Tyndale House); land public domain (Natural Earth); the Daily
 Office public domain; bge-small MIT. Theographic's people and events data was
-considered and left out: it is CC BY-SA, and this project takes CC BY at most.
+considered and left out: it is CC BY-SA, and this project takes CC BY at most,
+with one exception kept from 1.x: the Strong's dictionaries, CC BY-SA, which
+ship as their own file (`strongs-lexicon.json`) under that licence and are
+never merged into another dataset. Every licence that ships with the app is
+listed in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
 
 > **As built (Atlas, Daily, paintings):** STEPBible's three-letter book codes
 > (`Ezk`, `Jhn`, `1Jn`) are not eBible's, so `stepBook` in `scripts/data/lib.mjs`
