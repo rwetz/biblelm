@@ -1,6 +1,6 @@
 # BibleLM site
 
-The landing page for BibleLM, meant for a subdomain of ryanwetzstein.com. A
+The landing page for BibleLM, at biblelm.ryanwetzstein.com. A
 static Vite and React page built apart from the app (`vite.site.config.ts`)
 that borrows the app's dither engine (`src/art/dither.ts`) and its faces.
 
@@ -9,6 +9,14 @@ pnpm site:dev       # http://localhost:1430
 pnpm site:build     # static files in dist-site/
 pnpm site:preview   # serve the build on :1432
 ```
+
+## Hosting
+
+GitHub Pages, deployed by `.github/workflows/site.yml` on a push to `main`
+that touches the site (or by hand from the Actions tab). The domain is
+`public/CNAME`. Once, outside the repo: a DNS CNAME record from `biblelm` to
+`rwetz.github.io`, and in the repo's Settings, Pages, the source set to
+GitHub Actions, then Enforce HTTPS when the certificate is ready.
 
 ## Design
 

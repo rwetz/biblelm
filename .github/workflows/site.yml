@@ -1,0 +1,61 @@
+# ╔══════════════════════════════════════╗
+# ║  Ryan Wetzstein                      ║
+# ║  Biblelm                             ║
+# ║  2026                                ║
+# ╚══════════════════════════════════════╝
+# The landing site (site/) to GitHub Pages at biblelm.ryanwetzstein.com.
+# The domain comes from site/public/CNAME; the DNS record is a CNAME from
+# biblelm to rwetz.github.io. Runs only when the site or its build changes.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'src/art/dither.ts'
+      - 'vite.site.config.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/site.yml'
+      - '!site/**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      # No install scripts: the site needs none, and it keeps a dependency's
+      # hook from running in a job that can publish.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm site:build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-site
+      - id: deployment
+        uses: actions/deploy-pages@v5
