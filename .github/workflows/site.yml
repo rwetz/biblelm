@@ -23,6 +23,8 @@ on:
 
 permissions:
   contents: read
+  # deploy-pages looks the artifact up through the Actions API.
+  actions: read
   pages: write
   id-token: write
 
