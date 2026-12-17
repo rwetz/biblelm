@@ -17,7 +17,7 @@ import { Mark, Primary, Rise } from "../ui";
 
 export function Nave() {
   return (
-    <section id="nave" data-theme="dark" className="relative flex min-h-[100dvh] items-end overflow-hidden bg-bg text-ink">
+    <section id="nave" data-theme="dark" className="relative flex min-h-[100dvh] flex-col justify-end overflow-hidden bg-bg text-ink md:flex-row md:items-end md:justify-start">
       <Dither
         src="/art/nave.jpg"
         algo="atkinson"
@@ -26,10 +26,10 @@ export function Nave() {
         lit
         edges={{ top: 0.34, bottom: 0.68, left: 0.08, right: 0.08 }}
         label="The nave of St. Vigilia, a fictional cathedral: its windows and broken pews, in dots"
-        className="absolute inset-0 text-ink"
+        className="relative h-[60dvh] w-full shrink-0 text-ink md:absolute md:inset-0 md:h-auto"
       />
-      <Rise className="relative z-10 mx-auto max-w-[44rem] px-6 pb-24 text-center md:pb-32">
-        <h2 className="font-black text-[clamp(3.5rem,8vw,7rem)] leading-[0.9] text-ink">Enter the nave</h2>
+      <Rise className="relative z-10 mx-auto max-w-[44rem] px-6 pb-24 pt-4 text-center md:pb-32 md:pt-0">
+        <h2 className="font-black text-[clamp(2.75rem,13vw,3.5rem)] md:text-[clamp(3.5rem,8vw,7rem)] leading-[0.9] text-ink">Enter the nave</h2>
         <p className="mt-6 text-[1.5rem] italic leading-snug text-muted">
           {NAVE_LIVE
             ? "Walk through St. Vigilia, a fictional cathedral left empty for forty years."

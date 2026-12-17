@@ -6,6 +6,7 @@
 
 // The opening: Doré's Creation of Light fills the window in dots, thinning
 // into the page at the left and the foot, where the name and the one action sit.
+// On a phone the plate stands above the words, so no dots run under them.
 
 import { useEffect, useState } from "react";
 import { m } from "motion/react";
@@ -34,17 +35,17 @@ function useWide() {
 export function Hero() {
   const wide = useWide();
   return (
-    <header id="top" className="relative flex min-h-[100dvh] items-end overflow-hidden">
+    <header id="top" className="relative flex flex-col overflow-hidden md:min-h-[100dvh] md:flex-row md:items-end">
       <Dither
         src="/art/dore-001.jpg"
         focusY={22}
         dot={2}
-        edges={wide ? { left: 0.55, bottom: 0.3, top: 0.04 } : { bottom: 0.45, top: 0.12 }}
+        edges={wide ? { left: 0.55, bottom: 0.3, top: 0.04 } : { bottom: 0.3, top: 0.12 }}
         label="The Creation of Light, Gustave Doré, in dots"
-        className="absolute inset-x-0 top-0 h-[52%] text-ink md:inset-y-0 md:left-auto md:right-0 md:h-full md:w-[68%]"
+        className="relative h-[34dvh] w-full shrink-0 text-ink md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[68%]"
       />
-      <div className="relative z-10 mx-auto w-full max-w-[90rem] px-6 pb-16 pt-40 md:px-12 md:pb-24">
-        <m.h1 {...rise(0.15)} className="font-black text-[clamp(5rem,14vw,13rem)] leading-[0.82] text-ink">
+      <div className="relative z-10 mx-auto w-full max-w-[90rem] px-6 pb-16 pt-2 md:px-12 md:pb-24 md:pt-40">
+        <m.h1 {...rise(0.15)} className="font-black text-[clamp(3.5rem,21vw,5rem)] md:text-[clamp(5rem,14vw,13rem)] leading-[0.82] text-ink">
           BibleLM
         </m.h1>
         <m.p {...rise(0.3)} className="mt-8 max-w-[18ch] text-[clamp(2.2rem,4.4vw,4rem)] italic leading-[1.02] text-ink">
