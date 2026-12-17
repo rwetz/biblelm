@@ -372,6 +372,9 @@ function Appearance() {
         <Row id="Ornaments" description="The small dithered devices: headpieces, the evangelists' emblems, the mark beside each page in the sidebar.">
           <Switch aria-label="Ornaments" checked={study.ornaments} onCheckedChange={(ornaments) => study.set({ ornaments })} />
         </Row>
+        <Row id="Holiday decorations" description="On the great feasts and the best-loved Christian days, the whole app takes the day's colour and a small drawing: snow at Christmas, sunrise at Easter, bats on All Hallows' Eve. Still when your system asks for less motion.">
+          <Switch aria-label="Holiday decorations" checked={study.flair} onCheckedChange={(flair) => study.set({ flair })} />
+        </Row>
       </Group>
 
       <Group id="glass" title="Glass">

@@ -98,7 +98,8 @@ export const SETTINGS: SettingsChapter[] = [
         label: "Pictures",
         settings: [
           { label: "Illustrations", keywords: ["art", "pictures", "engravings", "paintings", "off"] },
-          { label: "Ornaments", keywords: ["decorations", "flair", "dither", "emblems", "turn off"] },
+          { label: "Ornaments", keywords: ["decorations", "dither", "emblems", "turn off"] },
+          { label: "Holiday decorations", keywords: ["holy days", "holiday ui", "holidays", "flair", "toggle", "christmas", "easter", "halloween", "feast", "seasonal", "snow", "decorations"] },
         ],
       },
       {

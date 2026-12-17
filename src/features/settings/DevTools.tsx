@@ -19,6 +19,7 @@ import { loadBestiary, loadSeals, rankLine, type Seal, type Spirit } from "@/lib
 import { formatRef } from "@/lib/canon";
 import { isoDay, now, shiftDay } from "@/lib/clock";
 import { romanDay } from "@/lib/liturgy";
+import { holyDaysOf } from "@/lib/holidays";
 import { omenOfTheDay, spiritOfTheDay } from "@/lib/omen";
 import { useStudy } from "@/store/study";
 import { ordinal, SealMark } from "@/features/cabinet/Bestiary";
@@ -91,7 +92,28 @@ function TheDay() {
           <Icon name="home" size="sm" /> Open Home
         </Button>
       </div>
+      <HolyDays year={Number(day.slice(0, 4))} pick={(iso) => set({ devDate: iso })} current={day} />
     </Group>
+  );
+}
+
+/** Every holy day the app dresses for this year: one click pretends it is that day. */
+function HolyDays({ year, pick, current }: { year: number; pick: (iso: string) => void; current: string }) {
+  const days = useMemo(() => holyDaysOf(year), [year]);
+  return (
+    <div className="pb-4">
+      <p className="pb-2 text-sm text-muted-foreground">The holy days of {year}, each dressed in its own colour and drawing:</p>
+      <div className="flex flex-wrap gap-1.5">
+        {days.map((h) => {
+          const iso = isoDay(h.date);
+          return (
+            <Button key={iso} variant={iso === current ? "brand" : "outline"} size="xs" onClick={() => pick(iso)} title={h.date.toLocaleDateString(undefined, { month: "long", day: "numeric" })}>
+              {h.name}
+            </Button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 

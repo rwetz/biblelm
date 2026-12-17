@@ -206,6 +206,7 @@ At the time Sub Rosa shipped, Axon text support was still awaiting a published r
 - [ ] Pin and provision a published Axon release in the desktop app
 - [x] The machine, everywhere: the space of meaning drawn in every part of the app and three new Lab rooms, chosen side by side on `/compare.html` (ML.md, As built: the space of meaning)
 - [x] The Catholic church year: the Roman calendar's seasons, Sundays, solemnities, feasts and holy days of obligation, the Advent wreath, the O Antiphons, the Mass readings of the major days, and feast art and seasonal verses (STUDY.md, The church year)
+- [x] Holy-day flair: the day's colour and a drawing of its own on some two dozen feasts and Christian holidays (DESIGN.md, As built: holy-day flair)
 
 ## What changed from the plan
 

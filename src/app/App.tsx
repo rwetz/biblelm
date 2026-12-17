@@ -50,6 +50,7 @@ import { ViewBoundary } from "./ViewBoundary";
 import type { LabPlace } from "@/features/lab/LabView";
 import { loadLectionary, readingsFor } from "@/lib/lectionary";
 import { romanDay } from "@/lib/liturgy";
+import { HolyDayFlair, useHolyDay } from "@/art/Flair";
 import { SETTINGS, SHELF_WORDS } from "@/features/settings/sections";
 import { useNotebooks } from "@/store/notebooks";
 import { loadPaintings, loadRosePaintings, paintingForDay, paintingUrl, type Painting } from "@/lib/art";
@@ -333,6 +334,7 @@ export default function App() {
         <SpotlightPalette open={palette} onOpenChange={setPalette} commands={commands} />
       )}
       <Welcome />
+      <HolyDayFlair />
     </div>
     </QuickActions>
   );
@@ -386,6 +388,7 @@ function ModeToggle() {
 function ChurchDay() {
   const go = useStudy((s) => s.go);
   const pretend = useStudy((s) => (s.devMode ? s.devDate : null));
+  const holy = useHolyDay();
   const [day, setDay] = useState(() => romanDay());
   useEffect(() => {
     setDay(romanDay());
@@ -395,8 +398,8 @@ function ChurchDay() {
   }, [pretend]);
   return (
     <button type="button" onClick={() => go("daily")} title="Today in the church year: open Daily" className="rounded px-1 hover:bg-muted/60">
-      {/* The shorter of its names: "Gaudete Sunday", "Christmas", "Good Friday". */}
-      <StatusItem icon="calendar">{day.also && day.also.length < day.name.length ? day.also : day.name}</StatusItem>
+      {/* A holy day by the name people use ("All Hallows' Eve"), else the shorter of the day's names: "Gaudete Sunday", "Christmas". */}
+      <StatusItem icon="calendar">{holy && holy.id !== "rose-sunday" ? holy.name : day.also && day.also.length < day.name.length ? day.also : day.name}</StatusItem>
     </button>
   );
 }
@@ -470,6 +473,7 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       { id: "look-today", label: "Look: today's painting", group: "Art", icon: "image", keywords: ["caravaggio", "rembrandt", "visio divina", "gallery"], run: async () => { const lect = await loadLectionary().catch(() => null); const p = paintingForDay(study.subRosa ? [...paintingsCache, ...(await loadRosePaintings())] : paintingsCache, now(), lect ? readingsFor(lect) : []); if (p) study.openLook({ kind: "painting", id: p.id }); } },
       { id: "columns", label: study.columns ? "Read in one column" : "Read in two columns", group: "Read", icon: "split-vertical", run: () => study.set({ columns: !study.columns }) },
       { id: "turns", label: study.turns ? "Hide where the subject turns" : "Mark where the subject turns", group: "Read", icon: "text", keywords: ["pilcrow", "paragraph", "meaning", "sections"], run: () => study.set({ turns: !study.turns }) },
+      { id: "holy-days", label: study.flair ? "Turn off holiday decorations" : "Turn on holiday decorations", group: "Appearance", icon: "calendar", keywords: ["holy days", "holiday ui", "holidays", "flair", "christmas", "easter", "halloween", "snow", "feast"], run: () => study.set({ flair: !study.flair }) },
       { id: "red-letter", label: study.redLetter ? "Words of Christ in black" : "Words of Christ in red", group: "Read", icon: "quote", keywords: ["red letter", "jesus"], run: () => study.set({ redLetter: !study.redLetter }) },
       { id: "bigger", label: "Larger text", group: "Read", icon: "zoom-in", run: () => study.set({ textSize: Math.min(28, study.textSize + 1) }) },
       { id: "smaller", label: "Smaller text", group: "Read", icon: "zoom-out", run: () => study.set({ textSize: Math.max(14, study.textSize - 1) }) },

@@ -738,3 +738,209 @@ html[data-contrast="high"] [data-glass-layer],
 .red-letter [data-search-results] .wj {
   color: inherit;
 }
+
+/* ── Holy-day flair (src/art/Flair.tsx, src/lib/holidays.ts) ─────────────
+   On the days the app dresses for, <html data-holiday="…"> takes that day's
+   accent in place of rubric or gilt, and the overlay draws in its colours:
+   --flair-a, -b and -c. Light first, then .dark. A deliberate exception to
+   the one accent (docs/DESIGN.md, As built: holy-day flair). */
+
+:root[data-holiday] {
+  --brand: var(--holy) !important;
+  --ring: var(--holy) !important;
+  --sidebar-primary: var(--holy) !important;
+  --sidebar-ring: var(--holy) !important;
+}
+:root[data-holiday] body { transition: background-color 0.6s; }
+
+:root[data-holiday="christmas-eve"] { --holy: #2b4a8a; --flair-a: #8fa4c4; --flair-b: #3b5fa8; --flair-c: #fff; }
+:root.dark[data-holiday="christmas-eve"] { --holy: #a9c1f0; --flair-a: #f4f1ea; --flair-b: #5c7fd0; }
+:root[data-holiday="christmas"] { --holy: #1e6b3c; --flair-a: #9fb3c8; --flair-b: #2f6b3e; --flair-c: #b3261e; }
+:root.dark[data-holiday="christmas"] { --holy: #6cc28a; --flair-a: #f4f1ea; --flair-b: #3f8f55; --flair-c: #e0453a; }
+:root[data-holiday="new-year"] { --holy: #8a6d1f; --flair-a: #c9a227; --flair-b: #9aa4ad; --flair-c: #a3311d; }
+:root.dark[data-holiday="new-year"] { --holy: #e8c766; --flair-a: #f2d16b; --flair-b: #d7dde3; --flair-c: #e5675e; }
+:root[data-holiday="epiphany"] { --holy: #9a6a0b; --flair-a: #c48a12; --flair-b: #c9a227; }
+:root.dark[data-holiday="epiphany"] { --holy: #e3b64c; --flair-a: #ffe08a; --flair-b: #e3b64c; }
+:root[data-holiday="candlemas"] { --holy: #b0631a; --flair-a: #f0a45a; --flair-b: #e8c766; }
+:root.dark[data-holiday="candlemas"] { --holy: #f0a45a; --flair-a: #ffb661; --flair-b: #ffe08a; }
+:root[data-holiday="valentine"] { --holy: #b4234f; --flair-a: #d6476f; --flair-b: #e98aa5; }
+:root.dark[data-holiday="valentine"] { --holy: #f07ea0; --flair-a: #f07ea0; --flair-b: #c43d63; }
+:root[data-holiday="mardi-gras"] { --holy: #6a2c8f; --flair-a: #7b2fa6; --flair-b: #2e8b3e; --flair-c: #d4a017; }
+:root.dark[data-holiday="mardi-gras"] { --holy: #c08ae0; --flair-a: #b36ae0; --flair-b: #4cc26a; --flair-c: #f2c53d; }
+:root[data-holiday="ash-wednesday"] { --holy: #5a5550; --flair-a: #3a3633; }
+:root.dark[data-holiday="ash-wednesday"] { --holy: #9a948c; --flair-a: #8c867e; }
+:root[data-holiday="rose-sunday"] { --holy: #b4507a; --flair-a: #d77fa1; --flair-b: #e9a9c1; }
+:root.dark[data-holiday="rose-sunday"] { --holy: #e9a0bd; --flair-a: #e9a0bd; --flair-b: #c46a8f; }
+:root[data-holiday="st-patrick"] { --holy: #1f7a3f; --flair-a: #2e9a52; --flair-b: #5cbf6e; }
+:root.dark[data-holiday="st-patrick"] { --holy: #5cc27f; --flair-a: #5cc27f; --flair-b: #2e9a52; }
+:root[data-holiday="annunciation"] { --holy: #2f5fa0; --flair-a: #fbf7ec; --flair-b: #4f8a4a; --flair-c: #d4a017; --flair-beam: #e8d48a; }
+:root.dark[data-holiday="annunciation"] { --holy: #8fb2e6; --flair-a: #f4f1ea; --flair-b: #5fa060; --flair-beam: #ffe9a8; }
+:root[data-holiday="palm-sunday"] { --holy: #a3311d; --flair-b: #4f7a2e; }
+:root.dark[data-holiday="palm-sunday"] { --holy: #e5675e; --flair-b: #6fa048; }
+:root[data-holiday="holy-thursday"] { --holy: #7a1f2b; --flair-a: #e08a3c; }
+:root.dark[data-holiday="holy-thursday"] { --holy: #d4707e; --flair-a: #ff9c4a; }
+:root[data-holiday="good-friday"] { --holy: #6e1a14; }
+:root.dark[data-holiday="good-friday"] { --holy: #b5483e; }
+:root[data-holiday="holy-saturday"] { --holy: #4b4742; --flair-a: #ffb661; --flair-b: #f4f1ea; --flair-c: #d4a017; }
+:root.dark[data-holiday="holy-saturday"] { --holy: #8a847b; }
+:root[data-holiday="easter"] { --holy: #b07d10; --flair-a: #e8b830; --flair-b: #5f9138; --flair-c: #d4a017; }
+:root.dark[data-holiday="easter"] { --holy: #f2cf6b; --flair-a: #ffe08a; --flair-b: #6fa048; }
+:root[data-holiday="easter"] .flair-lily { --flair-a: #fffdf6; }
+:root[data-holiday="pentecost"] { --holy: #c2361a; --flair-a: #e0451f; --flair-b: #f08a24; --flair-c: #f2c53d; }
+:root.dark[data-holiday="pentecost"] { --holy: #ff7a4a; --flair-a: #ff6a3a; --flair-b: #ffa040; --flair-c: #ffd25e; }
+:root[data-holiday="assumption"] { --holy: #2f5fa0; --flair-a: #5a8fd6; --flair-b: #c9a227; }
+:root.dark[data-holiday="assumption"] { --holy: #8fb2e6; --flair-a: #a9c8f5; --flair-b: #f2d16b; }
+:root[data-holiday="all-hallows-eve"] { --holy: #c2560f; --flair-a: #e8c766; --flair-b: #f08a24; --flair-c: #2a2118; }
+:root.dark[data-holiday="all-hallows-eve"] { --holy: #ff8c2e; --flair-a: #f6e7b0; --flair-b: #ff7a1a; --flair-c: #050403; }
+:root[data-holiday="all-saints"] { --holy: #9a6a0b; --flair-a: #d4a017; --flair-b: #e8c766; }
+:root.dark[data-holiday="all-saints"] { --holy: #e3b64c; --flair-a: #ffe08a; --flair-b: #e3b64c; }
+:root[data-holiday="all-souls"] { --holy: #5b3f7a; --flair-a: #f0a45a; --flair-b: #7a2a3a; --flair-c: #fbf7ec; }
+:root.dark[data-holiday="all-souls"] { --holy: #a98fd0; --flair-a: #ffb661; --flair-b: #a8364c; }
+:root[data-holiday="thanksgiving"] { --holy: #a4501b; --flair-a: #c2561f; --flair-b: #d49a1e; --flair-c: #8a3b1a; }
+:root.dark[data-holiday="thanksgiving"] { --holy: #e69250; --flair-a: #e8743a; --flair-b: #f0b43a; --flair-c: #b5552a; }
+:root[data-holiday="st-nicholas"] { --holy: #b0201a; --flair-a: #d4a017; }
+:root.dark[data-holiday="st-nicholas"] { --holy: #ef5b4f; --flair-a: #f2d16b; }
+:root[data-holiday="immaculate"] { --holy: #2a5fb0; --flair-a: #c9a227; }
+:root.dark[data-holiday="immaculate"] { --holy: #86b0f0; --flair-a: #f2d16b; }
+:root[data-holiday="guadalupe"] { --holy: #1d7a72; --flair-a: #d4a017; --flair-b: #c9a227; }
+:root.dark[data-holiday="guadalupe"] { --holy: #5fc4b8; --flair-a: #f2d16b; --flair-b: #ffe08a; }
+
+.holiday-flair {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.holiday-flair > * { pointer-events: none; }
+.flair-fill { position: absolute; inset: 0; }
+.flair-dark { background: radial-gradient(ellipse at 50% 40%, transparent 30%, #000 100%); transition: opacity 2s; }
+
+/* Particles: fall or rise the window's height, swaying, each on its own clock. */
+.flair-p {
+  position: absolute;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  will-change: transform;
+  animation: var(--d) linear var(--delay) infinite;
+}
+.flair-down { animation-name: flair-down; }
+.flair-up { animation-name: flair-up; }
+@keyframes flair-down {
+  from { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--sway), 50vh, 0) rotate(calc(var(--r) / 2)); }
+  to { transform: translate3d(0, 108vh, 0) rotate(var(--r)); }
+}
+@keyframes flair-up {
+  from { transform: translate3d(0, 104vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate3d(var(--sway), 50vh, 0) rotate(calc(var(--r) / 2)); }
+  85% { opacity: 1; }
+  to { transform: translate3d(0, -8vh, 0) rotate(var(--r)); opacity: 0; }
+}
+
+.flair-twinkle {
+  position: absolute;
+  animation: flair-twinkle var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes flair-twinkle {
+  from { opacity: 0.12; transform: scale(0.55) rotate(0deg); }
+  to { opacity: 0.85; transform: scale(1) rotate(25deg); }
+}
+
+.flair-flicker { animation: flair-flicker 3.2s ease-in-out infinite alternate; }
+@keyframes flair-flicker {
+  0% { opacity: 0.85; }
+  30% { opacity: 1; }
+  55% { opacity: 0.78; }
+  80% { opacity: 0.95; }
+  100% { opacity: 0.88; }
+}
+
+/* Corner ornaments: holly, lilies. Clear of the title and status bars. */
+.flair-corner { position: absolute; width: clamp(64px, 7vw, 96px); opacity: 0.9; }
+.flair-corner-tr { top: 38px; right: 10px; }
+.flair-corner-bl { bottom: 26px; left: 6px; transform: scaleX(-1) rotate(10deg); }
+.flair-corner-br { bottom: 24px; right: 12px; }
+.flair-lily { width: clamp(44px, 4.5vw, 62px); opacity: 0.85; transform-origin: 50% 100%; animation: flair-sway 7s ease-in-out infinite alternate; }
+.flair-corner-bl.flair-lily { left: 12px; }
+.flair-flip { scale: -1 1; }
+@keyframes flair-sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+
+/* The star: Christmas Eve's stands over the corner; Epiphany's crosses the sky, east to west. */
+.flair-star { position: absolute; top: 44px; right: 6%; width: 76px; height: 76px; }
+.flair-star-small { position: relative; top: 0; right: 0; width: 46px; height: 46px; }
+.flair-star-rays { position: absolute; inset: 0; animation: flair-shine 6s ease-in-out infinite alternate; }
+.flair-star-glow {
+  position: absolute;
+  inset: -60%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--flair-a) 38%, transparent), transparent 62%);
+}
+@keyframes flair-shine { from { transform: rotate(-4deg) scale(0.92); opacity: 0.8; } to { transform: rotate(4deg) scale(1.04); opacity: 1; } }
+.flair-journey { position: absolute; top: 40px; left: 0; animation: flair-journey 90s linear -38s infinite; }
+@keyframes flair-journey {
+  from { transform: translate3d(102vw, 0, 0); }
+  50% { transform: translate3d(50vw, 14px, 0); }
+  to { transform: translate3d(-8vw, 0, 0); }
+}
+
+/* Easter's sunrise and Guadalupe's mantle: rays from a point, turning slowly. */
+.flair-rays {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 220vmax;
+  height: 220vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--flair-a) 16%, transparent) 0deg 2deg, transparent 2deg 11deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 20%);
+  animation: flair-turn 240s linear infinite;
+  opacity: 0.55;
+}
+.flair-rays-side { top: 50%; width: 90vh; height: 90vh; opacity: 0.6; mask-image: radial-gradient(circle, #000 0%, transparent 60%); }
+.flair-rays-side:first-child { left: 0; }
+.flair-rays-side:nth-child(2) { left: 100%; animation-direction: reverse; }
+@keyframes flair-turn { to { rotate: 360deg; } }
+
+/* The Annunciation: a shaft of light from above, as the painters give Gabriel. */
+.flair-beam {
+  background: linear-gradient(115deg, transparent 18%, color-mix(in oklab, var(--flair-beam) 26%, transparent) 26%, transparent 40%);
+  animation: flair-flicker 6s ease-in-out infinite alternate;
+}
+
+.flair-frond { position: absolute; bottom: 18px; width: clamp(90px, 11vw, 150px); opacity: 0.55; transform-origin: 5% 92%; animation: flair-sway 6s ease-in-out infinite alternate; }
+.flair-frond-l { left: -10px; }
+.flair-frond-r { right: -10px; scale: -1 1; animation-delay: -3s; }
+
+.flair-moon { position: absolute; top: 44px; right: 7%; width: 54px; height: 54px; filter: drop-shadow(0 0 14px var(--flair-a)); opacity: 0.9; }
+.flair-across { position: absolute; left: 0; animation: flair-across var(--d) linear var(--delay) infinite; }
+@keyframes flair-across { from { transform: translate3d(-6vw, 0, 0); } to { transform: translate3d(106vw, 0, 0); } }
+.flair-bob { display: block; width: 100%; height: 100%; animation: flair-bob 2.6s ease-in-out infinite alternate; }
+@keyframes flair-bob { from { transform: translateY(-10px); } to { transform: translateY(12px); } }
+:root.dark .flair-flap { filter: drop-shadow(0 0 2px var(--flair-b)); }
+.flair-flap { animation: flair-flap 0.28s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+@keyframes flair-flap { from { transform: scaleY(1); } to { transform: scaleY(0.45); } }
+
+.flair-votives { position: absolute; bottom: 44px; right: 14px; display: flex; gap: 10px; align-items: flex-end; }
+.flair-votive { width: 14px; height: 24px; display: block; }
+.flair-votive-flame { transform-origin: 50% 90%; transform-box: fill-box; animation: flair-flame 1.3s ease-in-out var(--delay) infinite alternate; filter: drop-shadow(0 0 4px var(--flair-a)); }
+@keyframes flair-flame { from { transform: scale(0.85, 0.92) skewX(-3deg); } to { transform: scale(1.05, 1.08) skewX(3deg); } }
+
+.flair-ash { position: absolute; bottom: 26px; right: 18px; width: 54px; height: 54px; opacity: 0.5; }
+.flair-beads { position: absolute; top: 33px; left: 0; width: 100%; height: 40px; opacity: 0.9; }
+.flair-bead { position: absolute; width: 7px; height: 7px; border-radius: 50%; translate: -50% -50%; box-shadow: inset -1px -1px 0 rgba(0,0,0,0.25), inset 1px 1px 0 rgba(255,255,255,0.35); }
+.flair-crown { position: absolute; top: 34px; left: 50%; width: min(420px, 60vw); height: 70px; translate: -50% 0; }
+
+/* Still when asked, or on the battery: the particles stand where they are, the filters go. */
+@media (prefers-reduced-motion: reduce) {
+  .holiday-flair *, .holiday-flair *::before { animation: none !important; }
+  .flair-p { top: var(--y); }
+  .flair-journey { transform: translate3d(70vw, 0, 0); }
+}
+:root[data-saver] .holiday-flair * { animation: none !important; }
+:root[data-saver] .flair-p { top: var(--y); }
+:root[data-saver] .flair-journey { transform: translate3d(70vw, 0, 0); }
+:root[data-saver] .flair-veil { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

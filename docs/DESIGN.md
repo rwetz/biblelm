@@ -131,6 +131,28 @@ Optional: a faint paper texture (noise at 3% opacity) on Vellum only.
 > tint slider is no longer shown. Your own backdrop picture is kept in
 > localStorage at 1920 px (`src/lib/glassImage.ts`).
 
+> **As built (holy-day flair, December 2026):** a deliberate exception to the
+> one accent and to "art is never in the accent". On some two dozen days a
+> year (`holyDayFor` in `src/lib/holidays.ts`: the great feasts of the Roman
+> calendar and the Christian days most kept in America, from Saint Nicholas
+> and Mardi Gras to All Hallows' Eve and Thanksgiving) `<html data-holiday>`
+> swaps every scheme's accent for the day's own, light and dark (styles.css),
+> and `HolyDayFlair` (`src/art/Flair.tsx`) lays one small drawing over the
+> whole window that never catches the mouse: snow and holly at Christmas, a
+> rayed star the night before, the Magi's star crossing the top at Epiphany,
+> beads and confetti at Mardi Gras, an ash cross and a drained world on Ash
+> Wednesday, palms on Palm Sunday, the world in grey on Good Friday (darkest
+> from noon to three), a single vigil light on Holy Saturday night, sunrise
+> and a lily at Easter, tongues of fire at Pentecost, bats under a moon on All
+> Hallows' Eve, gold lights for All Saints, a row of votives for All Souls,
+> falling leaves at Thanksgiving, gold coins for Saint Nicholas, the crown of
+> twelve stars for the Immaculate Conception, rays and stars for Guadalupe.
+> The holier day wins a clash (Ash Wednesday over Valentine's). Particles
+> stand still under reduced motion and power saving, which also drops the
+> grey filter. Settings, Appearance, Holiday decorations (and the palette) turn it off;
+> under the rose only All Hallows' Eve shows. Developer, The day lists the
+> year's holy days to jump to.
+
 ## Typography
 
 > **As built (small heads and words on pictures, December 2026):** small
