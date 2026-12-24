@@ -86,7 +86,7 @@ Every idea above is now in the app except where noted:
 
 | Idea | Where |
 |---|---|
-| Suffix array | Search, "Count in every translation": a suffix array of word starts per translation in a worker (`src/lib/suffix.worker.ts`). Word starts rather than every character, and built in the app at first use rather than in Rust at import |
+| Suffix array | Tried, then dropped. "Count in every translation" (Search) reads each text straight through in a worker (`src/lib/phraseScan.ts`): a few milliseconds a translation, where building the arrays took about four seconds on first use |
 | tf-idf, PMI collocations, hapax legomena | Topics, Words (`src/lib/words.ts`) |
 | Zipf's law | Lab, Lessons |
 | PageRank study walk, shortest paths | Topics, Walk (already built) |

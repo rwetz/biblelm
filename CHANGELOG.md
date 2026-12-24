@@ -32,6 +32,7 @@ All notable changes to BibleLM. Format based on
 
 ### Changed
 
+- Quicker to answer: a page opens at once the first time too, instead of after about a third of a second; search by meaning readies its model when Search opens rather than at the first search; and "Count in every translation" no longer builds an index first (about four seconds on first use).
 - The sidebar reads as a book's contents, chosen side by side on `/compare.html`: four parts under rubric numerals (The Word, The day, Study, Shelves), each page in Garamond with a gloss on hover; the Lab and Settings stand apart in a row after them. Folded, it is the icon rail, in the same order.
 - The Bible codes room opens already searched: Genesis and Moby-Dick as two facing pages, each with its word standing in a column of letters and its count against chance as two bars. Pick a word from seven or type one; a slider sets how far apart its letters may be.
 - The Zipf's law room sets the thirty commonest words as large as they are used, with a box to find any word's place on the line and Moby-Dick's line beside Scripture's. The data builder now counts Moby-Dick's words (`moby-dick-words.json`).
@@ -43,6 +44,7 @@ All notable changes to BibleLM. Format based on
 
 ### Fixed
 
+- Search by meaning works with no internet. Its runtime was being fetched from a public CDN; it now ships with the app.
 - The sidebar's pages are named by the page alone ("Home", not "Home the day's plate"), with the gloss read as its description, so screen readers and the visual tests find them again.
 - Read: with the verse panel open in a small window, the text now drops to one column beside the panel instead of running under it, and the references between the columns step aside until there are two columns again. The toolbar no longer runs under the panel: text size folds into More reading options when room is short.
 - Library: the shelves stay inside their column, clear of the corner plate, and the kit's scrolling filter lists keep room for their bar beside the counts.
