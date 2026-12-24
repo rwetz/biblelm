@@ -6,6 +6,20 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+### Added
+
+- A reading plan, The Catholic Bible in a year: all 73 books, with the longer Esther and Daniel read once.
+
+### Changed
+
+- A new reader opens the Catholic canon, 73 books, in the World English Bible (before: the 66 books in the King James). Settings you already have are kept: to change over, turn on the Deuterocanon in Settings, Canon, and choose a translation in Read.
+- The deuterocanon stands in its Catholic places in the book picker and when turning chapters: Tobit and Judith after Nehemiah, Maccabees after Esther, Wisdom and Sirach after the Song, Baruch after Lamentations.
+
+### Fixed
+
+- With the deuterocanon on, a verse of Esther or Daniel is found and counted once, not again in its Greek form, in translations that have both.
+- Susanna, Bel and the Dragon and the Prayer of Azariah open, by name or from a search by meaning, in translations that print them inside Daniel.
+
 ## [2.5.1] — 2026-12-23
 
 ### Added

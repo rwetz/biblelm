@@ -21,7 +21,7 @@ const BY_OSIS = new Map(BOOKS.map((b) => [b.osis, b]));
 
 export const SHELVES: { id: Shelf; label: string; blurb: string }[] = [
   { id: "protestant", label: "Protestant canon", blurb: "The 66 books." },
-  { id: "deuterocanon", label: "Deuterocanon", blurb: "Tobit, Judith, Wisdom, Sirach, Baruch, Maccabees and the Greek additions." },
+  { id: "deuterocanon", label: "Deuterocanon", blurb: "Tobit, Judith, Wisdom, Sirach, Baruch, 1 and 2 Maccabees and the longer Esther and Daniel. With these on, the canon is the Catholic one, 73 books." },
   { id: "apocrypha", label: "Apocrypha", blurb: "1 and 2 Esdras, the Prayer of Manasseh, Psalm 151, 3 and 4 Maccabees." },
   { id: "pseudepigrapha", label: "Pseudepigrapha", blurb: "1 Enoch and Jubilees (Charles), Scripture in the Ethiopian church; the Testament of Solomon (Conybeare); the Gospel of Nicodemus and the Apocalypse of Paul (M. R. James)." },
 ];
@@ -33,6 +33,35 @@ export function book(osis: string): Book | undefined {
 export function bookName(osis: string): string {
   return BY_OSIS.get(osis)?.name ?? osis;
 }
+
+/** The shelves a new reader starts with: the Catholic canon. */
+export const CATHOLIC_SHELVES: readonly Shelf[] = ["protestant", "deuterocanon"];
+
+export const isCatholicCanon = (shelves: readonly Shelf[]) => shelves.length === CATHOLIC_SHELVES.length && CATHOLIC_SHELVES.every((s) => shelves.includes(s));
+
+/** Where a Catholic Bible sets the deuterocanon: each run of books after the book it follows. */
+const FOLLOWS: [after: string, books: string[]][] = [
+  ["Neh", ["Tob", "Jdt"]],
+  ["Esth", ["AddEsth", "1Macc", "2Macc"]],
+  ["Song", ["Wis", "Sir"]],
+  ["Lam", ["Bar", "EpJer"]],
+  ["Dan", ["DanGr", "PrAzar", "Sus", "Bel"]],
+];
+
+/**
+ * The order books are read in: the deuterocanon in its Catholic places.
+ * books.json keeps its own order, which the verse index and the embeddings
+ * are built on.
+ */
+export const READING_ORDER: readonly string[] = (() => {
+  const moved = new Set(FOLLOWS.flatMap(([, books]) => books));
+  const after = new Map(FOLLOWS);
+  return BOOKS.filter((b) => !moved.has(b.osis)).flatMap((b) => [b.osis, ...(after.get(b.osis) ?? [])]);
+})();
+
+const PLACE = new Map(READING_ORDER.map((osis, i) => [osis, i]));
+
+export const inReadingOrder = (books: readonly string[]): string[] => [...books].sort((a, b) => PLACE.get(a)! - PLACE.get(b)!);
 
 const norm = (s: string) => s.toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
 

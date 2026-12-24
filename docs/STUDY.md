@@ -51,7 +51,7 @@ Study datasets worth importing (all public domain or CC-BY):
 Your Apocrypha case ("fascinated, but would not study it"): canon is a
 **shelf**, not a filter buried in settings.
 
-- **Shelves:** Protestant 66 (default), Deuterocanon (Tobit, Judith, Wisdom,
+- **Shelves:** Protestant 66 (always on), Deuterocanon (on by default) (Tobit, Judith, Wisdom,
   Sirach, Baruch, 1–2 Maccabees, additions to Esther and Daniel), Apocrypha
   (1–2 Esdras, Prayer of Manasseh), and later Pseudepigrapha (1 Enoch in the
   public-domain R. H. Charles translation).
@@ -59,6 +59,23 @@ Your Apocrypha case ("fascinated, but would not study it"): canon is a
   other shelves appear in a separate, collapsed "Also found in" group.
 - Non-default shelves show a small badge (`Deuterocanon`) on every verse card so
   you always know what you are reading.
+
+> **As built (the Catholic canon by default):** a new reader starts with the
+> Protestant and Deuterocanon shelves on, 73 books, in the WEB
+> (`DEFAULTS` in `src/store/study.ts`); saved settings keep what they had. The
+> WEB and not the Douay-Rheims, because cross references, topics, the
+> lectionary and search by meaning key on the KJV's verse numbers. The WEB
+> shares them; the Douay-Rheims numbers most Psalms one lower and follows a
+> different text of Tobit, Judith and Sirach, so links would open the wrong
+> verse. The WEB also has Strong's numbers and the words of Christ.
+> The deuterocanon is read in its Catholic places (`READING_ORDER` in
+> `src/lib/canon.ts`); `books.json` keeps its order, which the verse index and
+> embeddings are built on. The WEB has Esther and Daniel twice, in Hebrew and
+> in the longer Greek form. Both are listed, since art, notes, links and
+> Strong's hang on the Hebrew one; a search or count takes a shared verse once
+> (`Translation.repeats`), and the plan "The Catholic Bible in a year" reads
+> the Greek one. `Translation.resolve` turns the KJV's Susanna, Bel and Prayer
+> of Azariah into the chapters of Daniel other texts print them in.
 
 > **As built (Pseudepigrapha):** the fourth shelf holds 1 Enoch in Charles's
 > 1917 translation, off by default like the others. No translation has the

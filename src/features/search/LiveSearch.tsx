@@ -67,7 +67,8 @@ export function LiveSearch({
   const q = query.trim();
   const plates = usePlates();
   // Several references preview the first; the search page shows them all.
-  const ref = parseRefs(q)[0] ?? parseRef(q);
+  const typed = parseRefs(q)[0] ?? parseRef(q);
+  const ref = typed && t.resolve(typed);
 
   const words = useMemo(() => {
     if (ref && t.hasBook(ref.book)) {

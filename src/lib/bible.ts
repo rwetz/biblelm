@@ -119,21 +119,68 @@ export class Translation {
     return this.byBook.get(osis)?.get(c) ?? [];
   }
 
-  verse(r: Ref): Verse | undefined {
+  /**
+   * Where a passage of the Greek Esther or Daniel is in this text. The KJV,
+   * whose numbers the verse index uses, prints the additions as books of
+   * their own (Susanna); the WEB and the Douay-Rheims print them in place
+   * (Daniel 13). Any other reference comes back as it was.
+   */
+  resolve(r: Ref): Ref {
+    if (this.hasBook(r.book)) return r;
+    const at = inPlace(r, (b) => this.hasBook(b));
+    return at && this.chapter(at.book, at.chapter).length ? at : r;
+  }
+
+  /**
+   * A verse of the Greek Esther or Daniel that only tells again what this
+   * text's Hebrew one already has, so a search or a count takes it once.
+   */
+  repeats(v: Verse): boolean {
+    const hebrew = GREEK_OF[v.book];
+    return !!hebrew && this.hasBook(hebrew) && !isAddition(v);
+  }
+
+  verse(at: Ref): Verse | undefined {
+    const r = this.resolve(at);
     return this.chapter(r.book, r.chapter).find((v) => v.verse === r.verse);
   }
 
   /** The verses a ref covers (a whole chapter when verse is 0). */
-  range(r: Ref): Verse[] {
+  range(at: Ref): Verse[] {
+    const r = this.resolve(at);
     const ch = this.chapter(r.book, r.chapter);
     if (!r.verse) return ch;
     const end = r.verseEnd ?? r.verse;
     return ch.filter((v) => v.verse >= r.verse && v.verse <= end);
   }
 
+  /** The verses on these shelves, each passage once (see `repeats`). */
   onShelves(shelves: ReadonlySet<Shelf>): Verse[] {
-    return this.verses.filter((v) => shelves.has(book(v.book)?.shelf ?? "protestant"));
+    return this.verses.filter((v) => !this.repeats(v) && shelves.has(book(v.book)?.shelf ?? "protestant"));
   }
+}
+
+/** The Greek form of a book, and the Hebrew one it retells. */
+export const GREEK_OF: Record<string, string> = { AddEsth: "Esth", DanGr: "Dan" };
+
+/** Whether a verse of the Greek Esther or Daniel is, or holds, one of the additions. */
+function isAddition({ book: b, chapter: c, verse: v }: Verse): boolean {
+  if (b === "DanGr") return c > 12 || (c === 3 && v >= 24 && v <= 90);
+  // The WEB sets Esther's additions inside the verses they follow; the KJV
+  // gathers them from 10:4 on.
+  return c > 10 || (c === 10 && v > 3) || (c === 4 && v > 17) || (c === 1 && v === 1) || (c === 3 && v === 13) || (c === 5 && v === 1) || (c === 8 && v === 13);
+}
+
+/** A KJV reference to one of the additions, as a text that prints them in place numbers it. */
+function inPlace(r: Ref, has: (book: string) => boolean): Ref | undefined {
+  const daniel = has("DanGr") ? "DanGr" : "Dan";
+  const move = (book: string, chapter: number, by = 0): Ref => ({ ...r, book, chapter, ...(r.verse && { verse: r.verse + by }), ...(r.verseEnd && { verseEnd: r.verseEnd + by }) });
+  if (r.book === "Sus") return move(daniel, 13);
+  if (r.book === "Bel") return move(daniel, 14);
+  // The song of the three: "winter and summer" (1:45) is a verse the others lack.
+  if (r.book === "PrAzar" && r.verse !== 45) return move(daniel, 3, r.verse < 45 ? 23 : 22);
+  if (r.book === "AddEsth") return move("Esth", r.chapter);
+  return undefined;
 }
 
 const SUPPLIED = /\[([^\]]*)\]/g;

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ALL_SHELVES, useStudy } from "./study";
 
 describe("Sub Rosa", () => {
@@ -38,5 +38,25 @@ describe("the verse panel", () => {
     expect(useStudy.getState().selected).toEqual(matt25);
     useStudy.getState().read({ book: "Acts", chapter: 2, verse: 4 }, { select: true });
     expect(useStudy.getState().selected).toMatchObject({ book: "Acts", chapter: 2, verse: 4 });
+  });
+});
+
+describe("the default Bible", () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  const start = async (saved?: object) => {
+    const kept = new Map<string, string>(saved ? [["biblelm:study", JSON.stringify(saved)]] : []);
+    vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+    vi.resetModules();
+    return (await import("./study")).useStudy.getState();
+  };
+
+  it("is the Catholic canon, in a translation that has it, for a new reader", async () => {
+    expect(await start()).toMatchObject({ translation: "web", shelves: ["protestant", "deuterocanon"] });
+  });
+
+  it("leaves a returning reader's translation and canon alone", async () => {
+    expect(await start({ translation: "asv", shelves: ["protestant"] })).toMatchObject({ translation: "asv", shelves: ["protestant"] });
+    expect(await start({ textSize: 20 })).toMatchObject({ translation: "kjv", shelves: ["protestant"], textSize: 20 });
   });
 });

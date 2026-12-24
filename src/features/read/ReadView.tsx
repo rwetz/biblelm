@@ -23,7 +23,7 @@ import { Dither, Engraving, Fleuron, heroArt, Ornament, Painting as PaintingArt,
 import { evangelistFor, paintingCredit, paintingsInChapter, platesInBook, platesInChapter, plateCredit, plateUrl, type Painting, type Plate } from "@/lib/art";
 import { loadTranslation, runs, type Run, type Translation, type Verse } from "@/lib/bible";
 import { isHebrew, loadInterlinear, type BookWords } from "@/lib/interlinear";
-import { BOOKS, book as bookOf, bookName, formatRef, SHELVES, type Ref, type Shelf } from "@/lib/canon";
+import { BOOKS, book as bookOf, bookName, formatRef, inReadingOrder, SHELVES, type Ref, type Shelf } from "@/lib/canon";
 import { useCatalog, useTranslations } from "@/lib/hooks";
 import { useTurns } from "@/lib/turns";
 import { noteEndsAt, useNotebooks } from "@/store/notebooks";
@@ -42,7 +42,7 @@ type Picker = "book" | "translation" | null;
 
 /** The chapter a step forward or back, across books, within the enabled shelves; undefined past either end. */
 export function stepRef(t: Translation, shelves: readonly Shelf[], at: Ref, delta: 1 | -1): Ref | undefined {
-  const books = t.books().filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
+  const books = inReadingOrder(t.books()).filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
   let bi = books.indexOf(at.book);
   if (bi < 0) bi = 0;
   const chapters = t.chapters(books[bi]);
@@ -106,6 +106,13 @@ export function ReadView() {
   if (selected) lastSelected = selected;
   const picked = useMemo(() => new Set(selected ? selection : []), [selected, selection]);
   const onPick: OnPick = (v, e) => pick({ book: v.book, chapter: v.chapter, verse: v.verse }, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey });
+
+  // Sent to an addition by the KJV's name for it (Susanna 5), where this text prints it in place: go there.
+  useEffect(() => {
+    if (!main) return;
+    const at = main.resolve(location);
+    if (at !== location) read(at, { select: !!selected });
+  }, [main, location, selected, read]);
 
   // Keyboard: [ and ] turn chapters (unless typing).
   useEffect(() => {
@@ -816,7 +823,7 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
   const { location, shelves, translation, parallel, columns, selected, interlinear, textSize, read, set } = useStudy();
   const opens = (which: Exclude<Picker, null>) => ({ open: picker === which, onOpenChange: (o: boolean) => onPicker(o ? which : null) });
   const [catalog] = useCatalog();
-  const books = t.books().filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
+  const books = inReadingOrder(t.books()).filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
   // Side by side shows every translation in its own column, so the interlinear
   // and two columns (which lay out one translation) wait until it is closed.
   const solo = parallel.length === 0;
