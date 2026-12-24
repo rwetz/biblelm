@@ -5,7 +5,7 @@
 // opens the passage it depicts.
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { BOOKS } from "@/lib/canon";
+import { BOOKS, GREEK_OF } from "@/lib/canon";
 import { PAGE_PLATES, pagePlate, plateUrl, SIDEBAR_PLATES, type Plate } from "@/lib/art";
 import { useNotebooks } from "@/store/notebooks";
 import { useStudy } from "@/store/study";
@@ -26,7 +26,7 @@ const ORDER = new Map(BOOKS.map((b, i) => [b.osis, i]));
  */
 export function plateSoFar(plates: Plate[], book: string, chapter: number, before = false): Plate | undefined {
   const at = (p: Plate) => (ORDER.get(p.ref!.book) ?? 999) * 1000 + p.ref!.chapter;
-  const here = (ORDER.get(book) ?? 999) * 1000 + chapter;
+  const here = (ORDER.get(GREEK_OF[book] ?? book) ?? 999) * 1000 + chapter;
   const placed = plates.filter((p) => p.ref).sort((a, b) => at(a) - at(b) || (a.ref!.verse ?? 0) - (b.ref!.verse ?? 0));
   return placed.filter((p) => (before ? at(p) < here : at(p) <= here)).pop() ?? placed[0];
 }
@@ -133,7 +133,7 @@ export const PAGE_ORNAMENT: Record<string, OrnamentName> = {
 };
 
 /** The reader's cross for a book: each book keeps its own, the crosses taking turns through the canon. */
-export const bookCross = (book: string): OrnamentName => READ_CROSSES[(ORDER.get(book) ?? 0) % READ_CROSSES.length];
+export const bookCross = (book: string): OrnamentName => READ_CROSSES[(ORDER.get(GREEK_OF[book] ?? book) ?? 0) % READ_CROSSES.length];
 
 /** Daily is the sun by day and the lamp after five; the reader wears the book's cross. */
 const pageOrnament = (page: string, book?: string): OrnamentName =>

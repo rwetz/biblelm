@@ -82,7 +82,8 @@ export function StudySheetsView({ seed }: { seed: StudySheetSeed }) {
 
   const editionChoices = (catalog ?? []).filter(({ companion }) => !companion).map(({ id, name, abbr }) => ({ value: id, label: `${abbr} · ${name}` }));
   if (!editionChoices.some(({ value }) => value === translation)) editionChoices.unshift({ value: translation, label: translation.toUpperCase() });
-  const books = edition?.books() ?? [];
+  const shelves = useStudy((s) => s.shelves);
+  const books = edition?.readingBooks(shelves) ?? [];
   if (!books.includes(book)) books.unshift(book);
   const chapters = edition?.chapters(book) ?? [];
   if (!chapters.includes(chapter)) chapters.unshift(chapter);

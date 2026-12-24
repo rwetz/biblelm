@@ -9,7 +9,7 @@
 
 import { create } from "zustand";
 import { backend } from "@/lib/backend";
-import { BOOKS, type Shelf } from "@/lib/canon";
+import { BOOKS, parseOsis, sameVerse, shownRef, type Shelf } from "@/lib/canon";
 import { newCard, review, type Card, type Grade } from "@/lib/fsrs";
 
 // 2: verses learned by heart (memory), reading plans (plans) and tombstones
@@ -303,7 +303,7 @@ export const useNotebooks = create<NotebooksState>((set, get) => {
     deleteNote: (id) => commit({ notes: get().notes.filter((n) => n.id !== id), deleted: bury(id) }),
 
     toggleHighlight: (notebook, ref) => {
-      const has = get().highlights.find((h) => h.notebook === notebook && h.ref === ref);
+      const has = get().highlights.find((h) => h.notebook === notebook && sameVerse(h.ref) === sameVerse(ref));
       commit({
         highlights: has
           ? get().highlights.filter((h) => h !== has)
@@ -313,7 +313,7 @@ export const useNotebooks = create<NotebooksState>((set, get) => {
     },
 
     toggleMemory: (ref, end) => {
-      const has = get().memory.find((c) => c.ref === ref && c.end === end);
+      const has = get().memory.find((c) => sameVerse(c.ref) === sameVerse(ref) && (c.end && sameVerse(c.end)) === (end && sameVerse(end)));
       commit(has ? { memory: get().memory.filter((c) => c !== has), deleted: bury(has.id) } : { memory: [...get().memory, newCard(uid(), ref, end)] });
     },
     reviewCard: (id, grade) => commit({ memory: get().memory.map((c) => (c.id === id ? review(c, grade) : c)) }),
@@ -352,18 +352,21 @@ const verseOf = (osis: string) => +osis.split(".")[2];
 
 /** Does a note cover this verse (in any of its spans)? */
 export function noteCovers(n: Pick<Note, "start" | "end" | "more">, osis: string): boolean {
-  const [b, c, v] = osis.split(".");
+  const here = sameVerse(osis);
+  const [b, c, v] = here.split(".");
   return noteSpans(n).some((s) => {
-    if (s.start === osis || s.end === osis) return true;
-    if (!s.end) return false;
-    const [sb, sc] = s.start.split(".");
-    return b === sb && c === sc && +v >= verseOf(s.start) && +v <= verseOf(s.end);
+    const start = sameVerse(s.start);
+    const end = s.end && sameVerse(s.end);
+    if (start === here || end === here) return true;
+    if (!end) return false;
+    const [sb, sc] = start.split(".");
+    return b === sb && c === sc && +v >= verseOf(start) && +v <= verseOf(end);
   });
 }
 
 /** Does one of a note's spans end on this verse? (The reader marks the note there.) */
 export function noteEndsAt(n: Pick<Note, "start" | "end" | "more">, osis: string): boolean {
-  return noteSpans(n).some((s) => (s.end ?? s.start) === osis);
+  return noteSpans(n).some((s) => sameVerse(s.end ?? s.start) === sameVerse(osis));
 }
 
 /** Verses of one chapter (any order, repeats allowed) as runs: 2,3,4,5,9,10,11 → 2-5, 9-11. */
@@ -387,9 +390,10 @@ export function spanFields(spans: Span[]): Pick<Note, "start" | "end" | "more"> 
 
 /** "Romans 8:2–5, 9–11", given how to label a start verse ("Romans 8:2"). */
 export function spansLabel(spans: Span[], refLabel: (osis: string) => string): string {
-  const tail = (s: Span) => `${verseOf(s.start)}${s.end ? `–${verseOf(s.end)}` : ""}`;
+  const shown = (osis: string) => shownRef(parseOsis(osis)!).verse;
+  const tail = (s: Span) => `${shown(s.start)}${s.end ? `–${shown(s.end)}` : ""}`;
   const [first, ...rest] = spans;
-  return [refLabel(first.start) + (first.end ? `–${verseOf(first.end)}` : ""), ...rest.map(tail)].join(", ");
+  return [refLabel(first.start) + (first.end ? `–${shown(first.end)}` : ""), ...rest.map(tail)].join(", ");
 }
 
 const BOOK_ORDER = new Map(BOOKS.map((b, i) => [b.osis, i]));
