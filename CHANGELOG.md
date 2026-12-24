@@ -6,6 +6,8 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+## [2.5.1] — 2026-12-23
+
 ### Added
 
 - Holy-day flair (`src/art/Flair.tsx`, `src/lib/holidays.ts`). On the great feasts and the best-loved Christian days the whole app takes the day's colour and one small drawing of its own: snow and holly at Christmas, a rayed star on Christmas Eve, the Magi's star crossing the sky at Epiphany, gold coins for Saint Nicholas, the crown of twelve stars for the Immaculate Conception, rays and stars for Our Lady of Guadalupe, hearts for Saint Valentine, beads and confetti at Mardi Gras, an ash cross on Ash Wednesday, shamrocks for Saint Patrick, palms on Palm Sunday, candlelight on Holy Thursday, the world gone grey on Good Friday (darkest from noon to three), a vigil light on Holy Saturday night, sunrise and a lily at Easter, tongues of fire at Pentecost, bats under a moon on All Hallows' Eve, gold lights for All Saints, votives for All Souls, falling leaves at Thanksgiving, and more. The status bar names the day. Settings, Appearance, Holiday decorations turns it off; it holds still when your system asks for less motion or the battery is saved; Developer, The day jumps to any of them.
