@@ -6,7 +6,7 @@ import type { Translation, Verse, VerseIndex } from "@/lib/bible";
 import { book, bookName, formatRef, type Ref } from "@/lib/canon";
 import { useIndex, useTopics, useTranslation } from "@/lib/hooks";
 import { hasWords, search, type SearchResult } from "@/lib/search";
-import { fuse, semanticSearch, type Hit } from "@/lib/semantic";
+import { fuse, initSemantic, semanticSearch, type Hit } from "@/lib/semantic";
 import { CanonRibbon } from "./Ribbon";
 import { findTopics, loadTopics, votedVerses } from "@/lib/topics";
 import { jevAvailable, rerank } from "@/lib/jev";
@@ -18,7 +18,7 @@ import { LiveSearch } from "./LiveSearch";
 import { Answer } from "./Answer";
 import { parseCode } from "@/lib/strongs";
 import { listTranslations, loadTranslation, type Translation as T2 } from "@/lib/bible";
-import { findEverywhere, type PhraseHits } from "@/lib/suffix";
+import { findEverywhere, type PhraseHits } from "@/lib/everywhere";
 import { DevHint, SearchField } from "@/app/controls";
 import { PageMark } from "@/art/SidebarArt";
 import { onPageRequest } from "@/lib/pageEvents";
@@ -50,6 +50,10 @@ export function SearchView() {
     const focus = () => input.current?.focus();
     focus();
     return onPageRequest("biblelm:focus-search", focus);
+  }, []);
+  // Ready the model while you type, so the first search by meaning need not wait for it.
+  useEffect(() => {
+    initSemantic().catch(() => {}); // Meaning says so if it is unavailable.
   }, []);
   useEffect(() => {
     setQ(query);
@@ -147,8 +151,8 @@ export function SearchView() {
 }
 
 /**
- * The phrase in every translation at once, with exact counts: a suffix array
- * per translation (src/lib/suffix.ts). Shows how wording differs: "charity"
+ * The phrase in every translation at once, with exact counts
+ * (src/lib/everywhere.ts). Shows how wording differs: "charity"
  * in the KJV is "love" in the WEB.
  */
 function EveryTranslation({ phrase, onOpen }: { phrase: string; onOpen: (r: Ref) => void }) {

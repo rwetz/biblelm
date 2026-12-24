@@ -53,7 +53,10 @@ function call<T>(msg: Record<string, unknown>, transfer: Transferable[] = []): P
 
 /** Load the index and model. Resolves to the verse count; rejects if `pnpm data:embed` was never run. */
 export function initSemantic(): Promise<number> {
-  initP ??= call<{ count: number }>({ kind: "init", base: import.meta.env.BASE_URL }).then((r) => r.count);
+  // Called inside the promise, so a worker that cannot start rejects rather than throws at the caller.
+  initP ??= Promise.resolve()
+    .then(() => call<{ count: number }>({ kind: "init", base: import.meta.env.BASE_URL }))
+    .then((r) => r.count);
   initP.catch(() => (initP = null));
   return initP;
 }

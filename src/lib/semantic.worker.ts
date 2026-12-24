@@ -4,6 +4,11 @@
 
 import { env, pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
 
+// The ONNX runtime, served with the app: left alone, transformers.js fetches it
+// from a public CDN, and search by meaning fails offline.
+import runtimeJs from "../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url";
+import runtimeWasm from "../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url";
+
 type Meta = { model: string; dim: number; count: number; scale: number; query: string };
 type Req =
   | { id: number; kind: "init"; base: string }
@@ -26,6 +31,8 @@ async function init(base: string) {
   vecs = new Int8Array(buf);
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
+  const local = (url: string) => new URL(url, self.location.href).href;
+  env.backends.onnx.wasm!.wasmPaths = { mjs: local(runtimeJs), wasm: local(runtimeWasm) };
   env.localModelPath = `${new URL(`${base}models/`, self.location.origin)}`;
   // pipeline()'s overloads are too wide for tsc to infer; name the one we use.
   const load = pipeline as unknown as (task: "feature-extraction", model: string, opts: { dtype: "q8" }) => Promise<FeatureExtractionPipeline>;

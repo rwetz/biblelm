@@ -24,6 +24,10 @@ the text of the Bible. Generated text is always labelled.
 > `text-gpt`, v0.11.0: `axon new text`, same shape as `model.py`, `serve`
 > streams characters).
 >
+> **As built (offline):** the ONNX runtime is served with the app
+> (`semantic.worker.ts` sets `wasmPaths`). Left alone, transformers.js fetches
+> it from a CDN and search by meaning fails with no internet.
+>
 > **As built (1 Enoch):** the index now ends with 1 Enoch's 1,063 verses
 > (37,885 vectors), embedded from Charles's text; they are searched only with
 > the Pseudepigrapha shelf on.

@@ -1,16 +1,16 @@
-// Exact phrase search over every translation at once, with counts, through a
-// suffix array per translation (suffix.worker.ts). A phrase matches from the
-// start of a word; case is ignored.
+// Exact phrase search over every translation at once, with counts, by reading
+// each one straight through in a worker (everywhere.worker.ts, phraseScan.ts).
+// A phrase matches from the start of a word; case is ignored.
 
 import type { Translation, Verse } from "./bible";
 
 let worker: Worker | null = null;
 let seq = 0;
 const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
-const builds = new Map<string, Promise<unknown>>();
+const loads = new Map<string, Promise<unknown>>();
 let idle: ReturnType<typeof setTimeout> | undefined;
 
-/** A suffix array per translation adds up; drop them all after a few quiet minutes. */
+/** The texts of every translation add up; drop them all after a few quiet minutes. */
 const IDLE_MS = 4 * 60_000;
 function stopWhenIdle() {
   clearTimeout(idle);
@@ -18,14 +18,14 @@ function stopWhenIdle() {
     if (pending.size > 0) return stopWhenIdle();
     worker?.terminate();
     worker = null;
-    builds.clear();
+    loads.clear();
   }, IDLE_MS);
 }
 
 function call<T>(msg: Record<string, unknown>): Promise<T> {
   stopWhenIdle();
   if (!worker) {
-    worker = new Worker(new URL("./suffix.worker.ts", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./everywhere.worker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (e: MessageEvent<{ id: number; ok: boolean; error?: string }>) => {
       const p = pending.get(e.data.id);
       if (!p) return;
@@ -54,13 +54,13 @@ export async function findEverywhere(ts: Translation[], q: string, limit = 50): 
   return Promise.all(
     ts.map(async (t) => {
       const key = t.meta.id;
-      let b = builds.get(key);
-      if (!b) {
-        b = call({ kind: "build", key, texts: t.ownVerses.map((v) => v.text) });
-        b.catch(() => builds.delete(key));
-        builds.set(key, b);
+      let ready = loads.get(key);
+      if (!ready) {
+        ready = call({ kind: "load", key, texts: t.ownVerses.map((v) => v.text) });
+        ready.catch(() => loads.delete(key));
+        loads.set(key, ready);
       }
-      await b;
+      await ready;
       const r = await call<{ count: number; verses: number[] }>({ kind: "find", key, q: phrase, limit });
       return { translation: t, count: r.count, verses: r.verses.map((i) => t.ownVerses[i]) };
     }),
