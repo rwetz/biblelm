@@ -7,7 +7,9 @@
 // so it reads and searches beside any of them, credited to its own source.
 
 import { fetchData, fetchJson } from "@nexis/design";
-import { book, BOOKS, type Ref, type Shelf } from "./canon";
+import { book, BOOKS, GREEK_OF, inDaniel, inReadingOrder, isAddition, kjvRef, longerRef, osisOf, parseOsis, type Ref, type Shelf } from "./canon";
+
+type Shelves = Iterable<Shelf>;
 
 export interface TranslationMeta {
   id: string;
@@ -126,16 +128,45 @@ export class Translation {
    * (Daniel 13). Any other reference comes back as it was.
    */
   resolve(r: Ref): Ref {
-    if (this.hasBook(r.book)) return r;
-    const at = inPlace(r, (b) => this.hasBook(b));
-    return at && this.chapter(at.book, at.chapter).length ? at : r;
+    const has = (x: Ref | undefined) => !!x && this.chapter(x.book, x.chapter).some((v) => !x.verse || v.verse === x.verse);
+    if (has(r)) return r;
+    const kjv = kjvRef(r);
+    // The Douay-Rheims and the Vulgate have the longer Daniel as Daniel itself.
+    const own = GREEK_OF[r.book] && this.chapter("Dan", 14).length ? { ...r, book: GREEK_OF[r.book] } : undefined;
+    return [r.book === "DanGr" ? own : undefined, longerRef(r), kjv, inPlace(kjv, (b) => this.hasBook(b)), own].find(has) ?? r;
+  }
+
+  /** Whether Esther and Daniel are read in their longer form on these shelves, in place of the Hebrew one this text has too. */
+  longer(shelves: Shelves): boolean {
+    return [...shelves].includes("deuterocanon") && Object.entries(GREEK_OF).every(([greek, hebrew]) => this.hasBook(hebrew) && this.chapters(greek)[0] === 1);
+  }
+
+  /** Where a passage is on the page when reading these shelves: Esther and Daniel in the form they are read in. */
+  place(at: Ref, shelves: Shelves): Ref {
+    const r = this.resolve(at);
+    if (this.longer(shelves)) return longerRef(r);
+    if (!GREEK_OF[r.book] || !this.hasBook(GREEK_OF[r.book]) || isAddition(r) || [...shelves].includes("deuterocanon")) return r;
+    return this.resolve(kjvRef(r));
+  }
+
+  /** The books on these shelves, in reading order, Esther and Daniel once where the text has both forms. */
+  readingBooks(shelves: Shelves): string[] {
+    const on = new Set(shelves);
+    const longer = this.longer(shelves);
+    return inReadingOrder(this.books()).filter((b) => on.has(book(b)?.shelf ?? "protestant") && !(longer && (b === "Esth" || b === "Dan")));
+  }
+
+  /** Whether a search or a count passes over a verse, because the other form of Esther or Daniel has it. */
+  passesOver(shelves: Shelves): (v: Verse) => boolean {
+    if (this.longer(shelves)) return (v) => v.book === "Esth" || v.book === "Dan";
+    return (v) => this.repeats(v);
   }
 
   /**
    * A verse of the Greek Esther or Daniel that only tells again what this
    * text's Hebrew one already has, so a search or a count takes it once.
    */
-  repeats(v: Verse): boolean {
+  private repeats(v: Verse): boolean {
     const hebrew = GREEK_OF[v.book];
     return !!hebrew && this.hasBook(hebrew) && !isAddition(v);
   }
@@ -154,33 +185,20 @@ export class Translation {
     return ch.filter((v) => v.verse >= r.verse && v.verse <= end);
   }
 
-  /** The verses on these shelves, each passage once (see `repeats`). */
+  /** The verses on these shelves, each passage once. */
   onShelves(shelves: ReadonlySet<Shelf>): Verse[] {
-    return this.verses.filter((v) => !this.repeats(v) && shelves.has(book(v.book)?.shelf ?? "protestant"));
+    const over = this.passesOver(shelves);
+    return this.verses.filter((v) => !over(v) && shelves.has(book(v.book)?.shelf ?? "protestant"));
   }
-}
-
-/** The Greek form of a book, and the Hebrew one it retells. */
-export const GREEK_OF: Record<string, string> = { AddEsth: "Esth", DanGr: "Dan" };
-
-/** Whether a verse of the Greek Esther or Daniel is, or holds, one of the additions. */
-function isAddition({ book: b, chapter: c, verse: v }: Verse): boolean {
-  if (b === "DanGr") return c > 12 || (c === 3 && v >= 24 && v <= 90);
-  // The WEB sets Esther's additions inside the verses they follow; the KJV
-  // gathers them from 10:4 on.
-  return c > 10 || (c === 10 && v > 3) || (c === 4 && v > 17) || (c === 1 && v === 1) || (c === 3 && v === 13) || (c === 5 && v === 1) || (c === 8 && v === 13);
 }
 
 /** A KJV reference to one of the additions, as a text that prints them in place numbers it. */
 function inPlace(r: Ref, has: (book: string) => boolean): Ref | undefined {
-  const daniel = has("DanGr") ? "DanGr" : "Dan";
-  const move = (book: string, chapter: number, by = 0): Ref => ({ ...r, book, chapter, ...(r.verse && { verse: r.verse + by }), ...(r.verseEnd && { verseEnd: r.verseEnd + by }) });
-  if (r.book === "Sus") return move(daniel, 13);
-  if (r.book === "Bel") return move(daniel, 14);
-  // The song of the three: "winter and summer" (1:45) is a verse the others lack.
-  if (r.book === "PrAzar" && r.verse !== 45) return move(daniel, 3, r.verse < 45 ? 23 : 22);
-  if (r.book === "AddEsth") return move("Esth", r.chapter);
-  return undefined;
+  if (r.book !== "AddEsth") return inDaniel(r, has("DanGr") ? "DanGr" : "Dan");
+  if (has("Esth") && !has("AddEsth")) return { ...r, book: "Esth" };
+  // The WEB sets the two prayers (13:8 on, and 14) after 4:17.
+  const by = r.chapter === 14 ? 28 : r.chapter === 13 && r.verse >= 8 ? 10 : 0;
+  return by && r.verse ? { ...r, chapter: 4, verse: r.verse + by, ...(r.verseEnd && { verseEnd: r.verseEnd + by }) } : undefined;
 }
 
 const SUPPLIED = /\[([^\]]*)\]/g;
@@ -317,7 +335,8 @@ export function loadIndex(): Promise<VerseIndex> {
     const map = new Map(refs.map((r, i) => [r, i]));
     return {
       refs,
-      of: (osis: string) => map.get(osis),
+      // A verse of the Greek Esther or Daniel goes by the KJV's name for it.
+      of: (osis: string) => map.get(osis) ?? (GREEK_OF[osis.slice(0, osis.indexOf("."))] ? map.get(osisOf(kjvRef(parseOsis(osis)!))) : undefined),
       ref: (i: number) => {
         const [b, c, v] = refs[i].split(".");
         return { book: b, chapter: +c, verse: +v };

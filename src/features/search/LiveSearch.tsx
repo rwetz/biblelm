@@ -11,7 +11,7 @@ import { useFlip } from "@/lib/flip";
 import { Dither, usePlates } from "@/art/Art";
 import { plateUrl, type Plate } from "@/lib/art";
 import type { Translation, Verse, VerseIndex } from "@/lib/bible";
-import { formatRef, parseRef, parseRefs, type Ref, type Shelf } from "@/lib/canon";
+import { formatRef, parseRef, parseRefs, typedRef, type Ref, type Shelf } from "@/lib/canon";
 import { find, hasWords } from "@/lib/search";
 import { semanticSearch, type Hit } from "@/lib/semantic";
 import { findTopics, type Topic } from "@/lib/topics";
@@ -68,7 +68,7 @@ export function LiveSearch({
   const plates = usePlates();
   // Several references preview the first; the search page shows them all.
   const typed = parseRefs(q)[0] ?? parseRef(q);
-  const ref = typed && t.resolve(typed);
+  const ref = typed && t.resolve(typedRef(typed));
 
   const words = useMemo(() => {
     if (ref && t.hasBook(ref.book)) {

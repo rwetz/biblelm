@@ -3,8 +3,8 @@
 // on any translation and respects canon shelves. No model is involved: rules
 // and arithmetic stay in code.
 
-import { foldAccents, GREEK_OF, type Translation, type Verse } from "./bible";
-import { book, bookName, formatRef, parseRef, parseRefs, resolveBook, type Ref, type Shelf } from "./canon";
+import { foldAccents, type Translation, type Verse } from "./bible";
+import { book, bookName, formatRef, parseRef, parseRefs, resolveBook, typedRef, type Ref, type Shelf } from "./canon";
 
 export type SearchResult =
   | { kind: "passage"; ref: Ref; verses: Verse[] }
@@ -38,17 +38,15 @@ export function hasWords(query: string): boolean {
   return /\p{L}{2,}/u.test(query);
 }
 
-/** The Greek Esther and Daniel are those books, not two more, in a text that has both forms whole (the WEB). */
-const bookIn = (t: Translation, osis: string) => (GREEK_OF[osis] && t.hasBook(GREEK_OF[osis]) && t.chapters(osis)[0] === 1 ? GREEK_OF[osis] : osis);
-
 /** Verses containing `word`, split into enabled shelves and the rest. */
 export function find(t: Translation, word: string, shelves: ReadonlySet<Shelf>, limit = 200) {
   const re = wordRe(foldAccents(word));
+  const over = t.passesOver(shelves);
   const results: Verse[] = [];
   const other: Verse[] = [];
   let count = 0;
   for (const v of t.verses) {
-    if (!re.test(v.folded ?? v.text) || t.repeats(v)) continue;
+    if (!re.test(v.folded ?? v.text) || over(v)) continue;
     if (shelves.has(book(v.book)?.shelf ?? "protestant")) {
       count++;
       if (results.length < limit) results.push(v);
@@ -66,7 +64,7 @@ export function search(t: Translation, query: string, shelves: ReadonlySet<Shelf
   // 1. Several references: "1 John 4:8; Rom 8:28"
   const refs = parseRefs(q);
   if (refs.length > 1) {
-    const found = refs.map((r) => t.resolve(r)).map((r) => ({ ref: r, verses: t.hasBook(r.book) ? t.range(r) : [] }));
+    const found = refs.map((r) => t.resolve(typedRef(r))).map((r) => ({ ref: r, verses: t.hasBook(r.book) ? t.range(r) : [] }));
     const passages = found.filter((p) => p.verses.length);
     const missing = found.filter((p) => !p.verses.length).map((p) => formatRef(p.ref));
     if (passages.length) return { kind: "passages", passages, missing };
@@ -76,7 +74,7 @@ export function search(t: Translation, query: string, shelves: ReadonlySet<Shelf
   // 2. A reference: "John 3:16", "Ps 23", "1 Cor 13:4-7"
   const typed = parseRef(q);
   if (typed) {
-    const ref = t.resolve(typed);
+    const ref = t.resolve(typedRef(typed));
     if (!t.hasBook(ref.book)) {
       return { kind: "not_found", message: `${bookName(ref.book)} is not in the ${t.meta.abbr}.` };
     }
@@ -103,25 +101,27 @@ export function search(t: Translation, query: string, shelves: ReadonlySet<Shelf
   // 4. How many verses in Book
   m = /how many verses (?:in|of|are in|in the book of)\s+(.+)/.exec(ql) ?? /how many verses does (.+?) have/.exec(ql);
   if (m) {
-    const b = resolveBook(m[1].replace(/\?$/, ""));
+    const named = resolveBook(m[1].replace(/\?$/, ""));
+    const b = named && typedRef({ book: named, chapter: 1, verse: 0 }).book;
     if (b) return { kind: "book_verse_count", book: b, count: t.verses.filter((v) => v.book === b).length };
   }
 
   // 5. How many chapters in Book
   m = /how many chapters (?:in|of|are in|in the book of)\s+(.+)/.exec(ql) ?? /how many chapters does (.+?) have/.exec(ql);
   if (m) {
-    const b = resolveBook(m[1].replace(/\?$/, ""));
+    const named = resolveBook(m[1].replace(/\?$/, ""));
+    const b = named && typedRef({ book: named, chapter: 1, verse: 0 }).book;
     if (b) return { kind: "book_chapter_count", book: b, count: t.chapters(b).length };
   }
 
   // 6. Totals
   if (/how many verses/.test(ql)) return { kind: "total_verses", count: verses.length };
   if (/how many books/.test(ql)) {
-    const books = [...new Set(verses.map((v) => bookIn(t, v.book)))];
+    const books = [...new Set(verses.map((v) => v.book))];
     return { kind: "total_books", count: books.length, books };
   }
   if (/how many chapters/.test(ql)) {
-    return { kind: "total_chapters", count: new Set(verses.map((v) => `${bookIn(t, v.book)}.${v.chapter}`)).size };
+    return { kind: "total_chapters", count: new Set(verses.map((v) => `${v.book}.${v.chapter}`)).size };
   }
   if (/how many words/.test(ql)) {
     return { kind: "total_words", count: verses.reduce((n, v) => n + v.text.split(/\s+/).length, 0) };

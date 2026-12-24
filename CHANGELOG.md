@@ -17,7 +17,7 @@ All notable changes to BibleLM. Format based on
 
 ### Fixed
 
-- With the deuterocanon on, a verse of Esther or Daniel is found and counted once, not again in its Greek form, in translations that have both.
+- With the deuterocanon on, the World English Bible lists, finds and counts Esther and Daniel once, in the longer form, called simply Esther and Daniel; with it off, in the shorter. Art, cross references, word study, and notes and highlights already saved on either form show on both.
 - Susanna, Bel and the Dragon and the Prayer of Azariah open, by name or from a search by meaning, in translations that print them inside Daniel.
 
 ## [2.5.1] — 2026-12-23

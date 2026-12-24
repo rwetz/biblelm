@@ -23,7 +23,7 @@ import { Dither, Engraving, Fleuron, heroArt, Ornament, Painting as PaintingArt,
 import { evangelistFor, paintingCredit, paintingsInChapter, platesInBook, platesInChapter, plateCredit, plateUrl, type Painting, type Plate } from "@/lib/art";
 import { loadTranslation, runs, type Run, type Translation, type Verse } from "@/lib/bible";
 import { isHebrew, loadInterlinear, type BookWords } from "@/lib/interlinear";
-import { BOOKS, book as bookOf, bookName, formatRef, inReadingOrder, SHELVES, type Ref, type Shelf } from "@/lib/canon";
+import { BOOKS, book as bookOf, bookName, formatRef, GREEK_OF, kjvRef, sameVerse, SHELVES, type Ref, type Shelf } from "@/lib/canon";
 import { useCatalog, useTranslations } from "@/lib/hooks";
 import { useTurns } from "@/lib/turns";
 import { noteEndsAt, useNotebooks } from "@/store/notebooks";
@@ -41,8 +41,9 @@ type Picker = "book" | "translation" | null;
 
 
 /** The chapter a step forward or back, across books, within the enabled shelves; undefined past either end. */
-export function stepRef(t: Translation, shelves: readonly Shelf[], at: Ref, delta: 1 | -1): Ref | undefined {
-  const books = inReadingOrder(t.books()).filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
+export function stepRef(t: Translation, shelves: readonly Shelf[], from: Ref, delta: 1 | -1): Ref | undefined {
+  const at = t.place(from, shelves);
+  const books = t.readingBooks(shelves);
   let bi = books.indexOf(at.book);
   if (bi < 0) bi = 0;
   const chapters = t.chapters(books[bi]);
@@ -90,7 +91,7 @@ export function toggleVersePanel() {
 }
 
 export function ReadView() {
-  const { translation, parallel, location, shelves, face, textSize, columns, refsColumn, bookEnd, notesAt, selected, selection, interlinear, read, select, pick, set } = useStudy();
+  const { translation, parallel, location: asked, shelves, face, textSize, columns, refsColumn, bookEnd, notesAt, selected, selection, interlinear, read, select, pick, set } = useStudy();
   const notebook = useNotebooks((s) => s.active);
   const allNotes = useNotebooks((s) => s.notes);
   const head = useRef<HTMLElement>(null);
@@ -99,20 +100,27 @@ export function ReadView() {
   const ids = useMemo(() => [translation, ...parallel.filter((p) => p !== translation)], [translation, parallel]);
   const [ts, error] = useTranslations(ids);
   const main = ts?.[0];
-  const plates = usePlates();
-  const paintings = usePaintings();
+  // Where that is in this text and canon: Susanna in Daniel 13, Daniel in its longer form.
+  const location = useMemo(() => (main ? main.place(asked, shelves) : asked), [main, asked, shelves]);
+  const allPlates = usePlates();
+  const allPaintings = usePaintings();
+  const here = <T extends { ref: Ref | null }>(all: T[]) => (main ? all.map((p) => (p.ref ? { ...p, ref: main.place(p.ref, shelves) } : p)) : all);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const plates = useMemo(() => here(allPlates), [allPlates, main, shelves]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const paintings = useMemo(() => here(allPaintings), [allPaintings, main, shelves]);
   const scroller = useRef<HTMLDivElement>(null);
   const past = usePast(head, scroller, `${location.book}.${location.chapter}`);
   if (selected) lastSelected = selected;
   const picked = useMemo(() => new Set(selected ? selection : []), [selected, selection]);
   const onPick: OnPick = (v, e) => pick({ book: v.book, chapter: v.chapter, verse: v.verse }, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey });
 
-  // Sent to an addition by the KJV's name for it (Susanna 5), where this text prints it in place: go there.
+  // Keep the place as this text has it, for the crumbs, the history and the verse panel.
   useEffect(() => {
-    if (!main) return;
-    const at = main.resolve(location);
-    if (at !== location) read(at, { select: !!selected });
-  }, [main, location, selected, read]);
+    if (location.book === asked.book && location.chapter === asked.chapter && location.verse === asked.verse) return;
+    useStudy.setState((s) => ({ history: s.history.filter((h) => h.book !== asked.book || h.chapter !== asked.chapter) }));
+    read(location, { select: !!selected });
+  }, [asked, location, selected, read]);
 
   // Keyboard: [ and ] turn chapters (unless typing).
   useEffect(() => {
@@ -176,7 +184,7 @@ export function ReadView() {
             <header ref={head} className="mb-8">
               {/* A book without an evangelist opens with the vine; a Gospel's portrait closes its first chapter instead. */}
               {firstChapter && !portrait && <Ornament name="vine" className="mx-auto mb-5 w-full max-w-[26rem]" />}
-              {b && b.shelf !== "protestant" && (
+              {b && b.shelf !== "protestant" && !(GREEK_OF[bookId] && kjvRef({ book: bookId, chapter: location.chapter, verse: 0 }).book === GREEK_OF[bookId]) && (
                 <Badge variant="outline" className="mb-3">{SHELVES.find((s) => s.id === b.shelf)?.label}</Badge>
               )}
               <Masthead bookId={bookId} chapter={location.chapter} />
@@ -189,7 +197,7 @@ export function ReadView() {
             {columnsOf(ts!, bookId).length > 1 ? (
               <Parallel ts={columnsOf(ts!, bookId)} bookId={bookId} chapter={location.chapter} picked={picked} onPick={onPick} />
             ) : interlinear ? (
-              <Interlinear verses={verses} bookId={bookId} chapter={location.chapter} picked={picked} onPick={onPick} />
+              <Interlinear verses={verses} bookId={bookId} picked={picked} onPick={onPick} />
             ) : (
               <Chapter
                 key={`${bookId}.${location.chapter}`}
@@ -435,7 +443,7 @@ function Chapter({
   // The references need two columns to stand between: a page narrow enough to set one column (styles.css, 40rem) sets none.
   const refs = refsWanted && (pageWidth === 0 || pageWidth > 40 * 16);
   const highlights = useNotebooks((s) => s.highlights);
-  const hl = useMemo(() => new Set(highlights.filter((h) => h.notebook === notebook).map((h) => h.ref)), [highlights, notebook]);
+  const hl = useMemo(() => new Set(highlights.filter((h) => h.notebook === notebook).map((h) => sameVerse(h.ref))), [highlights, notebook]);
 
   // Paragraphs follow the pilcrows; a chapter without any is one paragraph.
   // A paragraph also breaks after a verse that has a picture, so the picture
@@ -498,7 +506,7 @@ function Chapter({
     return (
       <Fragment key={v.verse}>
         {portrait && v.verse === tailVerse && <TailFloat portrait={portrait} />}
-        <span data-v={v.verse} data-active={picked.has(v.verse)} data-hl={hl.has(osis)} onMouseDown={noTextSelect} onClick={(e) => onPick(v, e)} className="cursor-pointer">
+        <span data-v={v.verse} data-active={picked.has(v.verse)} data-hl={hl.has(sameVerse(osis))} onMouseDown={noTextSelect} onClick={(e) => onPick(v, e)} className="cursor-pointer">
           {turns.has(v.verse) && <span className="turn-mark" title="The subject turns here">¶</span>}
           <VerseText number={v.verse} raw={v.raw} dropcap={first} capFrame={first ? capFrame : undefined} capArt={first && capArt && !capFrame ? plateUrl(capArt) : undefined} />
           {foot && letters.get(v.verse) && <sup className="ml-0.5 font-garamond text-[0.7em] italic text-brand">{letters.get(v.verse)!.join(",")}</sup>}
@@ -686,12 +694,12 @@ function Chapter({
  * a transliteration and an English gloss under each (STEPBible, CC BY).
  * Books without the original-language data (the deuterocanon) read plainly.
  */
-function Interlinear({ verses, bookId, chapter, picked, onPick }: { verses: Verse[]; bookId: string; chapter: number; picked: Set<number>; onPick: OnPick }) {
+function Interlinear({ verses, bookId, picked, onPick }: { verses: Verse[]; bookId: string; picked: Set<number>; onPick: OnPick }) {
   const [words, setWords] = useState<BookWords | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
     setWords(undefined);
-    loadInterlinear(bookId).then((w) => live && setWords(w));
+    loadInterlinear(GREEK_OF[bookId] ?? bookId).then((w) => live && setWords(w));
     return () => {
       live = false;
     };
@@ -701,7 +709,8 @@ function Interlinear({ verses, bookId, chapter, picked, onPick }: { verses: Vers
     <div className="scripture space-y-6">
       {!words && <p className="font-sans text-sm text-muted-foreground">No Hebrew or Greek for this book here: the interlinear covers the 66 books.</p>}
       {verses.map((v) => {
-        const ws = words?.[`${chapter}.${v.verse}`] ?? [];
+        const at = kjvRef(v);
+        const ws = (at.book === (GREEK_OF[bookId] ?? bookId) && words?.[`${at.chapter}.${at.verse}`]) || [];
         const rtl = isHebrew(ws);
         return (
           <div key={v.verse} data-v={v.verse} data-active={picked.has(v.verse)} onMouseDown={noTextSelect} onClick={(e) => onPick(v, e)} className="cursor-pointer">
@@ -777,7 +786,8 @@ export function VerseText({ raw, dropcap = false, capArt, capFrame, number }: { 
 /** Parallel columns for a book: one per distinct text (every translation borrows 1 Enoch from the same one). */
 function columnsOf(ts: Translation[], bookId: string): Translation[] {
   const seen = new Set<string>();
-  return ts.filter((t) => t.hasBook(bookId) && !seen.has(t.sourceOf(bookId).id) && seen.add(t.sourceOf(bookId).id));
+  const has = (t: Translation) => t.hasBook(bookId) || t.hasBook(t.resolve({ book: bookId, chapter: 1, verse: 0 }).book);
+  return ts.filter((t) => has(t) && !seen.has(t.sourceOf(bookId).id) && seen.add(t.sourceOf(bookId).id));
 }
 
 function Parallel({ ts, bookId, chapter, picked, onPick }: { ts: Translation[]; bookId: string; chapter: number; picked: Set<number>; onPick: OnPick }) {
@@ -786,7 +796,6 @@ function Parallel({ ts, bookId, chapter, picked, onPick }: { ts: Translation[]; 
     for (const t of ts) for (const v of t.chapter(bookId, chapter)) set.add(v.verse);
     return [...set].sort((a, b) => a - b);
   }, [ts, bookId, chapter]);
-  const maps = ts.map((t) => new Map(t.chapter(bookId, chapter).map((v) => [v.verse, v])));
   return (
     <div className="scripture">
       <div className="small-head grid gap-x-8 border-b border-border pb-2 text-muted-foreground" style={{ gridTemplateColumns: `repeat(${ts.length}, minmax(0, 1fr))` }}>
@@ -804,8 +813,8 @@ function Parallel({ ts, bookId, chapter, picked, onPick }: { ts: Translation[]; 
           className="grid cursor-pointer gap-x-8 border-b border-border/40 py-2"
           style={{ gridTemplateColumns: `repeat(${ts.length}, minmax(0, 1fr))` }}
         >
-          {maps.map((m, i) => {
-            const v = m.get(n);
+          {ts.map((t, i) => {
+            const v = t.verse({ book: bookId, chapter, verse: n });
             return (
               <div key={i} className="text-[0.92em]">
                 <sup className="vnum">{n}</sup>
@@ -823,7 +832,7 @@ function ReaderToolbar({ t, bookId, picker, onPicker }: { t: Translation; bookId
   const { location, shelves, translation, parallel, columns, selected, interlinear, textSize, read, set } = useStudy();
   const opens = (which: Exclude<Picker, null>) => ({ open: picker === which, onOpenChange: (o: boolean) => onPicker(o ? which : null) });
   const [catalog] = useCatalog();
-  const books = inReadingOrder(t.books()).filter((b) => shelves.includes(bookOf(b)?.shelf ?? "protestant"));
+  const books = t.readingBooks(shelves);
   // Side by side shows every translation in its own column, so the interlinear
   // and two columns (which lay out one translation) wait until it is closed.
   const solo = parallel.length === 0;

@@ -4,7 +4,7 @@
 // The Daily Office is not here: it follows the calendar (src/lib/lectionary.ts).
 
 import type { Translation } from "./bible";
-import { BOOKS, book, bookName, CATHOLIC_SHELVES, inReadingOrder, type Ref } from "./canon";
+import { BOOKS, bookName, CATHOLIC_SHELVES, type Ref } from "./canon";
 
 export interface Plan {
   id: string;
@@ -40,13 +40,6 @@ function split(chs: Chapter[], days: number): Chapter[][] {
   return out;
 }
 
-/** The Catholic canon in order, Esther and Daniel once: in the Greek form where the text has it whole. */
-function catholicBooks(t: Translation): string[] {
-  const books = inReadingOrder(t.books()).filter((b) => CATHOLIC_SHELVES.includes(book(b)!.shelf));
-  const whole = (b: string) => books.includes(b) && t.chapters(b)[0] === 1;
-  return books.filter((b) => !(b === "Esth" && whole("AddEsth")) && !(b === "Dan" && whole("DanGr")));
-}
-
 const cache = new Map<string, Ref[][]>();
 
 /** Every day's chapters for a plan (index 0 = day 1). */
@@ -58,7 +51,7 @@ export function planDays(planId: string, t: Translation): Ref[][] {
   const nt = canon.filter((b) => b.testament === "NT").map((b) => b.osis);
   let days: Chapter[][];
   if (planId === "year") days = split(chaptersOf(t, canon.map((b) => b.osis)), 365);
-  else if (planId === "catholic-year") days = split(chaptersOf(t, catholicBooks(t)), 365);
+  else if (planId === "catholic-year") days = split(chaptersOf(t, t.readingBooks(CATHOLIC_SHELVES)), 365);
   else if (planId === "nt90") days = split(chaptersOf(t, nt), 90);
   else if (planId === "gospels") days = split(chaptersOf(t, ["Matt", "Mark", "Luke", "John"]), 30);
   else if (planId === "psalms")

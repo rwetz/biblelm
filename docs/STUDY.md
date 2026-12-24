@@ -70,11 +70,14 @@ Your Apocrypha case ("fascinated, but would not study it"): canon is a
 > verse. The WEB also has Strong's numbers and the words of Christ.
 > The deuterocanon is read in its Catholic places (`READING_ORDER` in
 > `src/lib/canon.ts`); `books.json` keeps its order, which the verse index and
-> embeddings are built on. The WEB has Esther and Daniel twice, in Hebrew and
-> in the longer Greek form. Both are listed, since art, notes, links and
-> Strong's hang on the Hebrew one; a search or count takes a shared verse once
-> (`Translation.repeats`), and the plan "The Catholic Bible in a year" reads
-> the Greek one. `Translation.resolve` turns the KJV's Susanna, Bel and Prayer
+> embeddings are built on. The WEB has Esther and Daniel twice, translated
+> from the Hebrew and from the longer Greek. With the deuterocanon on only the
+> longer is listed, searched and read, under the plain name (`Translation.longer`,
+> `readingBooks`, `place`; `setReading` in canon.ts for names); with it off,
+> the shorter. Saved notes are never rewritten: art, links, Strong's, notes and
+> highlights are matched across the two forms (`longerRef`, `kjvRef`,
+> `sameVerse`), which part only in Daniel 3, where the Hebrew's 24 to 30 are
+> the longer form's 91 to 97. `Translation.resolve` turns the KJV's Susanna, Bel and Prayer
 > of Azariah into the chapters of Daniel other texts print them in.
 
 > **As built (Pseudepigrapha):** the fourth shelf holds 1 Enoch in Charles's

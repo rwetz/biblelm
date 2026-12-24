@@ -4,7 +4,7 @@
 
 import { create } from "zustand";
 import type { StudySheetSeed } from "@/features/notebooks/studySheet";
-import { CATHOLIC_SHELVES, SHELVES, type Ref, type Shelf } from "@/lib/canon";
+import { CATHOLIC_SHELVES, setReading, SHELVES, shownRef, type Ref, type Shelf } from "@/lib/canon";
 import type { SaverMode } from "@/lib/power";
 import { DEFAULT_PLACES, type GlassBehind, type GlassPlaces, type GlassSetup, type GlassSize } from "@/app/glass";
 import { setPretend } from "@/lib/clock";
@@ -295,7 +295,8 @@ export const useStudy = create<StudyState>((set, get) => ({
     set({ page: "cabinet", cabinet });
     save(get());
   },
-  read: (ref, opts) => {
+  read: (at, opts) => {
+    const ref = shownRef(at);
     const chapter = { book: ref.book, chapter: ref.chapter, verse: 0 };
     const history = [chapter, ...get().history.filter((h) => h.book !== ref.book || h.chapter !== ref.chapter)].slice(0, 12);
     const pick = opts?.select && ref.verse;
@@ -350,5 +351,9 @@ export const shelfSet = (shelves: Shelf[]) => new Set<Shelf>(shelves);
 // The pretend date and pinned spirit hold only while developer mode is on.
 // Set before React renders the change, so every page reads the new day.
 const syncClock = (s: StudyState) => setPretend(s.devMode ? s.devDate : null, s.devMode ? s.devSpirit : null);
+// Likewise which form of Esther and Daniel is read, and so what they are called.
+const syncReading = (s: StudyState) => setReading(s.translation, s.shelves);
+syncReading(useStudy.getState());
+useStudy.subscribe(syncReading);
 syncClock(useStudy.getState());
 useStudy.subscribe(syncClock);
