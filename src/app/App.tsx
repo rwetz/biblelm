@@ -475,6 +475,11 @@ function useCommands(openPalette: () => void, history: { back: () => void; forwa
       { id: "turns", label: study.turns ? "Hide where the subject turns" : "Mark where the subject turns", group: "Read", icon: "text", keywords: ["pilcrow", "paragraph", "meaning", "sections"], run: () => study.set({ turns: !study.turns }) },
       { id: "holy-days", label: study.flair ? "Turn off holiday decorations" : "Turn on holiday decorations", group: "Appearance", icon: "calendar", keywords: ["holy days", "holiday ui", "holidays", "flair", "christmas", "easter", "halloween", "snow", "feast"], run: () => study.set({ flair: !study.flair }) },
       { id: "red-letter", label: study.redLetter ? "Words of Christ in black" : "Words of Christ in red", group: "Read", icon: "quote", keywords: ["red letter", "jesus"], run: () => study.set({ redLetter: !study.redLetter }) },
+      { id: "ask-passage", label: "Ask about this passage", group: "Read", icon: "search", keywords: ["context", "speaker", "question", "verse"], run: () => {
+        study.go("read");
+        if (!study.selected) toggleVersePanel();
+        useStudy.setState({ passageQuestionRequested: true });
+      } },
       { id: "bigger", label: "Larger text", group: "Read", icon: "zoom-in", run: () => study.set({ textSize: Math.min(28, study.textSize + 1) }) },
       { id: "smaller", label: "Smaller text", group: "Read", icon: "zoom-out", run: () => study.set({ textSize: Math.max(14, study.textSize - 1) }) },
       { id: "ui-bigger", label: "Larger interface", group: "Appearance", icon: "zoom-in", shortcut: fmtShortcut(MOD_KEY, "="), keywords: ["interface size", "scale", "zoom", "4k"], run: () => stepInterface(1) },

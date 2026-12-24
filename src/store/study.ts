@@ -102,6 +102,7 @@ interface StudyState {
   selection: number[];
   studySheet: StudySheetSeed | null;
   openStudySheet: (seed?: StudySheetSeed) => void;
+  passageQuestionRequested: boolean;
   history: Ref[];
   /** Reading with the Hebrew and Greek under each verse. */
   interlinear: boolean;
@@ -261,6 +262,7 @@ export const useStudy = create<StudyState>((set, get) => ({
   selection: [],
   studySheet: null,
   openStudySheet: (seed) => set({ page: "notebooks", studySheet: seed ?? { translation: get().translation, ref: get().location } }),
+  passageQuestionRequested: false,
   look: null,
   atlas: null,
   topic: null,

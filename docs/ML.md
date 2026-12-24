@@ -59,7 +59,7 @@ the text of the Bible. Generated text is always labelled.
 | Exact lookup, counts, phrase search | Code (SQLite FTS5) | Rules and arithmetic stay in code. No model. |
 | "Verses about X", "verses like this one", topic discovery | **Local sentence-embedding model** | The real win. Small, offline, deterministic, cites everything. |
 | Rank or tag candidates, yes/no "is this passage about X" | **Jev (TypeSafe)** | A bounded judgment over a short list: exactly what Jev is for. |
-| Explain a passage's context, draft a study outline | **Not done by a model.** The reader shows cross references, topics and parallel translations instead | Only a large model knows history and commentary; must be grounded and cited. |
+| Passage questions | Hand-written context, explicit speaker cues, and local semantic search | Answers cite the selected edition. Unclear speaker boundaries are shown as uncertain. |
 | Learning how transformers work | **BibleLM's own GPT** (the Lab) | It is the best teacher and the worst oracle. Keep it in the Lab. |
 
 ### 1. Embeddings (do this first)
@@ -124,7 +124,18 @@ environment.
 > at level 1.8 or more, best three. About 0.5 s; 5 of 5 right on the bench.
 > Topic kinds are tagged the same way, offline (`scripts/data/topic-kinds.mjs`).
 
-### 3. No hosted large model
+### 3. Passage questions in the reader
+
+**As built:** the verse panel accepts a question about one verse or a
+selection. Context uses short editorial notes where available and nearby
+verses elsewhere. Speaker questions use cited dialogue introductions,
+edition-specific words-of-Christ markup and a small set of notes for
+known attributions and ambiguous boundaries. Other questions use the
+existing local embedding model with the selected text as context, plus
+matching words in the chapter. Sources open in the reader. These questions
+run offline and do not store a chat or send the question to Jev.
+
+#### No hosted large model
 
 Decided 2026-10-20: BibleLM does not call Claude Opus 5.5 or any larger hosted
 model. Commentary-style help would be the one feature that needs one, and it

@@ -208,6 +208,10 @@ At the time Sub Rosa shipped, Axon text support was still awaiting a published r
 - [x] The Catholic church year: the Roman calendar's seasons, Sundays, solemnities, feasts and holy days of obligation, the Advent wreath, the O Antiphons, the Mass readings of the major days, and feast art and seasonal verses (STUDY.md, The church year)
 - [x] Holy-day flair: the day's colour and a drawing of its own on some two dozen feasts and Christian holidays (DESIGN.md, As built: holy-day flair)
 
+### Passage questions
+
+- [x] Ask about a selected verse or passage and open cited context, speaker evidence, and related passages from the reader (ML.md).
+
 ## What changed from the plan
 
 Decisions taken while building 2.0, recorded in each doc's "As built" note:

@@ -252,6 +252,8 @@ The 2.4.0 review's fifteen bugs (docs/REVIEW-2.4.0.md).
 - Developer: "Print render timing in the terminal" (dev builds only) prints a
   line a second in the `pnpm dev` terminal: frame rate and slow frames, React
   render time and the slowest part, glass bends, and any endless animation.
+- Ask about a verse or passage from the verse panel. Open cited context,
+  speaker evidence, or related passages found by on-device search.
 
 ## [2.3.1] — 2026-11-30
 
