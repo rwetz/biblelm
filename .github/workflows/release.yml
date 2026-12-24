@@ -95,3 +95,14 @@ jobs:
           releaseBody: See CHANGELOG.md. The macOS app is not notarized; open it with right-click, Open the first time.
           releaseDraft: true
           args: ${{ matrix.args }}
+      # Run by hand on a branch, it makes no release: the installers are kept
+      # here instead, to try before tagging.
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type != 'tag'
+        with:
+          name: installer-${{ matrix.platform }}
+          path: |
+            src-tauri/target/**/release/bundle/dmg/*.dmg
+            src-tauri/target/**/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 7
