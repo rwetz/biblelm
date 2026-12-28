@@ -6,6 +6,8 @@ All notable changes to BibleLM. Format based on
 
 ## Unreleased
 
+## [2.6.0] — 2026-12-27
+
 ### Added
 
 - A reading plan, The Catholic Bible in a year: all 73 books, with the longer Esther and Daniel read once.
