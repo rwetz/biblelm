@@ -4,7 +4,7 @@
 
 import { create } from "zustand";
 import type { StudySheetSeed } from "@/features/notebooks/studySheet";
-import { SHELVES, type Ref, type Shelf } from "@/lib/canon";
+import { CATHOLIC_SHELVES, setReading, SHELVES, shownRef, type Ref, type Shelf } from "@/lib/canon";
 import type { SaverMode } from "@/lib/power";
 import { DEFAULT_PLACES, type GlassBehind, type GlassPlaces, type GlassSetup, type GlassSize } from "@/app/glass";
 import { setPretend } from "@/lib/clock";
@@ -162,14 +162,24 @@ export interface BeforeSubRosa {
 /** Every shelf, in canon order: what Sub Rosa reads from. */
 export const ALL_SHELVES: Shelf[] = SHELVES.map((s) => s.id);
 
+/** What the defaults were before the Catholic canon (2.6): settings saved without a choice keep them. */
+const BEFORE_CATHOLIC = { translation: "kjv", shelves: ["protestant"] as Shelf[] };
+
 const KEY = "biblelm:study";
 /** Set once two columns have been turned on for settings saved before they were the default. */
 const COLUMNS_ONCE = "biblelm:columns-default";
+/**
+ * A new reader opens a Catholic Bible: the 73 books, in the World English
+ * Bible. It is the one translation here with all of them, the longer Esther
+ * and Daniel included, whose verse numbers are the ones cross references,
+ * topics and search by meaning use; the Douay-Rheims numbers the Psalms,
+ * Tobit, Judith and Sirach differently.
+ */
 const DEFAULTS = {
   page: "home" as Page,
-  translation: "kjv",
+  translation: "web",
   parallel: [] as string[],
-  shelves: ["protestant"] as Shelf[],
+  shelves: [...CATHOLIC_SHELVES] as Shelf[],
   illustrations: "full" as Illustrations,
   face: "garamond" as ReadingFace,
   textSize: 18,
@@ -237,6 +247,7 @@ function load(): typeof DEFAULTS {
     }
     return {
       ...DEFAULTS,
+      ...(raw && BEFORE_CATHOLIC),
       ...rest,
       glassPlaces: { ...DEFAULT_PLACES, ...(rest.glassPlaces ?? {}) },
       glassSetups: Array.isArray(rest.glassSetups) ? rest.glassSetups.filter((x: unknown) => !!x && typeof (x as GlassSetup).name === "string") : [],
@@ -284,7 +295,8 @@ export const useStudy = create<StudyState>((set, get) => ({
     set({ page: "cabinet", cabinet });
     save(get());
   },
-  read: (ref, opts) => {
+  read: (at, opts) => {
+    const ref = shownRef(at);
     const chapter = { book: ref.book, chapter: ref.chapter, verse: 0 };
     const history = [chapter, ...get().history.filter((h) => h.book !== ref.book || h.chapter !== ref.chapter)].slice(0, 12);
     const pick = opts?.select && ref.verse;
@@ -339,5 +351,9 @@ export const shelfSet = (shelves: Shelf[]) => new Set<Shelf>(shelves);
 // The pretend date and pinned spirit hold only while developer mode is on.
 // Set before React renders the change, so every page reads the new day.
 const syncClock = (s: StudyState) => setPretend(s.devMode ? s.devDate : null, s.devMode ? s.devSpirit : null);
+// Likewise which form of Esther and Daniel is read, and so what they are called.
+const syncReading = (s: StudyState) => setReading(s.translation, s.shelves);
+syncReading(useStudy.getState());
+useStudy.subscribe(syncReading);
 syncClock(useStudy.getState());
 useStudy.subscribe(syncClock);

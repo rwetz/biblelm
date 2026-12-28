@@ -114,7 +114,7 @@ describe.skipIf(!HAVE)("the walk, over the built data", () => {
     expect(await screen.findByPlaceholderText(/search the scriptures/i, undefined, WAIT)).toBeTruthy();
 
     await go("Read");
-    await shows("God created the heaven and the earth");
+    await shows("God created the heavens and the earth");
 
     await go("Topics");
     expect(await screen.findByPlaceholderText(/Search [\d,]+ topics/, undefined, WAIT)).toBeTruthy();

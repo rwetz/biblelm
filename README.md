@@ -56,9 +56,11 @@ running study app.
 | **Daily** | The Daily Office from the 1979 Book of Common Prayer, reading plans, and verses by heart on spaced repetition |
 | **Notebooks** | One per study, each with its own translations, canon and cover plate; notes on a verse or several, anchored so they follow the text into every translation; Markdown export by notebook, book or chapter; print illustrated; merge a copy from another machine; daily backups |
 
-Canon is a shelf: the Protestant 66 by default; the Deuterocanon, the
-Apocrypha and the Pseudepigrapha (1 Enoch, R. H. Charles, 1917) are a switch
-away, always marked, never mixed into your results.
+The app opens on the Catholic canon, 73 books, in the World English Bible.
+Canon is a shelf: turn the Deuterocanon off for the Protestant 66, or add the
+Apocrypha and the Pseudepigrapha (1 Enoch, R. H. Charles, 1917). A book beyond
+the 66 is always marked, and a shelf you have hidden never mixes into your
+results.
 
 ## Lab
 

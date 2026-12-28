@@ -7,7 +7,7 @@ import { useWorks } from "@/store/works";
 import { sendToPage } from "@/lib/pageEvents";
 import { Badge, Button, GlassScope, Icon, ScrollArea, SectionLabel, Spinner, Textarea, Tooltip, TooltipContent, TooltipTrigger, cn } from "@nexis/design";
 import { listTranslations, loadTranslation, type Translation, type TranslationMeta, type VerseIndex } from "@/lib/bible";
-import { book as bookOf, formatRef, osisOf, parseOsis, type Ref, type Shelf } from "@/lib/canon";
+import { book as bookOf, formatRef, kjvRef, osisOf, parseOsis, sameVerse, type Ref, type Shelf } from "@/lib/canon";
 import { useCatalog, useGraph, useIndex } from "@/lib/hooks";
 import { useFlip } from "@/lib/flip";
 import { rankXrefs, XREF_LEVELS, type XrefRanking } from "@/lib/jev";
@@ -71,8 +71,8 @@ function PassagePanel({ book, chapter, verses, translations, shelves, onClose, o
   const title = spansLabel(spans, label);
   const ranges = spans.map((s) => ({ book, chapter, verse: +s.start.split(".")[2], verseEnd: s.end ? +s.end.split(".")[2] : undefined }));
   const { active, highlights, toggleHighlight } = useNotebooks();
-  const lit = new Set(highlights.filter((h) => h.notebook === active).map((h) => h.ref));
-  const allLit = !!active && osisList.every((o) => lit.has(o));
+  const lit = new Set(highlights.filter((h) => h.notebook === active).map((h) => sameVerse(h.ref)));
+  const allLit = !!active && osisList.every((o) => lit.has(sameVerse(o)));
   const copy = () => {
     const text = ranges.map((r) => main.range(r).map((v) => v.text).join(" ")).join(" ... ");
     void copyText(`${text} (${title}, ${main.sourceOf(book).abbr})`);
@@ -90,7 +90,7 @@ function PassagePanel({ book, chapter, verses, translations, shelves, onClose, o
               aria-label="Highlight these verses"
               aria-pressed={allLit}
               disabled={!active}
-              onClick={() => active && osisList.filter((o) => lit.has(o) === allLit).forEach((o) => toggleHighlight(active, o))}
+              onClick={() => active && osisList.filter((o) => lit.has(sameVerse(o)) === allLit).forEach((o) => toggleHighlight(active, o))}
             >
               <Icon name="format-highlight" />
             </Button>
@@ -155,6 +155,8 @@ function StudySheetAction({ translation, refSel, verses }: { translation: string
 function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelProps) {
   const osis = osisOf(refSel);
   const one = useMemo(() => [osis], [osis]);
+  // What is keyed on the KJV's verses (art, places, words) finds the longer Esther and Daniel by them.
+  const kjv = useMemo(() => kjvRef(refSel), [refSel]);
   const [index] = useIndex();
   const vi = index?.of(osis);
   const main = translations[0];
@@ -216,12 +218,12 @@ function OneVerse({ refSel, translations, shelves, onClose, onNavigate }: PanelP
           {v && <StudySheetAction translation={main.meta.id} refSel={refSel} />}
           <PassageQuestions key={main.meta.id + osis} translation={main} reference={refSel} selection={[refSel.verse]} shelves={shelves} onOpen={onNavigate} />
 
-          <SeenInArt refSel={refSel} />
-          <PlacesAndPeople osis={osis} />
-          <BeyondCanon refSel={refSel} main={main} onNavigate={onNavigate} />
-          <InTheLibrary refSel={refSel} />
+          <SeenInArt refSel={kjv} />
+          <PlacesAndPeople osis={osisOf(kjv)} />
+          <BeyondCanon refSel={kjv} main={main} onNavigate={onNavigate} />
+          <InTheLibrary refSel={kjv} />
 
-          {tagged && <VerseWords osis={osis} t={tagged} onStudy={setStudy} />}
+          {tagged && <VerseWords osis={osisOf(kjv)} t={tagged} onStudy={setStudy} />}
           {tagged && study && (
             <div className="rounded-lg bg-muted/40 p-3">
               <div className="mb-2 flex justify-end">
@@ -321,7 +323,7 @@ function MemoryButton({ osis, end }: { osis: string; end?: string }) {
   // `?? []`: a store loaded before notes version 2 (a dev window left open) has none.
   const memory = useNotebooks((s) => s.memory) ?? [];
   const toggleMemory = useNotebooks((s) => s.toggleMemory);
-  const on = memory.some((c) => c.ref === osis && c.end === end);
+  const on = memory.some((c) => sameVerse(c.ref) === sameVerse(osis) && (c.end && sameVerse(c.end)) === (end && sameVerse(end)));
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -336,7 +338,7 @@ function MemoryButton({ osis, end }: { osis: string; end?: string }) {
 
 function HighlightButton({ osis }: { osis: string }) {
   const { active, highlights, toggleHighlight } = useNotebooks();
-  const on = !!active && highlights.some((h) => h.notebook === active && h.ref === osis);
+  const on = !!active && highlights.some((h) => h.notebook === active && sameVerse(h.ref) === sameVerse(osis));
   return (
     <Tooltip>
       <TooltipTrigger asChild>

@@ -9,9 +9,9 @@ import type { Translation } from "@/lib/bible";
 
 const SECTIONS: { testament: "OT" | "NT"; title: string; books: string[] }[] = [
   { testament: "OT", title: "Law", books: ["Gen", "Exod", "Lev", "Num", "Deut"] },
-  { testament: "OT", title: "History", books: ["Josh", "Judg", "Ruth", "1Sam", "2Sam", "1Kgs", "2Kgs", "1Chr", "2Chr", "Ezra", "Neh", "Esth"] },
-  { testament: "OT", title: "Poetry and wisdom", books: ["Job", "Ps", "Prov", "Eccl", "Song"] },
-  { testament: "OT", title: "Major prophets", books: ["Isa", "Jer", "Lam", "Ezek", "Dan"] },
+  { testament: "OT", title: "History", books: ["Josh", "Judg", "Ruth", "1Sam", "2Sam", "1Kgs", "2Kgs", "1Chr", "2Chr", "Ezra", "Neh", "Tob", "Jdt", "Esth", "AddEsth", "1Macc", "2Macc"] },
+  { testament: "OT", title: "Poetry and wisdom", books: ["Job", "Ps", "Prov", "Eccl", "Song", "Wis", "Sir"] },
+  { testament: "OT", title: "Major prophets", books: ["Isa", "Jer", "Lam", "Bar", "EpJer", "Ezek", "Dan", "DanGr", "PrAzar", "Sus", "Bel"] },
   { testament: "OT", title: "Minor prophets", books: ["Hos", "Joel", "Amos", "Obad", "Jonah", "Mic", "Nah", "Hab", "Zeph", "Hag", "Zech", "Mal"] },
   { testament: "NT", title: "Gospels", books: ["Matt", "Mark", "Luke", "John"] },
   { testament: "NT", title: "History", books: ["Acts"] },
@@ -49,7 +49,7 @@ export function BookPicker({
   const [picked, setPicked] = useState<string | null>(null);
   const have = new Set(books);
   const slot = (b: string) => (have.has(b) ? b : GREEK[b] && t.hasBook(GREEK[b]) ? GREEK[b] : null);
-  const sections = SECTIONS.map((s) => ({ ...s, books: s.books.map(slot).filter((b): b is string => !!b) }));
+  const sections = SECTIONS.map((s) => ({ ...s, books: [...new Set(s.books.map(slot).filter((b): b is string => !!b))] }));
   const placed = new Set(sections.flatMap((s) => s.books));
   const extra = books.filter((b) => !LISTED.has(b) && !placed.has(b));
   // A testament the text does not have (the Septuagint has no New) is left out, not shown empty.

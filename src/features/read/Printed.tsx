@@ -15,7 +15,7 @@ import { cn, useTheme } from "@nexis/design";
 import { Dither, Ornament } from "@/art/Art";
 import { ornamentSrc, type OrnamentName } from "@/art/ornaments";
 import type { Verse } from "@/lib/bible";
-import { osisOf } from "@/lib/canon";
+import { GREEK_OF, kjvRef, osisOf, parseOsis, sameVerse, shownRef, type Ref } from "@/lib/canon";
 import { useStill } from "@/lib/power";
 import { loadGraph, type Graph } from "@/lib/xrefs";
 import { noteSpans, type Note } from "@/store/notebooks";
@@ -36,8 +36,10 @@ export function roman(n: number): string {
 // ── cross references ─────────────────────────────────────────────────────────
 
 /** "Prov 8.22", "1 John 1.1–3": a reference as a centre column prints it, short. */
-export function shortRef(r: { book: string; chapter: number; verse?: number }, end?: { chapter: number; verse?: number }): string {
-  const b = r.book.replace(/^(\d)/, "$1 ");
+export function shortRef(from: Ref, to?: Ref): string {
+  const r = shownRef(from);
+  const end = to && shownRef(to);
+  const b = (r === from ? r.book : from.book).replace(/^(\d)/, "$1 ");
   const tail = end && (end.chapter !== r.chapter || end.verse !== r.verse) ? `–${end.chapter !== r.chapter ? `${end.chapter}.` : ""}${end.verse}` : "";
   return `${b} ${r.chapter}.${r.verse}${tail}`;
 }
@@ -72,6 +74,13 @@ export function gloss(body: string, max = 160): string {
   return flat.length > max ? `${flat.slice(0, max).replace(/\s+\S*$/, "")}…` : flat;
 }
 
+/** A noted verse as the form of Esther or Daniel on the page numbers it. */
+function onForm(osis: string, book: string): string {
+  if (GREEK_OF[book]) return sameVerse(osis);
+  const r = GREEK_OF[osis.slice(0, osis.indexOf("."))] === book ? parseOsis(osis) : undefined;
+  return r ? osisOf(kjvRef(r)) : osis;
+}
+
 /** This chapter's notes in one notebook, each at the verse where its last run ends, in verse order. */
 export function chapterNotes(notes: readonly Note[], notebook: string | null, book: string, chapter: number): { note: Note; verse: number }[] {
   if (!notebook) return [];
@@ -79,9 +88,9 @@ export function chapterNotes(notes: readonly Note[], notebook: string | null, bo
   const out: { note: Note; verse: number }[] = [];
   for (const n of notes) {
     if (n.notebook !== notebook) continue;
-    const spans = noteSpans(n).filter((s) => (s.end ?? s.start).startsWith(prefix));
-    const last = spans[spans.length - 1];
-    if (last) out.push({ note: n, verse: +(last.end ?? last.start).slice(prefix.length) });
+    const ends = noteSpans(n).map((s) => onForm(s.end ?? s.start, book)).filter((o) => o.startsWith(prefix));
+    const last = ends[ends.length - 1];
+    if (last) out.push({ note: n, verse: +last.slice(prefix.length) });
   }
   return out.sort((a, b) => a.verse - b.verse || a.note.created - b.note.created);
 }

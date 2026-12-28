@@ -33,7 +33,7 @@ import { SpotlightPalette } from "@/glass/SpotlightPalette";
 import { perfAvailable, perfOn, perfRender, setPerf } from "@/lib/perfDebug";
 import { Welcome } from "./Welcome";
 import { SidebarArt, SidebarOrnament } from "@/art/SidebarArt";
-import { formatRef, SHELVES } from "@/lib/canon";
+import { formatRef, isCatholicCanon, SHELVES } from "@/lib/canon";
 import { useCatalog } from "@/lib/hooks";
 import { size, useWorkCatalogue } from "@/lib/works";
 import type { WorkRequest } from "@/features/library/WorkReader";
@@ -423,7 +423,7 @@ function Status() {
         <>
           {shelves.length > 1 && (
             <StatusItem icon="layers" title={shelves.map((s) => SHELVES.find((x) => x.id === s)?.label).join(", ")}>
-              {shelves.length} shelves
+              {isCatholicCanon(shelves) ? "Catholic canon" : `${shelves.length} shelves`}
             </StatusItem>
           )}
           <ChurchDay />

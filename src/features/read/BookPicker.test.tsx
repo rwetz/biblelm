@@ -39,4 +39,11 @@ describe("BookPicker", () => {
     expect(screen.getByRole("button", { name: "Esther" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Esther (Greek)" })).toBeNull();
   });
+
+  it("sets the deuterocanon among the books, as a Catholic Bible does", () => {
+    const ids = ["Neh", "Tob", "Esth", "AddEsth", "Song", "Wis", "Matt"];
+    open(ids, ids);
+    expect(screen.queryByText("Deuterocanon")).toBeNull();
+    expect(screen.getAllByRole("button").map((b) => b.textContent).filter((x) => x && !/Genesis/.test(x))).toEqual(["Nehemiah", "Tobit", "Esther", "Esther (Greek)", "Song of Solomon", "Wisdom", "Matthew"]);
+  });
 });
