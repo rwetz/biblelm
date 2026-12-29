@@ -10,6 +10,7 @@ All notable changes to BibleLM. Format based on
 
 ### Added
 
+- **BibleLM follows the look Nexis Hub shares.** With look sharing on in Hub, it starts in the same light or dark mode, contrast and interface size. The reader's own theme and glass stay as they are.
 - A reading plan, The Catholic Bible in a year: all 73 books, with the longer Esther and Daniel read once.
 
 ### Changed

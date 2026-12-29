@@ -195,6 +195,8 @@ pub fn run() {
     tauri::Builder::default()
         .manage(traffic_lights::TrafficLights::default())
         .plugin(tauri_plugin_os::init())
+        // Nexis Hub's shared look, without its theme or glass: the reader's are its own.
+        .plugin(nexis_family::shared_look_only("biblelm", &["mode", "contrast", "ui-size", "ui-adjust"]))
         .setup(|app| {
             if let Some(win) = app.get_webview_window("main") {
                 if !restore_place(&win) {

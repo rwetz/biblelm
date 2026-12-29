@@ -13,6 +13,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-os = "2"
+# Nexis Hub's shared look (nexis-design docs/FAMILY.md).
+nexis-family = { git = "https://github.com/rwetz/nexis-design", rev = "d3cd6d523efe8117b1bb52615506691b92a6ee28", features = ["tauri"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }
